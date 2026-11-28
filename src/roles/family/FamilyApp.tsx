@@ -110,9 +110,11 @@ function Today({ elderId }: { elderId: string }) {
   const feed = useApp((s) => s.feed);
   const createTask = useApp((s) => s.createTask);
   const elder = ELDERS.find((e) => e.id === elderId)!;
-  const active = tasks.find((t) => t.status !== "delivered");
+  const activeList = tasks.filter((t) => t.status !== "delivered");
   const delivered = tasks.filter((t) => t.status === "delivered");
   const [view, setView] = useState<Task | null>(null);
+  const [reqCat, setReqCat] = useState<Category | null>(null);
+  const [dupPending, setDupPending] = useState<{ cat: Category; detail: string } | null>(null);
   // Demo sahnesi: ?fis=<görev> teslim edilen görevin fişini bir kez açar
   const [params] = useSearchParams();
   const fis = params.get("fis");
@@ -125,19 +127,28 @@ function Today({ elderId }: { elderId: string }) {
       setView(t);
     }
   }, [fis, tasks]);
-  const [note, setNote] = useState("");
   const ids = new Set(tasks.map((t) => t.id));
   const items = feed
     .filter((f) => (f.neighborhoodId ? f.neighborhoodId === elder.neighborhoodId : !!f.taskId && ids.has(f.taskId)) && (!f.taskId || ids.has(f.taskId)))
     .slice(0, 6);
   const fallbackYouth = youths.find((y) => y.id === pinnedId) ?? youths.find((y) => y.neighborhoodId === elder.neighborhoodId);
 
+  const submitRequest = (c: Category, detail: string, second = false) => {
+    createTask(elderId, c, { detail, byFamily: true });
+    setReqCat(null);
+    toast.success(second ? "İkinci talep mahalle gençlerine iletildi" : "Talep mahalle gençlerine iletildi");
+  };
+
   return (
     <>
-      {active ? (
-        <Card className="rise overflow-hidden">
-          <Live task={active} now={now} />
-        </Card>
+      {activeList.length > 0 ? (
+        <div className="grid gap-4">
+          {activeList.map((t) => (
+            <Card key={t.id} className="rise overflow-hidden">
+              <Live task={t} now={now} />
+            </Card>
+          ))}
+        </div>
       ) : (
         <Card className="rise flex items-center gap-4 p-4">
           <span className="grid size-12 place-items-center rounded-xl bg-primary-soft text-primary">
@@ -150,7 +161,7 @@ function Today({ elderId }: { elderId: string }) {
         </Card>
       )}
 
-      {(!active || !active.youthId) && fallbackYouth && (
+      {!activeList.some((t) => t.youthId) && fallbackYouth && (
         <Card id="mahallemin-genci" className="overflow-hidden">
           <YouthStrip youthId={fallbackYouth.id} elderId={elder.id} />
         </Card>
@@ -158,33 +169,49 @@ function Today({ elderId }: { elderId: string }) {
 
       <div>
         <SectionTitle>{elder.short} adına iste</SectionTitle>
-        <input
-          value={note}
-          disabled={!!active}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder='İsteğe bağlı kısa not (ör. "Beloc 50 mg")'
-          aria-label="Talep için kısa not"
-          className="mb-2.5 h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-[14px] outline-none placeholder:text-muted/80 focus:ring-2 focus:ring-primary disabled:opacity-45"
-        />
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
           {(Object.keys(CATEGORY) as Category[]).map((c) => (
             <button
               key={c}
-              disabled={!!active}
-              onClick={() => {
-                createTask(elderId, c, { detail: note.trim() || undefined, byFamily: true });
-                setNote("");
-                toast.success("Talep mahalle gençlerine iletildi");
-              }}
-              className="press flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-4 text-[14px] font-semibold disabled:opacity-40"
+              type="button"
+              onClick={() => setReqCat(c)}
+              className="press flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-4 text-[14px] font-semibold"
             >
               <CatIcon c={c} size="sm" className="rounded-full" />
               {CATEGORY[c].short}
             </button>
           ))}
         </div>
-        {active && <p className="mt-2 text-[13px] text-muted">Süren talep bitince yenisini açabilirsiniz.</p>}
+        <p className="mt-2 text-[13px] text-muted">Kategori seçip alınacakları ve detayları girin.</p>
       </div>
+
+      <Sheet open={!!reqCat} onOpenChange={(o) => !o && setReqCat(null)} title={reqCat ? `${CATEGORY[reqCat].label} detayı` : ""}>
+        {reqCat && (
+          <FamilyRequestForm
+            category={reqCat}
+            onSubmit={(detail) => {
+              if (activeList.some((t) => t.category === reqCat)) {
+                setReqCat(null);
+                setDupPending({ cat: reqCat, detail });
+              } else {
+                submitRequest(reqCat, detail);
+              }
+            }}
+          />
+        )}
+      </Sheet>
+
+      <ConfirmSheet
+        open={!!dupPending}
+        title="Aynı kategoride açık talep var"
+        confirmLabel="Evet, yine de aç"
+        onConfirm={() => {
+          if (dupPending) submitRequest(dupPending.cat, dupPending.detail, true);
+        }}
+        onClose={() => setDupPending(null)}
+      >
+        Şu an süren bir <strong className="text-text">{dupPending ? CATEGORY[dupPending.cat].label.toLocaleLowerCase("tr-TR") : ""}</strong> talebi zaten var. Yanlışlıkla basmadıysanız ikinci bir talep daha açabilirsiniz.
+      </ConfirmSheet>
 
       {delivered.length > 0 && (
         <div>
@@ -230,6 +257,164 @@ function Today({ elderId }: { elderId: string }) {
         {view && <DeliveryDetail task={view} />}
       </Sheet>
     </>
+  );
+}
+
+type MarketRow = { name: string; amount: string };
+
+const AMOUNT_PRESETS: Record<Exclude<Category, "pazar" | "dijital">, { label: string; options: string[] }> = {
+  ilac: { label: "Kutu / adet", options: ["1 kutu", "2 kutu", "3 kutu"] },
+  poset: { label: "Tahmini ağırlık / adet", options: ["1 adet", "2 adet", "~5 kg", "~10 kg+"] },
+  refakat: { label: "Tahmini süre", options: ["30 dk", "45 dk", "1 saat"] },
+};
+
+const TEXT_PROMPT: Record<Exclude<Category, "pazar">, { label: string; placeholder: string }> = {
+  ilac: { label: "İlaç adı veya reçete numarası", placeholder: "Ör. Beloc 50 mg veya Reçete no: 4Y7K2Q" },
+  poset: { label: "Ne taşınacak ve nereden alınacak?", placeholder: "Ör. Kargo şubesinden 1 koli veya market poşeti" },
+  dijital: { label: "Hangi konuda destek gerekiyor?", placeholder: "Ör. MHRS göz polikliniği randevusu alma" },
+  refakat: { label: "Nereye gidilecek ve saat kaçta?", placeholder: "Ör. Caferağa ASM, saat 14:30" },
+};
+
+function FamilyRequestForm({ category, onSubmit }: { category: Category; onSubmit: (detail: string) => void }) {
+  const [rows, setRows] = useState<MarketRow[]>([{ name: "", amount: "1 kg" }]);
+  const [text, setText] = useState("");
+  const [unit, setUnit] = useState(() => (category === "ilac" ? "1 kutu" : category === "poset" ? "1 adet" : category === "refakat" ? "30 dk" : ""));
+  const [error, setError] = useState("");
+
+  if (category === "pazar") {
+    const validRows = rows.filter((r) => r.name.trim() && r.amount.trim());
+    const hasIncomplete = rows.some((r) => (r.name.trim() && !r.amount.trim()) || (!r.name.trim() && r.amount.trim() && rows.length > 1));
+
+    const handleMarketSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!validRows.length) {
+        setError("En az bir ürün adı ve kilo/miktar girin (ör. Domates · 1 kg).");
+        return;
+      }
+      if (hasIncomplete) {
+        setError("Eklediğiniz her ürün için hem ad hem kilo/miktar doldurun.");
+        return;
+      }
+      onSubmit(validRows.map((r) => `${r.name.trim()} (${r.amount.trim()})`).join(", "));
+    };
+
+    return (
+      <form className="grid gap-4" onSubmit={handleMarketSubmit}>
+        <p className="text-sm text-muted">Alınacak ürünleri ve kilolarını / miktarlarını yazın. Bu alan zorunludur.</p>
+        <div className="grid gap-2.5">
+          {rows.map((r, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <input
+                value={r.name}
+                onChange={(e) => {
+                  setError("");
+                  setRows((prev) => prev.map((x, idx) => (idx === i ? { ...x, name: e.target.value } : x)));
+                }}
+                placeholder={i === 0 ? "Ürün (ör. Domates)" : "Ürün adı"}
+                aria-label={`${i + 1}. ürün adı`}
+                autoFocus={i === 0}
+                className="h-12 min-w-0 flex-1 rounded-xl bg-sunken px-3.5 text-[14px] outline-none focus:ring-2 focus:ring-primary"
+              />
+              <input
+                value={r.amount}
+                onChange={(e) => {
+                  setError("");
+                  setRows((prev) => prev.map((x, idx) => (idx === i ? { ...x, amount: e.target.value } : x)));
+                }}
+                placeholder="1 kg"
+                aria-label={`${i + 1}. ürün miktarı`}
+                className="h-12 w-24 shrink-0 rounded-xl bg-sunken px-3 text-[14px] font-semibold outline-none focus:ring-2 focus:ring-primary"
+              />
+              {rows.length > 1 && (
+                <button
+                  type="button"
+                  aria-label="Satırı kaldır"
+                  onClick={() => setRows((prev) => prev.filter((_, idx) => idx !== i))}
+                  className="grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-rose-soft/60 hover:text-rose"
+                >
+                  <X className="size-4" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setRows((prev) => [...prev, { name: "", amount: "1 kg" }])}
+          className="press inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-dashed border-line text-[14px] font-semibold text-primary hover:bg-primary-soft/40"
+        >
+          <Plus className="size-4" /> Ürün ekle
+        </button>
+        {error && (
+          <p role="alert" className="text-sm font-medium text-rose">
+            {error}
+          </p>
+        )}
+        <Button type="submit" size="lg" className="w-full">
+          Talebi gönder
+        </Button>
+      </form>
+    );
+  }
+
+  const prompt = TEXT_PROMPT[category];
+  const preset = category !== "dijital" ? AMOUNT_PRESETS[category] : null;
+
+  const handleOtherSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (text.trim().length < 3) {
+      setError("Lütfen istenen işlemi kısaca detaylandırın.");
+      return;
+    }
+    const detail = preset && unit ? `${text.trim()} · ${unit}` : text.trim();
+    onSubmit(detail);
+  };
+
+  return (
+    <form className="grid gap-4" onSubmit={handleOtherSubmit}>
+      <label className="grid gap-1.5 text-sm font-semibold">
+        {prompt.label} <span className="font-normal text-muted">(zorunlu)</span>
+        <textarea
+          rows={2}
+          value={text}
+          onChange={(e) => {
+            setError("");
+            setText(e.target.value);
+          }}
+          placeholder={prompt.placeholder}
+          autoFocus
+          className="rounded-xl bg-sunken px-3.5 py-3 text-[14px] font-normal outline-none focus:ring-2 focus:ring-primary"
+        />
+      </label>
+      {preset && (
+        <div>
+          <p className="mb-2 text-sm font-semibold">{preset.label}</p>
+          <div className="flex flex-wrap gap-2">
+            {preset.options.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => setUnit(opt)}
+                className={cn(
+                  "min-h-[40px] rounded-full px-3.5 text-sm font-semibold transition-colors",
+                  unit === opt ? "bg-primary text-white" : "bg-sunken text-text",
+                )}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="text-sm font-medium text-rose">
+          {error}
+        </p>
+      )}
+      <Button type="submit" size="lg" className="w-full">
+        Talebi gönder
+      </Button>
+    </form>
   );
 }
 

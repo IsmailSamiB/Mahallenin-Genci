@@ -50,7 +50,7 @@ const ITEMS: Item[] = [
 const SIGNALS: Record<Category, string[]> = {
   ilac: ["ilaç", "ilac", "eczane", "reçete", "recete", "hap", "şurup", "surup"],
   pazar: ["pazar", "manav", "market", "bakkal", "fırın", "firin", "alışveriş", "alisveris"],
-  poset: ["poşet", "poset", "ağır", "agir", "kargo", "koli", "damacana", "paket", "taşı", "tasi"],
+  poset: ["poşet", "poset", "ağır", "agir", "kargo", "koli", "paket", "taşı", "tasi"],
   dijital: ["telefon", "mhrs", "e-devlet", "edevlet", "e devlet", "randevu", "whatsapp", "görüntülü", "şifre", "sifre", "uygulama", "internet", "tablet"],
   refakat: ["refakat", "eşlik", "eslik", "hastane", "doktor", "yürüyüş", "yuruyus", "sohbet", "götür", "gotur", "yalnız"],
 };
@@ -266,7 +266,6 @@ export function intentFromPicks(category: Category, picked: string[], dest?: { n
   if (category === "poset") {
     const q: Record<string, string> = {
       "kargo teslim alma": "Kargonuzu getirelim mi?",
-      "damacana su": "Damacana su getirelim mi?",
       "ağır market poşeti": "Ağır poşetinizi taşıyalım mı?",
     };
     return { category, items: picked, question: q[picked[0]] ?? DEFAULT_Q.poset, title: cap(picked[0]), detail: cap(picked[0]) };

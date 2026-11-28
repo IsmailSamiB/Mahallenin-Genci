@@ -8,17 +8,28 @@ export interface Pick {
   item: string; // görevde ve soruda geçen ad
 }
 
-// Alışverişte en çok istenenler (çoklu seçim)
-export const SHOPPING: Pick[] = [
-  { id: "ekmek", label: "Ekmek", item: "ekmek" },
-  { id: "su", label: "Su", item: "su" },
-  { id: "sut", label: "Süt", item: "süt" },
-  { id: "yumurta", label: "Yumurta", item: "yumurta" },
-  { id: "peynir", label: "Peynir", item: "peynir" },
-  { id: "domates", label: "Domates", item: "domates" },
-  { id: "meyve", label: "Meyve", item: "meyve" },
-  { id: "cay", label: "Çay", item: "çay" },
+export interface ShoppingPick extends Pick {
+  unit: string;
+  step: number;
+  defaultQty: number;
+}
+
+// Alışverişte en çok istenenler (çoklu seçim + kilo/miktar)
+export const SHOPPING: ShoppingPick[] = [
+  { id: "ekmek", label: "Ekmek", item: "ekmek", unit: "adet", step: 1, defaultQty: 1 },
+  { id: "su", label: "Su", item: "su", unit: "adet", step: 1, defaultQty: 1 },
+  { id: "sut", label: "Süt", item: "süt", unit: "L", step: 1, defaultQty: 1 },
+  { id: "yumurta", label: "Yumurta", item: "yumurta", unit: "adet", step: 5, defaultQty: 15 },
+  { id: "peynir", label: "Peynir", item: "peynir", unit: "kg", step: 0.5, defaultQty: 0.5 },
+  { id: "domates", label: "Domates", item: "domates", unit: "kg", step: 0.5, defaultQty: 1 },
+  { id: "meyve", label: "Meyve", item: "meyve", unit: "kg", step: 0.5, defaultQty: 1 },
+  { id: "cay", label: "Çay", item: "çay", unit: "paket", step: 1, defaultQty: 1 },
 ];
+
+export function fmtQty(qty: number, unit: string) {
+  const num = Number.isInteger(qty) ? String(qty) : String(qty).replace(".", ",");
+  return `${num} ${unit}`;
+}
 
 export const MEDICINE: Pick[] = [
   { id: "recete", label: "Reçetemdeki ilaçlar", item: "reçetedeki ilaçlar" },
@@ -36,7 +47,6 @@ export const DIGITAL: Pick[] = [
 
 export const HEAVY: Pick[] = [
   { id: "kargo", label: "Kargomu getirin", item: "kargo teslim alma" },
-  { id: "damacana", label: "Damacana su", item: "damacana su" },
   { id: "poset", label: "Ağır market poşeti", item: "ağır market poşeti" },
 ];
 
