@@ -14,11 +14,12 @@ function icon(p: Pin) {
   const size = p.kind === "youth" ? 34 : 28;
   const bg = COLORS[p.kind];
   const fg = "#fff";
+  const cls = p.kind === "youth" ? "pin pin-youth" : "pin";
   return L.divIcon({
     className: "",
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    html: `<div class="pin" style="width:${size}px;height:${size}px;background:${bg};color:${fg}">${p.kind === "shop" ? SHOP : p.label ?? ""}</div>`,
+    html: `<div class="${cls}" style="width:${size}px;height:${size}px;background:${bg};color:${fg}">${p.kind === "shop" ? SHOP : p.label ?? ""}</div>`,
   });
 }
 
@@ -77,7 +78,7 @@ export function Map({
           <Circle center={circle.center} radius={circle.km * 1000} interactive={false} pathOptions={{ color: "#b84a18", weight: 2, fillColor: "#b84a18", fillOpacity: 0.06 }} />
         )}
         {route && route.length > 1 && (
-          <Polyline positions={route} pathOptions={{ color: "#1f7a4d", weight: 4, opacity: 0.85, dashArray: "1 9", lineCap: "round" }} />
+          <Polyline positions={route} pathOptions={{ color: "#1f7a4d", weight: 4, opacity: 0.85, dashArray: "1 9", lineCap: "round", className: "map-route-flow" }} />
         )}
         {pins.map((p, i) => (
           <Marker key={i} position={p.pos} icon={icon(p)}>

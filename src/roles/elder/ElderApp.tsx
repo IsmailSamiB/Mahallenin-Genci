@@ -606,7 +606,7 @@ function Status({ task, onDone, onHome }: { task: Task; onDone: () => void; onHo
         </div>
         <h1 className="mt-6 text-[34px] font-bold">Teslim edildi</h1>
         <p className="mt-2 text-[22px] text-muted">Geçmiş olsun, iyi günler dileriz.</p>
-        <p className="mt-8 flex items-center gap-3 rounded-2xl bg-surface p-5 text-left text-[18px] border border-line">
+        <p className="kvkk-seal-in mt-8 flex items-center gap-3 rounded-2xl bg-surface p-5 text-left text-[18px] border border-line">
           <ShieldCheck className="size-7 shrink-0 text-primary" /> Adres bilginiz gencin telefonundan silindi.
         </p>
         <Button size="xl" className="mt-auto w-full" onClick={onDone}>

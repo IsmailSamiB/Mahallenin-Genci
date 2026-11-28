@@ -13,7 +13,7 @@ import { CATEGORY, COUPONS, ELDERS, MERCHANTS, NEIGHBORHOODS } from "@/data/seed
 import type { Category, Coupon, LatLng, Routine, Task } from "@/data/types";
 import { useApp } from "@/store/useApp";
 import { facePhoto, tierOf } from "@/lib/trust";
-import { ago, cn, tl } from "@/lib/utils";
+import { ago, cn, tl, useCountUp } from "@/lib/utils";
 
 type Tab = "bugun" | "rutin" | "hesap";
 
@@ -551,32 +551,35 @@ function DeliveryDetail({ task }: { task: Task }) {
   return (
     <div className="grid gap-3">
       {task.photo && <img src={task.photo} alt="Kapıdan teslimat fotoğrafı" className="w-full rounded-2xl" />}
-      <div className="mx-auto w-full max-w-[300px] drop-shadow-[0_2px_8px_rgb(27_29_34/0.12)]">
-        <div className="receipt w-full bg-white px-5 pt-4 font-mono text-[13px] text-text">
-          <p className="text-center font-bold uppercase">{shop?.name ?? "Mahallenin Genci"}</p>
-          <p className="text-center text-muted">
-            {new Date(task.updatedAt).toLocaleDateString("tr-TR")} {new Date(task.updatedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}
-          </p>
-          <div className="my-3 border-t border-dashed border-text/40" />
-          {task.receiptTotal && (
-            <p className="flex justify-between">
-              <span>{task.title}</span>
-              <span>{task.receiptTotal.toFixed(2)}</span>
+      <div className="mx-auto w-full max-w-[300px]">
+        <div className="mx-2 h-1.5 rounded-full bg-text/15" aria-hidden />
+        <div className="-mt-0.5 overflow-hidden px-1.5 pb-2.5 pt-0.5">
+          <div className="receipt receipt-print w-full bg-white px-5 pt-4 font-mono text-[13px] text-text drop-shadow-[0_2px_8px_rgb(27_29_34/0.12)]">
+            <p className="text-center font-bold uppercase">{shop?.name ?? "Mahallenin Genci"}</p>
+            <p className="text-center text-muted">
+              {new Date(task.updatedAt).toLocaleDateString("tr-TR")} {new Date(task.updatedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}
             </p>
-          )}
-          <p className="flex justify-between">
-            <span>Hizmet bedeli</span>
-            <span>{task.funding === "askida" ? "HEDİYE" : task.fee.toFixed(2)}</span>
-          </p>
-          <div className="my-3 border-t border-dashed border-text/40" />
-          <p className="flex justify-between font-bold">
-            <span>TOPLAM</span>
-            <span>{((task.receiptTotal ?? 0) + (task.funding === "askida" ? 0 : task.fee)).toFixed(2)} TL</span>
-          </p>
-          <p className="mt-1 text-muted">Sanal kart •••• 4821 · nakitsiz</p>
+            <div className="my-3 border-t border-dashed border-text/40" />
+            {task.receiptTotal && (
+              <p className="flex justify-between">
+                <span>{task.title}</span>
+                <span>{task.receiptTotal.toFixed(2)}</span>
+              </p>
+            )}
+            <p className="flex justify-between">
+              <span>Hizmet bedeli</span>
+              <span>{task.funding === "askida" ? "HEDİYE" : task.fee.toFixed(2)}</span>
+            </p>
+            <div className="my-3 border-t border-dashed border-text/40" />
+            <p className="flex justify-between font-bold">
+              <span>TOPLAM</span>
+              <span>{((task.receiptTotal ?? 0) + (task.funding === "askida" ? 0 : task.fee)).toFixed(2)} TL</span>
+            </p>
+            <p className="receipt-stamp mt-1 text-muted">Sanal kart •••• 4821 · nakitsiz</p>
+          </div>
         </div>
       </div>
-      <p className="flex items-center gap-2 rounded-2xl bg-primary-soft p-3 text-sm text-primary-dark">
+      <p className="kvkk-seal-in flex items-center gap-2 rounded-2xl bg-primary-soft p-3 text-sm text-primary-dark">
         <ShieldCheck className="size-5 shrink-0" /> KVKK: açık adres ve reçete bilgisi teslimat anında gencin ekranından silindi.
       </p>
       {task.youthId && (
@@ -704,6 +707,8 @@ function Plan({ elderId }: { elderId: string }) {
   const setSub = useApp((s) => s.setSubscription);
   const pool = useApp((s) => s.pool);
   const donate = useApp((s) => s.donate);
+  const animPoolBalance = useCountUp(pool.balance, 460, "family-pool-balance");
+  const animPoolServed = useCountUp(pool.served, 460, "family-pool-served");
   const [ask, setAsk] = useState<{ n: number; price: string } | null>(null);
   const [coupon, setCoupon] = useState<Coupon | null>(null);
   const plans = [
@@ -736,8 +741,8 @@ function Plan({ elderId }: { elderId: string }) {
           <HandHeart className="size-5" /> Hediye Görev
         </p>
         <p className="mt-1 text-sm text-accent-ink">
-          Mahallenizdeki bir büyüğümüze görev hediye edin. Şu an <strong>{pool.balance} hediye görev</strong> bekliyor, bugüne kadar{" "}
-          <strong>{pool.served.toLocaleString("tr-TR")}</strong> görev hediye edildi.{" "}
+          Mahallenizdeki bir büyüğümüze görev hediye edin. Şu an <strong>{animPoolBalance} hediye görev</strong> bekliyor, bugüne kadar{" "}
+          <strong>{animPoolServed.toLocaleString("tr-TR")}</strong> görev hediye edildi.{" "}
           <Link to="/havuz" className="font-semibold text-accent-ink underline underline-offset-2">Nasıl çalışır?</Link>
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">

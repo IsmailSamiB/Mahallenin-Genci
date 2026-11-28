@@ -1,7 +1,49 @@
+import { useEffect, useRef, useState } from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
+
+const seenCounts = new Map<string, number>();
+
+export function rememberCount(key: string, value: number) {
+  if (!seenCounts.has(key)) seenCounts.set(key, value);
+}
+
+export function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Değer değiştiğinde sayıları yumuşakça sayarak günceller (reduced-motion uyumlu). */
+export function useCountUp(target: number, duration = 450, key?: string): number {
+  const initial = key && seenCounts.has(key) ? seenCounts.get(key)! : target;
+  const [display, setDisplay] = useState(initial);
+  const currentRef = useRef(initial);
+
+  useEffect(() => {
+    if (key) seenCounts.set(key, target);
+    const from = currentRef.current;
+    if (from === target || prefersReducedMotion()) {
+      currentRef.current = target;
+      setDisplay(target);
+      return;
+    }
+    const start = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - t) ** 3;
+      const next = Math.round(from + (target - from) * eased);
+      currentRef.current = next;
+      setDisplay(next);
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration, key]);
+
+  return display;
+}
 
 const TR_VOWELS = "aeıioöuü";
 
