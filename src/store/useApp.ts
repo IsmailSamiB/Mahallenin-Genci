@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { CATEGORY, ELDERS, YOUTHS, YOUTH_SHARE, pickupFor, seedRoutines, seedTasks } from "@/data/seed";
+import { CATEGORY, ELDERS, MERCHANTS, YOUTHS, YOUTH_SHARE, pickupFor, seedRoutines, seedTasks } from "@/data/seed";
 import type { Category, FeedItem, Routine, Task, Youth } from "@/data/types";
 import { trAcc } from "@/lib/utils";
 
@@ -37,7 +37,7 @@ interface State {
   prefs: Prefs;
 
   setNeighborhood: (id: string) => void;
-  createTask: (elderId: string, category: Category, opts?: { spoken?: string; detail?: string; byFamily?: boolean }) => Task;
+  createTask: (elderId: string, category: Category, opts?: { spoken?: string; detail?: string; byFamily?: boolean; title?: string; pickupKinds?: string[] }) => Task;
   acceptTour: (youthId: string, taskIds: string[]) => void;
   abandonTour: (youthId: string) => void;
   markPicked: (taskId: string) => void;
@@ -116,13 +116,17 @@ export const useApp = create<State>()(
             elderId,
             neighborhoodId: elder.neighborhoodId,
             category,
-            title: TITLES[category],
+            title: opts?.title || TITLES[category],
             detail: opts?.detail?.trim() || DETAILS[category],
             spoken: opts?.spoken,
             status: "open",
             funding: elder.askida ? "askida" : "aile",
             fee: CATEGORY[category].fee,
-            pickupId: CATEGORY[category].needsPickup ? pickupFor(elder.neighborhoodId, category) : undefined,
+            pickupId: CATEGORY[category].needsPickup
+              ? (opts?.pickupKinds &&
+                  opts.pickupKinds.map((k) => MERCHANTS.find((m) => m.neighborhoodId === elder.neighborhoodId && m.kind === k)).find(Boolean)?.id) ||
+                pickupFor(elder.neighborhoodId, category)
+              : undefined,
             doorCode: code(),
             createdAt: Date.now(),
             updatedAt: Date.now(),

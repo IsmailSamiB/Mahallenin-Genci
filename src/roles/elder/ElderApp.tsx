@@ -7,21 +7,25 @@ import { Plate } from "@/components/Plate";
 import { ELDERS, MERCHANTS } from "@/data/seed";
 import type { Category, Task } from "@/data/types";
 import { useApp } from "@/store/useApp";
-import { classify, listen, say, sayText } from "@/lib/voice";
+import { listenSmart, say, sayText, stopSpeaking, usesWhisper, type ListenPhase } from "@/lib/voice";
+import { onWhisperProgress, preloadWhisper } from "@/lib/stt";
+import { PLACE_KINDS, intentFromPicks, understand, type Intent } from "@/lib/intent";
+import { DIGITAL, HEALTH, HEAVY, KIND_LABEL, MEDICINE, PICK_TITLE, SHOPPING, type HealthPlace, type Pick } from "@/data/elderPicks";
+import { distKm } from "@/lib/utils";
 import { cn, greeting } from "@/lib/utils";
 
 const ELDER_LABEL: Record<Category, string> = {
   ilac: "İlaç",
-  pazar: "Pazar",
+  pazar: "Alışveriş",
   dijital: "Telefon yardımı",
   refakat: "Refakat",
   poset: "Ağır poşet, kargo",
 };
 const ELDER_SUB: Record<Category, string> = {
   ilac: "Eczaneden",
-  pazar: "Manav, pazar",
+  pazar: "Ekmek, su, süt",
   dijital: "MHRS, e-Devlet",
-  refakat: "Doktora, yürüyüşe",
+  refakat: "Sağlık ocağı, hastane",
   poset: "Su, koli, damacana",
 };
 const CONFIRM_Q: Record<Category, string> = {
@@ -92,54 +96,174 @@ function Home({
   const createTask = useApp((s) => s.createTask);
   const requestCallback = useApp((s) => s.requestCallback);
   const [called, setCalled] = useState(false);
-  const [mode, setMode] = useState<"idle" | "listening" | "confirm">("idle");
+  const [mode, setMode] = useState<"idle" | "listening" | "pick" | "confirm">("idle");
+  const [picked, setPicked] = useState<string[]>([]);
   const [heard, setHeard] = useState("");
   const [cat, setCat] = useState<Category | null>(null);
   const [hint, setHint] = useState("");
   const stopRef = useRef<() => void>(() => {});
+  const [phase, setPhase] = useState<ListenPhase>("listening");
+  const [modelPct, setModelPct] = useState<number | null>(null);
 
-  const toConfirm = (c: Category, text: string) => {
+  // Whisper kullanılacaksa modeli ekran açılır açılmaz arka planda indir
+  useEffect(() => {
+    if (!usesWhisper()) return;
+    preloadWhisper();
+    return onWhisperProgress((p, ready) => setModelPct(ready ? null : p));
+  }, []);
+
+  const [intent, setIntent] = useState<Intent | null>(null);
+
+  const toConfirm = (c: Category, text: string, it: Intent | null = null) => {
     setCat(c);
     setHeard(text);
+    setIntent(it);
     setMode("confirm");
-    say(`onay_${c}` as const);
+    // Söylenenden özel bir soru çıktıysa onu oku ("Fırından ekmek alalım mı?"), yoksa hazır ses kaydı
+    if (it && it.question !== CONFIRM_Q[c]) sayText(it.question);
+    else say(`onay_${c}` as const);
   };
 
+  const openPick = (c: Category) => {
+    setCat(c);
+    setPicked([]);
+    setHint("");
+    setMode("pick");
+  };
+  const choose = (c: Category, items: string[], dest?: HealthPlace) => toConfirm(c, "", intentFromPicks(c, items, dest));
+
+  const [level, setLevel] = useState(0);
+
   const startMic = () => {
+    stopSpeaking(); // bot konuşuyorsa sussun, sesi kayda karışmasın
     setHint("");
     setHeard("");
     setMode("listening");
+    setPhase("listening");
     let latest = "";
-    stopRef.current = listen({
+    stopRef.current = listenSmart({
+      onPhase: setPhase,
+      onLevel: setLevel,
       onPartial: (t) => {
         latest = t;
         setHeard(t);
       },
       onFinal: (t) => {
         const text = t || latest;
-        if (!text) return setMode((m) => (m === "listening" ? "idle" : m));
-        const c = classify(text);
-        if (c) toConfirm(c, text);
+        if (!text) {
+          setMode((m) => (m === "listening" ? "idle" : m));
+          setHint("Sesinizi duyamadım. Mikrofona biraz daha yakın, yüksek sesle tekrar deneyin.");
+          return;
+        }
+        const it = understand(text);
+        if (it) toConfirm(it.category, text, it);
         else {
           setMode("idle");
-          setHint("Anlayamadım. Aşağıdan seçebilirsiniz.");
+          setHint(`“${text}” dediğinizi anladım ama ne istediğinizi çıkaramadım. Aşağıdan seçebilirsiniz.`);
           say("anlamadim");
         }
       },
       onError: (err) => {
         // Sessizce sahte talep açma; yaşlıya ne olduğunu söyle ve seçenek bırak
         setMode("idle");
-        setHint(err === "not-allowed" || err === "service-not-allowed" ? "Mikrofona izin verilmedi. Aşağıdaki düğmelerden seçebilirsiniz." : "Ses anlaşılamadı. Aşağıdaki düğmelerden seçebilirsiniz.");
+        console.warn("[Ses tanıma] hata:", err);
+        setHint(
+          err === "not-allowed"
+            ? "Mikrofona izin verilmedi. Adres çubuğundaki kilit simgesinden mikrofona izin verin ya da aşağıdan seçin."
+            : err === "no-mic"
+              ? "Mikrofon bulunamadı. Aşağıdaki düğmelerden seçebilirsiniz."
+              : err === "whisper"
+                ? "Ses tanıma yüklenemedi. İnternet bağlantısını kontrol edip tekrar deneyin ya da aşağıdan seçin."
+                : "Ses anlaşılamadı. Aşağıdaki düğmelerden seçebilirsiniz.",
+        );
       },
     });
   };
+
+  if (mode === "pick" && cat) {
+    const me = ELDERS.find((e) => e.id === elderId)!;
+    const health = (HEALTH[me.neighborhoodId] ?? [])
+      .map((h) => ({ ...h, km: distKm(me.coords, h.coords) }))
+      .sort((a, b) => (a.kind === b.kind ? a.km - b.km : a.kind === "asm" ? -1 : 1));
+    const singles: Record<Exclude<Category, "pazar" | "refakat">, Pick[]> = { ilac: MEDICINE, dijital: DIGITAL, poset: HEAVY };
+    const dist = (km: number) => (km < 1 ? `${Math.max(100, Math.round((km * 1000) / 50) * 50)} m` : `${km.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} km`);
+    return (
+      <main className="rise flex flex-1 flex-col px-5 pb-8 pt-6">
+        <button onClick={() => setMode("idle")} className="press -ml-2 inline-flex min-h-[52px] items-center gap-2 self-start rounded-full px-3 text-[20px] font-semibold text-primary">
+          <ArrowLeft className="size-6" /> Geri
+        </button>
+        <div className="mt-2 flex items-center gap-4">
+          <CatIcon c={cat} size="lg" />
+          <h1 className="text-[32px] font-bold leading-tight">{PICK_TITLE[cat]}</h1>
+        </div>
+
+        {cat === "pazar" && (
+          <>
+            <p className="mt-2 text-[19px] text-muted">Birden fazla seçebilirsiniz.</p>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              {SHOPPING.map((o) => {
+                const on = picked.includes(o.item);
+                return (
+                  <button
+                    key={o.id}
+                    aria-pressed={on}
+                    onClick={() => setPicked((p) => (on ? p.filter((x) => x !== o.item) : [...p, o.item]))}
+                    className={cn(
+                      "press flex min-h-[84px] items-center justify-between gap-2 rounded-2xl border-2 px-5 text-left text-[24px] font-bold shadow-card",
+                      on ? "border-primary bg-primary-soft text-primary-dark" : "border-line bg-surface",
+                    )}
+                  >
+                    {o.label}
+                    {on && <Check className="size-7 shrink-0" strokeWidth={3} />}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-auto pt-6">
+              <Button size="xl" className="h-[80px] w-full text-[26px]" disabled={!picked.length} onClick={() => choose("pazar", picked)}>
+                {picked.length ? `Devam (${picked.length})` : "Seçim yapın"}
+              </Button>
+            </div>
+          </>
+        )}
+
+        {cat === "refakat" && (
+          <div className="mt-5 grid gap-3">
+            {health.map((h) => (
+              <button key={h.name} onClick={() => choose("refakat", [h.name], h)} className="press flex min-h-[92px] items-center gap-4 rounded-2xl border border-line bg-surface p-5 text-left shadow-card">
+                <span className="flex-1">
+                  <span className="block text-[15px] font-semibold uppercase tracking-wide text-primary">{KIND_LABEL[h.kind]}</span>
+                  <span className="block text-[22px] font-bold leading-tight">{h.name}</span>
+                </span>
+                <span className="shrink-0 text-[19px] font-semibold text-muted">{dist(h.km)}</span>
+              </button>
+            ))}
+            <button onClick={() => choose("refakat", ["Parkta yürüyüş"])} className="press flex min-h-[80px] items-center rounded-2xl border border-line bg-surface p-5 text-left text-[22px] font-bold shadow-card">
+              Parkta kısa yürüyüş
+            </button>
+          </div>
+        )}
+
+        {cat !== "pazar" && cat !== "refakat" && (
+          <div className="mt-5 grid gap-3">
+            {singles[cat].map((o) => (
+              <button key={o.id} onClick={() => choose(cat, [o.item])} className="press flex min-h-[84px] items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 text-left text-[23px] font-bold shadow-card">
+                {o.label}
+                <ChevronRight className="size-7 shrink-0 text-muted/60" />
+              </button>
+            ))}
+          </div>
+        )}
+      </main>
+    );
+  }
 
   if (mode === "confirm" && cat) {
     return (
       <main className="rise flex flex-1 flex-col px-5 pb-8 pt-10">
         <CatIcon c={cat} size="xl" />
-        {heard && <p className="mt-6 text-[20px] italic text-muted">“{heard}”</p>}
-        <h1 className="mt-3 text-[32px] font-bold leading-tight">{CONFIRM_Q[cat]}</h1>
+        {heard && !intent?.items.length && <p className="mt-6 text-[20px] italic text-muted">“{heard}”</p>}
+        <h1 className="mt-3 text-[32px] font-bold leading-tight">{intent?.question ?? CONFIRM_Q[cat]}</h1>
         <div className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card">
           <ShieldCheck className="mt-0.5 size-7 shrink-0 text-primary" />
           <p className="text-[19px]">
@@ -159,7 +283,12 @@ function Home({
             size="xl"
             className="h-[84px] text-[28px]"
             onClick={() => {
-              createTask(elderId, cat, { spoken: heard || undefined });
+              createTask(elderId, cat, {
+                spoken: heard || undefined,
+                title: intent?.title,
+                detail: intent?.detail,
+                pickupKinds: intent?.place ? PLACE_KINDS[intent.place] : undefined,
+              });
               say("alindi");
               setMode("idle");
               onCreated();
@@ -216,26 +345,51 @@ function Home({
         >
           {listening && <span className="absolute inset-0 animate-ping rounded-full bg-primary/30 motion-reduce:hidden" />}
           {listening ? (
-            <span className="wave flex h-14 items-center gap-1.5" aria-hidden>
-              <span className="h-14" />
-              <span className="h-14" />
-              <span className="h-14" />
-              <span className="h-14" />
-              <span className="h-14" />
-            </span>
+            phase === "listening" ? (
+              // Dalga gerçek sese göre oynar: yaşlı duyulduğunu görür
+              <span className="flex h-16 items-center gap-1.5" aria-hidden>
+                {[0.55, 0.85, 1, 0.8, 0.5].map((f, i) => (
+                  <span
+                    key={i}
+                    className="w-2.5 rounded-full bg-white transition-[height] duration-75"
+                    style={{ height: `${Math.round(14 + Math.min(1, level * 1.6) * 50 * f)}px` }}
+                  />
+                ))}
+              </span>
+            ) : (
+              <span className="wave flex h-14 items-center gap-1.5" aria-hidden>
+                <span className="h-14" />
+                <span className="h-14" />
+                <span className="h-14" />
+                <span className="h-14" />
+                <span className="h-14" />
+              </span>
+            )
           ) : (
             <Mic className="size-20" strokeWidth={2} />
           )}
         </button>
-        <p className="mt-6 text-center text-[26px] font-bold">{listening ? "Dinliyorum…" : "Konuşmak için dokunun"}</p>
-        <p className="mt-1 min-h-7 text-center text-[19px] text-muted">{listening ? (heard ? `“${heard}”` : "Bitince tekrar dokunun") : "Ne lazım, söylemeniz yeterli"}</p>
+        <p className="mt-6 text-center text-[26px] font-bold">
+          {!listening ? "Konuşmak için dokunun" : phase === "listening" ? "Dinliyorum…" : "Anlıyorum…"}
+        </p>
+        <p className="mt-1 min-h-7 text-center text-[19px] text-muted">
+          {!listening
+            ? "Ne lazım, söylemeniz yeterli"
+            : phase === "loading"
+              ? `Ses tanıma hazırlanıyor${modelPct !== null ? ` · %${modelPct}` : ""}`
+              : phase === "processing"
+                ? "Bir saniye"
+                : heard
+                  ? `“${heard}”`
+                  : "Bitince tekrar dokunun"}
+        </p>
       </div>
       {hint && <p className="mt-3 rounded-2xl bg-accent-soft px-4 py-3 text-[18px] text-accent-ink">{hint}</p>}
 
       <p className="mb-3 mt-8 text-[18px] font-bold text-muted">Ya da seçin</p>
       <div className="grid grid-cols-2 gap-3">
         {(["ilac", "pazar", "dijital", "refakat"] as Category[]).map((c) => (
-          <button key={c} onClick={() => toConfirm(c, "")} className="press flex min-h-[150px] flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-card text-left">
+          <button key={c} onClick={() => openPick(c)} className="press flex min-h-[150px] flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-card text-left">
             <CatIcon c={c} size="lg" />
             <span>
               <span className="block text-[23px] font-bold leading-tight">{ELDER_LABEL[c]}</span>
@@ -243,7 +397,7 @@ function Home({
             </span>
           </button>
         ))}
-        <button onClick={() => toConfirm("poset", "")} className="press col-span-2 flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card text-left">
+        <button onClick={() => openPick("poset")} className="press col-span-2 flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card text-left">
           <CatIcon c="poset" size="lg" />
           <span className="flex-1">
             <span className="block text-[23px] font-bold leading-tight">{ELDER_LABEL.poset}</span>
