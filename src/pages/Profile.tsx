@@ -16,28 +16,90 @@ import {
   type OptionCategory,
 } from "@/data/education";
 import { ELDERS, NEIGHBORHOODS } from "@/data/seed";
-import { useApp } from "@/store/useApp";
+import { CARDS, useApp } from "@/store/useApp";
 import { cn, tl, trGen } from "@/lib/utils";
 
 const initials = (n: string) => n.split(" ").map((p) => p[0]).join("");
 
-function Row({ icon: Icon, label, value, to }: { icon: typeof Bell; label: string; value?: string; to?: string }) {
+function Row({ icon: Icon, label, value, to, onClick }: { icon: typeof Bell; label: string; value?: string; to?: string; onClick?: () => void }) {
   const inner = (
     <>
-      <Icon className="size-5 text-muted" />
+      <Icon className="size-5 shrink-0 text-muted" />
       <span className="flex-1">{label}</span>
-      {value && <span className="text-sm text-muted">{value}</span>}
-      {to && <ChevronRight className="size-4 text-muted/60" />}
+      {value && <span className="min-w-0 truncate text-sm text-muted">{value}</span>}
+      {(to || onClick) && <ChevronRight className="size-4 shrink-0 text-muted/60" />}
     </>
   );
-  return to ? (
-    <Link to={to} className="flex items-center gap-3 px-4 py-3.5 hover:bg-sunken/60">
-      {inner}
-    </Link>
-  ) : (
-    <div className="flex items-center gap-3 px-4 py-3.5">{inner}</div>
+  if (to)
+    return (
+      <Link to={to} className="flex min-h-[52px] items-center gap-3 px-4 py-3.5 hover:bg-sunken/60">
+        {inner}
+      </Link>
+    );
+  if (onClick)
+    return (
+      <button type="button" onClick={onClick} className="flex min-h-[52px] w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-sunken/60">
+        {inner}
+      </button>
+    );
+  return <div className="flex items-center gap-3 px-4 py-3.5">{inner}</div>;
+}
+
+const field = "w-full rounded-2xl bg-sunken px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-primary";
+
+function Toggle({ label, sub, on, onChange }: { label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-left">
+      <span className="flex-1">
+        <span className="block text-[15px] font-medium">{label}</span>
+        {sub && <span className="block text-[13px] text-muted">{sub}</span>}
+      </span>
+      <span className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors", on ? "bg-primary" : "bg-line")}>
+        <span className={cn("absolute top-1 size-5 rounded-full bg-white shadow transition-transform", on ? "translate-x-6" : "translate-x-1")} />
+      </span>
+    </button>
   );
 }
+
+/** Bildirim tercihleri: anahtarlar varsayılan olarak açık */
+function NotifySheet({ open, onOpenChange, items }: { open: boolean; onOpenChange: (o: boolean) => void; items: { key: string; label: string; sub: string }[] }) {
+  const notify = useApp((s) => s.prefs.notify);
+  const setPrefs = useApp((s) => s.setPrefs);
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title="Bildirimler">
+      <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        {items.map((it) => (
+          <Toggle
+            key={it.key}
+            label={it.label}
+            sub={it.sub}
+            on={notify[it.key] ?? true}
+            onChange={(v) => setPrefs((p) => ({ ...p, notify: { ...p.notify, [it.key]: v } }))}
+          />
+        ))}
+      </div>
+    </Sheet>
+  );
+}
+
+function notifySummary(notify: Record<string, boolean>, items: { key: string; label: string }[]) {
+  const on = items.filter((it) => notify[it.key] ?? true);
+  if (on.length === items.length) return "Hepsi açık";
+  if (on.length === 0) return "Kapalı";
+  return `${on.length} / ${items.length} açık`;
+}
+
+const FAMILY_NOTIFY = [
+  { key: "aile.teslimat", label: "Teslimat", sub: "Genç yola çıkınca ve teslim edince" },
+  { key: "aile.fis", label: "Fiş ve fotoğraf", sub: "Teslimat fotoğrafı ve harcama fişi" },
+  { key: "aile.rutin", label: "Rutin hatırlatma", sub: "Rutin görev açılmadan bir gün önce" },
+  { key: "aile.ozet", label: "Haftalık özet", sub: "Pazar akşamı kısa rapor" },
+];
+const YOUTH_NOTIFY = [
+  { key: "genc.gorev", label: "Yakında yeni görev", sub: "Yarıçapındaki yeni talepler" },
+  { key: "genc.kupon", label: "Kupon ve ödüller", sub: "Destekçi esnaftan yeni kupon" },
+  { key: "genc.burs", label: "Burs puanı", sub: "Hedefe yaklaşınca haber ver" },
+];
 
 function Head({ name, sub, tone }: { name: string; sub: string; tone: string }) {
   return (
@@ -68,6 +130,8 @@ export function YouthProfile() {
   const [picking, setPicking] = useState<EduField | null>(null);
   const [activeCat, setActiveCat] = useState<string>("");
   const [query, setQuery] = useState("");
+  const [notifyOpen, setNotifyOpen] = useState(false);
+  const notify = useApp((s) => s.prefs.notify);
 
   const openEdu = () => {
     setEdu(parseEducation(me.school));
@@ -276,8 +340,9 @@ export function YouthProfile() {
         <List>
           <Row icon={Wallet} label="Kazancım" value={tl(wallet?.cash ?? 0)} to="/genc?tab=cuzdan" />
           <Row icon={Store} label="Destekçi esnaf" to="/esnaf" />
-          <Row icon={Bell} label="Bildirimler" value="Açık" />
+          <Row icon={Bell} label="Bildirimler" value={notifySummary(notify, YOUTH_NOTIFY)} onClick={() => setNotifyOpen(true)} />
         </List>
+        <NotifySheet open={notifyOpen} onOpenChange={setNotifyOpen} items={YOUTH_NOTIFY} />
         <List>
           <Link to="/" className="flex items-center gap-3 px-4 py-3.5 text-rose">
             <LogOut className="size-5" /> Çıkış yap
@@ -296,6 +361,29 @@ export function FamilyProfile() {
   const youth = useApp((s) => s.youths.find((y) => y.id === pinned));
   const nb = NEIGHBORHOODS.find((n) => n.id === elder.neighborhoodId)!;
   const plan = { temel: "Temel", aile: "Aile Bakım", "aile-plus": "Aile+" }[sub];
+  const prefs = useApp((s) => s.prefs);
+  const setPrefs = useApp((s) => s.setPrefs);
+  const address = prefs.addresses[elder.id] ?? elder.address;
+  const contact = prefs.emergency[elder.id] ?? { name: elder.familyName ?? "", phone: "0532 418 27 63" };
+  const card = CARDS.find((c) => c.id === prefs.cardId) ?? CARDS[0];
+
+  const [open, setOpen] = useState<null | "adres" | "acil" | "kart" | "bildirim">(null);
+  const [draftAddr, setDraftAddr] = useState("");
+  const [draftName, setDraftName] = useState("");
+  const [draftPhone, setDraftPhone] = useState("");
+  const close = (o: boolean) => !o && setOpen(null);
+
+  const openAddr = () => {
+    setDraftAddr(address);
+    setOpen("adres");
+  };
+  const openContact = () => {
+    setDraftName(contact.name);
+    setDraftPhone(contact.phone);
+    setOpen("acil");
+  };
+  const phoneOk = draftPhone.replace(/\D/g, "").length >= 10;
+
   return (
     <div className="min-h-dvh bg-bg pb-10">
       <AppBar title="Profil" />
@@ -313,18 +401,98 @@ export function FamilyProfile() {
                 </p>
               </div>
             </div>
-            <Row icon={MapPin} label="Adres" value="Kayıtlı" />
-            <Row icon={Phone} label="Acil durum kişisi" value={elder.familyName} />
+            <Row icon={MapPin} label="Adres" value={prefs.addresses[elder.id] ? "Güncellendi" : "Kayıtlı"} onClick={openAddr} />
+            <Row icon={Phone} label="Acil durum kişisi" value={contact.name} onClick={openContact} />
             <Row icon={Star} label="Mahallemin Genci" value={youth ? youth.name.split(" ")[0] : "Seçilmedi"} to="/aile?focus=genc" />
           </List>
         </div>
         <List>
           <Row icon={FileText} label="Abonelik" value={plan} to="/aile?tab=hesap" />
-          <Row icon={CreditCard} label="Ödeme yöntemi" value="•••• 4821" />
+          <Row icon={CreditCard} label="Ödeme yöntemi" value={`•••• ${card.last4}`} onClick={() => setOpen("kart")} />
           <Row icon={HandHeart} label="Hediye Görev" to="/havuz" />
           <Row icon={Store} label="Destekçi esnaf" to="/esnaf" />
-          <Row icon={Bell} label="Bildirimler" value="Teslimat, fiş" />
+          <Row icon={Bell} label="Bildirimler" value={notifySummary(prefs.notify, FAMILY_NOTIFY)} onClick={() => setOpen("bildirim")} />
         </List>
+
+        <Sheet open={open === "adres"} onOpenChange={close} title={`${elder.short} adresi`}>
+          <div className="grid gap-3">
+            <textarea value={draftAddr} onChange={(e) => setDraftAddr(e.target.value)} rows={3} className={cn(field, "resize-none")} aria-label="Açık adres" />
+            <p className="text-[13px] text-muted">Açık adres yalnızca turu kabul eden gence görünür, teslimattan sonra telefonundan silinir.</p>
+            <Button
+              size="lg"
+              disabled={draftAddr.trim().length < 10}
+              onClick={() => {
+                setPrefs((p) => ({ ...p, addresses: { ...p.addresses, [elder.id]: draftAddr.trim() } }));
+                setOpen(null);
+                toast.success("Adres güncellendi");
+              }}
+            >
+              Kaydet
+            </Button>
+          </div>
+        </Sheet>
+
+        <Sheet open={open === "acil"} onOpenChange={close} title="Acil durum kişisi">
+          <div className="grid gap-3">
+            <label className="grid gap-1.5 text-[13px] font-semibold text-muted">
+              Ad
+              <input value={draftName} onChange={(e) => setDraftName(e.target.value)} className={cn(field, "font-normal text-text")} />
+            </label>
+            <label className="grid gap-1.5 text-[13px] font-semibold text-muted">
+              Telefon
+              <input value={draftPhone} onChange={(e) => setDraftPhone(e.target.value)} inputMode="tel" className={cn(field, "font-normal text-text")} />
+            </label>
+            {!phoneOk && <p className="text-[13px] text-rose">Telefon numarası en az 10 haneli olmalı.</p>}
+            <div className="grid grid-cols-2 gap-2">
+              <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="grid h-12 place-items-center rounded-full border border-line bg-surface text-[15px] font-semibold">
+                <span className="flex items-center gap-2"><Phone className="size-4" /> Ara</span>
+              </a>
+              <Button
+                size="lg"
+                disabled={!draftName.trim() || !phoneOk}
+                onClick={() => {
+                  setPrefs((p) => ({ ...p, emergency: { ...p.emergency, [elder.id]: { name: draftName.trim(), phone: draftPhone.trim() } } }));
+                  setOpen(null);
+                  toast.success("Acil durum kişisi kaydedildi");
+                }}
+              >
+                Kaydet
+              </Button>
+            </div>
+          </div>
+        </Sheet>
+
+        <Sheet open={open === "kart"} onOpenChange={close} title="Ödeme yöntemi">
+          <div className="grid gap-3">
+            <div role="radiogroup" aria-label="Kart seçimi" className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+              {CARDS.map((c) => {
+                const on = c.id === card.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => {
+                      setPrefs((p) => ({ ...p, cardId: c.id }));
+                      toast.success(`${c.brand} •••• ${c.last4} seçildi`);
+                    }}
+                    className={cn("flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-left", on && "bg-primary-soft/60")}
+                  >
+                    <CreditCard className="size-5 text-muted" />
+                    <span className="flex-1 font-medium">
+                      {c.brand} •••• {c.last4}
+                    </span>
+                    {on && <Check className="size-5 text-primary" />}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[13px] text-muted">Her görev için bu karttan tek kullanımlık, limitli sanal kart üretilir. Genç nakit taşımaz.</p>
+          </div>
+        </Sheet>
+
+        <NotifySheet open={open === "bildirim"} onOpenChange={close} items={FAMILY_NOTIFY} />
         <List>
           <Link to="/" className="flex items-center gap-3 px-4 py-3.5 text-rose">
             <LogOut className="size-5" /> Çıkış yap
