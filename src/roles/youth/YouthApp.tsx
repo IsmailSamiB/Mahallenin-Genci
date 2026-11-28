@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowLeft, BadgeCheck, Camera, ChevronRight, Coffee, CreditCard, Footprints, Gift, GraduationCap, HandHeart, House, Loader2, Lock, MapPin, QrCode as QrIcon, Route, ShieldCheck, Star, Store, Wallet, X } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Camera, ChevronRight, Coffee, CreditCard, Footprints, Gift, GraduationCap, HandHeart, House, Loader2, Lock, MapPin, QrCode as QrIcon, Route, ShieldCheck, Star, Store, Wallet, X, Apple, Croissant } from "lucide-react";
 import { Map, type Pin } from "@/components/Map";
 import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
@@ -348,7 +348,10 @@ function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Ta
   const [qr, setQr] = useState(false);
   const { km, inside } = nearby(tasks, me);
   const week = me.completed === 0 ? 0 : ((me.completed - 1) % 8) + 1;
+  const stamp = me.completed % 3;
   const promo = MERCHANTS.find((m) => m.neighborhoodId === me.neighborhoodId && m.supporter && m.offer);
+  const PromoIcon = !promo ? Store : promo.kind === "Kahveci" || promo.kind === "Kafe" ? Coffee : promo.kind.startsWith("Manav") ? Apple : promo.kind === "Fırın" ? Croissant : Store;
+  const offerText = promo ? promo.offer.charAt(0).toLocaleLowerCase("tr-TR") + promo.offer.slice(1) : "bir ikram";
   const first = me.name.split(" ")[0];
   const news = [
     { onClick: () => go("gorev"), tone: "bg-[#fbe3de] text-[#93301f]", icon: HandHeart, title: "Refakat haftası", text: "Refakat görevlerinde +10 burs puanı" },
@@ -387,13 +390,17 @@ function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Ta
 
         <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/10 p-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#f2b35b] text-[#3b2604]">
-            <Coffee className="size-6" />
+            <PromoIcon className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-semibold leading-tight">{promo?.name ?? "Mahalle esnafı"}: 3 teslimata {promo?.offer.toLocaleLowerCase("tr-TR") ?? "bir ikram"}</p>
-            <p className="text-[13px] text-white/80">Mahalledeki teslimatların sayılır</p>
+            <p className="truncate text-[12px] text-white/80">{promo?.name ?? "Mahalle esnafı"}</p>
+            <p className="text-[15px] font-semibold leading-snug">3 teslimatta {offerText}</p>
+            <div className="mt-2 flex gap-1" aria-label={`${stamp} / 3 teslimat`}>
+              {[0, 1, 2].map((i) => (
+                <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < stamp ? "bg-[#f2b35b]" : "bg-white/20")} />
+              ))}
+            </div>
           </div>
-          <span className="text-[17px] font-bold">{me.completed % 3}/3</span>
         </div>
       </section>
 

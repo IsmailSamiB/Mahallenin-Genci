@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
 
+// Demo sahnesindeki telefon çerçevelerinde kaydırma çubuğunu gizle
+if (window.self !== window.top) document.documentElement.classList.add("embedded");
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
