@@ -53,7 +53,7 @@ export default function YouthApp() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg pb-[calc(5rem+env(safe-area-inset-bottom))] text-[15px]">
-      {tab === "ana" && <Home me={me} />}
+      {tab === "ana" && <Home me={me} hasActive={mine.length > 0} goTour={() => selectTab("tur")} />}
       {tab === "gorev" && <Jobs me={me} hasActive={mine.length > 0} goTour={() => selectTab("tur")} />}
       {tab === "tur" && <Tour me={me} mine={mine} goJobs={() => selectTab("gorev")} />}
       {tab === "cuzdan" && <WalletView me={me} />}
@@ -71,9 +71,9 @@ export default function YouthApp() {
             key={id}
             onClick={() => selectTab(id)}
             aria-current={tab === id ? "page" : undefined}
-            className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-semibold", tab === id ? "text-primary" : "text-muted")}
+            className={cn("press flex h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-semibold transition-colors", tab === id ? "text-primary" : "text-muted")}
           >
-            <span className={cn("relative grid h-7 w-14 place-items-center rounded-full transition-colors", tab === id && "bg-primary-soft")}>
+            <span className={cn("tab-pill relative grid h-7 w-14 place-items-center rounded-full transition-colors duration-200", tab === id && "bg-primary-soft")}>
               <Icon className="size-[18px]" strokeWidth={2.2} />
               {id === "tur" && mine.length > 0 && <span className="absolute right-3 top-0.5 size-2 rounded-full border-2 border-surface bg-accent" />}
             </span>
@@ -117,7 +117,7 @@ function VerifyCard({ ok, icon: Icon, title, sub, children }: { ok: boolean; ico
     <div className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-start gap-3">
         <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", ok ? "bg-primary text-white" : "bg-sunken text-muted")}>
-          {ok ? <BadgeCheck className="size-5" /> : <Icon className="size-5" />}
+          {ok ? <BadgeCheck className="pop size-5" /> : <Icon className="size-5" />}
         </span>
         <div className="flex-1">
           <p className="font-semibold">{title}</p>
@@ -445,7 +445,7 @@ function Ring({ value, max }: { value: number; max: number }) {
   );
 }
 
-function Home({ me }: { me: Youth }) {
+function Home({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour: () => void }) {
   const wallet = useApp((s) => s.wallets[me.id]) ?? { cash: 0, points: 0, couponIds: [] };
   const [qr, setQr] = useState(false);
   const week = me.completed === 0 ? 0 : ((me.completed - 1) % 8) + 1;
@@ -509,6 +509,12 @@ function Home({ me }: { me: Youth }) {
       </section>
 
       <div className="px-4">
+        {hasActive && (
+          <button onClick={goTour} className="press mt-4 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3.5 text-left font-semibold text-accent-ink">
+            <Route className="size-5" /> <span className="flex-1">Aktif turun var, haritayı aç</span> <ChevronRight className="size-5" />
+          </button>
+        )}
+
         <h2 className="mb-3 mt-6 text-[19px] font-bold">Haberler ve fırsatlar</h2>
         <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2">
           {news.map((n) => (

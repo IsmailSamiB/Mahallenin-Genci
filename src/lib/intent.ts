@@ -51,7 +51,7 @@ const SIGNALS: Record<Category, string[]> = {
   ilac: ["ilaç", "ilac", "eczane", "reçete", "recete", "hap", "şurup", "surup"],
   pazar: ["pazar", "manav", "market", "bakkal", "fırın", "firin", "alışveriş", "alisveris"],
   poset: ["poşet", "poset", "ağır", "agir", "kargo", "koli", "paket", "taşı", "tasi"],
-  dijital: ["telefon", "mhrs", "e-devlet", "edevlet", "e devlet", "randevu", "whatsapp", "görüntülü", "şifre", "sifre", "uygulama", "internet", "tablet"],
+  dijital: ["telefon", "e-devlet", "edevlet", "e devlet", "whatsapp", "görüntülü", "şifre", "sifre", "uygulama", "internet", "tablet"],
   refakat: ["refakat", "eşlik", "eslik", "hastane", "doktor", "yürüyüş", "yuruyus", "sohbet", "götür", "gotur", "yalnız"],
 };
 

@@ -75,14 +75,14 @@ export default function FamilyApp() {
               role="tab"
               aria-selected={tab === id}
               onClick={() => selectTab(id)}
-              className={cn("min-h-[44px] flex-1 rounded-full text-[14px] font-semibold transition-colors", tab === id ? "bg-surface text-text shadow-card" : "text-muted")}
+              className={cn("press min-h-[44px] flex-1 rounded-full text-[14px] font-semibold transition-colors duration-200", tab === id ? "bg-surface text-text shadow-card" : "text-muted")}
             >
               {label}
             </button>
           ))}
         </div>
       </header>
-      <main className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 px-5">
+      <main key={tab} className="rise mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 px-5">
         {tab === "bugun" && <Today elderId={elder.id} />}
         {tab === "rutin" && <Routines elderId={elder.id} />}
         {tab === "hesap" && <Plan elderId={elder.id} />}
@@ -272,7 +272,7 @@ const AMOUNT_PRESETS: Record<Exclude<Category, "pazar" | "dijital">, { label: st
 const TEXT_PROMPT: Record<Exclude<Category, "pazar">, { label: string; placeholder: string }> = {
   ilac: { label: "İlaç adı veya reçete numarası", placeholder: "Ör. Beloc 50 mg veya Reçete no: 4Y7K2Q" },
   poset: { label: "Ne taşınacak ve nereden alınacak?", placeholder: "Ör. Kargo şubesinden 1 koli veya market poşeti" },
-  dijital: { label: "Hangi konuda destek gerekiyor?", placeholder: "Ör. MHRS göz polikliniği randevusu alma" },
+  dijital: { label: "Hangi konuda destek gerekiyor?", placeholder: "Ör. WhatsApp görüntülü arama kurulumu" },
   refakat: { label: "Nereye gidilecek ve saat kaçta?", placeholder: "Ör. Caferağa ASM, saat 14:30" },
 };
 

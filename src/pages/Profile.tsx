@@ -28,18 +28,18 @@ function Row({ icon: Icon, label, value, to, onClick }: { icon: typeof Bell; lab
       <Icon className="size-5 shrink-0 text-muted" />
       <span className="flex-1">{label}</span>
       {value && <span className="min-w-0 truncate text-sm text-muted">{value}</span>}
-      {(to || onClick) && <ChevronRight className="size-4 shrink-0 text-muted/60" />}
+      {(to || onClick) && <ChevronRight className="size-4 shrink-0 text-muted/60 transition-transform group-active:translate-x-1" />}
     </>
   );
   if (to)
     return (
-      <Link to={to} className="flex min-h-[52px] items-center gap-3 px-4 py-3.5 hover:bg-sunken/60">
+      <Link to={to} className="tap group flex min-h-[52px] items-center gap-3 px-4 py-3.5 hover:bg-sunken/60">
         {inner}
       </Link>
     );
   if (onClick)
     return (
-      <button type="button" onClick={onClick} className="flex min-h-[52px] w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-sunken/60">
+      <button type="button" onClick={onClick} className="tap group flex min-h-[52px] w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-sunken/60">
         {inner}
       </button>
     );
@@ -50,13 +50,13 @@ const field = "w-full rounded-2xl bg-sunken px-4 py-3 text-[15px] outline-none f
 
 function Toggle({ label, sub, on, onChange }: { label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-left">
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="tap flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-left">
       <span className="flex-1">
         <span className="block text-[15px] font-medium">{label}</span>
         {sub && <span className="block text-[13px] text-muted">{sub}</span>}
       </span>
       <span className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors", on ? "bg-primary" : "bg-line")}>
-        <span className={cn("absolute top-1 size-5 rounded-full bg-white shadow transition-transform", on ? "translate-x-6" : "translate-x-1")} />
+        <span className={cn("absolute top-1 size-5 rounded-full bg-white shadow transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)]", on ? "translate-x-6" : "translate-x-1")} />
       </span>
     </button>
   );
