@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { MapContainer, Polygon, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
+import { MapZoomControls } from "@/components/MapZoomControls";
 import { AREAS, areaRings } from "@/data/areas";
 import { NEIGHBORHOODS } from "@/data/seed";
 import type { LatLng } from "@/data/types";
@@ -37,8 +38,12 @@ export function NeighborhoodMap({ id, className }: { id: string | null; classNam
       <MapContainer
         center={start}
         zoom={12}
+        minZoom={10}
+        maxZoom={19}
         zoomControl={false}
-        scrollWheelZoom={false}
+        scrollWheelZoom
+        touchZoom
+        doubleClickZoom
         preferCanvas
         className="h-full w-full"
       >
@@ -59,6 +64,7 @@ export function NeighborhoodMap({ id, className }: { id: string | null; classNam
           />
         ))}
         <Fly id={id} />
+        <MapZoomControls />
       </MapContainer>
     </div>
   );

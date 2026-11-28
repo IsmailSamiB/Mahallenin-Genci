@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { CATEGORY, ELDERS, YOUTHS, YOUTH_SHARE, pickupFor, seedRoutines, seedTasks } from "@/data/seed";
 import type { Category, FeedItem, Routine, Task, Youth } from "@/data/types";
+import { trAcc } from "@/lib/utils";
 
 const KEY = "mahallenin-genci-v2"; // v2: bölgeler ve görev yarıçapı
 
@@ -23,20 +24,23 @@ interface State {
   subscription: "temel" | "aile" | "aile-plus";
 
   setNeighborhood: (id: string) => void;
-  createTask: (elderId: string, category: Category, spoken?: string) => Task;
+  createTask: (elderId: string, category: Category, opts?: { spoken?: string; detail?: string; byFamily?: boolean }) => Task;
   acceptTour: (youthId: string, taskIds: string[]) => void;
+  abandonTour: (youthId: string) => void;
   markPicked: (taskId: string) => void;
   deliver: (taskId: string, photo: string) => void;
   verifyYouth: (youthId: string, doc: "ikametgah" | "adliSicil") => void;
+  setYouthSchool: (youthId: string, school: string) => void;
   setRadius: (youthId: string, km: number) => void;
   pinYouth: (elderId: string, youthId: string) => void;
   addRoutine: (r: Omit<Routine, "id">) => void;
+  removeRoutine: (routineId: string) => void;
   donate: (tasks: number) => void;
   setSubscription: (s: State["subscription"]) => void;
   cancelTask: (taskId: string) => void;
   requestCallback: (elderId: string) => void;
   redeemCoupon: (youthId: string, couponId: string) => void;
-  reset: () => void;
+  reset: (verifiedDemo?: boolean) => void;
 }
 
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -57,11 +61,14 @@ const DETAILS: Record<Category, string> = {
   refakat: "Aile hekimine yürüyerek eşlik",
 };
 
-const initial = () => ({
+const initial = (verifiedDemo = false) => ({
   neighborhoodId: "moda",
   tasks: seedTasks(),
   routines: seedRoutines(),
-  youths: YOUTHS.map((y) => ({ ...y, verified: { ...y.verified } })),
+  youths: YOUTHS.map((y) => ({
+    ...y,
+    verified: verifiedDemo ? { ikametgah: true, adliSicil: true } : { ...y.verified },
+  })),
   pinned: {} as Record<string, string>,
   wallets: {
     "y-emre": { cash: 1240, points: 380, couponIds: ["c1"] },
@@ -76,15 +83,17 @@ const initial = () => ({
 export const useApp = create<State>()(
   persist(
     (set, get) => {
-      const log = (text: string, taskId?: string) =>
-        set((s) => ({ feed: [{ id: uid(), ts: Date.now(), text, taskId }, ...s.feed].slice(0, 40) }));
+      const log = (text: string, taskId?: string, neighborhoodId?: string) =>
+        set((s) => ({
+          feed: [{ id: uid(), ts: Date.now(), text, taskId, neighborhoodId: neighborhoodId ?? s.neighborhoodId }, ...s.feed].slice(0, 40),
+        }));
 
       return {
         ...initial(),
 
         setNeighborhood: (id) => set({ neighborhoodId: id }),
 
-        createTask: (elderId, category, spoken) => {
+        createTask: (elderId, category, opts) => {
           const elder = ELDERS.find((e) => e.id === elderId)!;
           const t: Task = {
             id: "t-" + uid(),
@@ -92,8 +101,8 @@ export const useApp = create<State>()(
             neighborhoodId: elder.neighborhoodId,
             category,
             title: TITLES[category],
-            detail: DETAILS[category],
-            spoken,
+            detail: opts?.detail?.trim() || DETAILS[category],
+            spoken: opts?.spoken,
             status: "open",
             funding: elder.askida ? "askida" : "aile",
             fee: CATEGORY[category].fee,
@@ -103,7 +112,11 @@ export const useApp = create<State>()(
             updatedAt: Date.now(),
           };
           set((s) => ({ tasks: [t, ...s.tasks] }));
-          log(`${elder.short} yeni talep açtı: ${t.title}`, t.id);
+          if (opts?.byFamily) {
+            log(`${elder.familyName ?? "Aile"}, ${elder.short} için talep açtı`, t.id, elder.neighborhoodId);
+          } else {
+            log(`${elder.short} yeni talep açtı: ${t.title}`, t.id, elder.neighborhoodId);
+          }
           return t;
         },
 
@@ -114,13 +127,25 @@ export const useApp = create<State>()(
               taskIds.includes(t.id) && t.status === "open" ? { ...t, status: "accepted", youthId, updatedAt: Date.now() } : t,
             ),
           }));
-          log(`${y?.name.split(" ")[0]} ${taskIds.length} işlik mahalle turunu kabul etti`);
+          log(`${y?.name.split(" ")[0]} ${taskIds.length} işlik mahalle turunu kabul etti`, undefined, y?.neighborhoodId);
+        },
+
+        abandonTour: (youthId) => {
+          const y = get().youths.find((x) => x.id === youthId);
+          set((s) => ({
+            tasks: s.tasks.map((t) =>
+              t.youthId === youthId && (t.status === "accepted" || t.status === "picked")
+                ? { ...t, status: "open", youthId: undefined, updatedAt: Date.now() }
+                : t,
+            ),
+          }));
+          log(`${y?.name.split(" ")[0]} turdan vazgeçti, görevler tekrar açıldı`, undefined, y?.neighborhoodId);
         },
 
         markPicked: (taskId) => {
           set((s) => ({ tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, status: "picked", updatedAt: Date.now() } : t)) }));
           const t = get().tasks.find((x) => x.id === taskId);
-          if (t) log(`${TITLES[t.category]} teslim alındı, yolda`, taskId);
+          if (t) log(`${TITLES[t.category]} teslim alındı, yolda`, taskId, t.neighborhoodId);
         },
 
         deliver: (taskId, photo) => {
@@ -143,7 +168,7 @@ export const useApp = create<State>()(
             };
           });
           const elder = ELDERS.find((e) => e.id === t.elderId);
-          log(`${elder?.short} için teslimat tamamlandı · adres & reçete bilgisi silindi`, taskId);
+          log(`${elder?.short} için teslimat tamamlandı · adres & reçete bilgisi silindi`, taskId, t.neighborhoodId);
         },
 
         setRadius: (youthId, km) => set((s) => ({ youths: s.youths.map((y) => (y.id === youthId ? { ...y, radiusKm: km } : y)) })),
@@ -151,16 +176,22 @@ export const useApp = create<State>()(
         verifyYouth: (youthId, doc) =>
           set((s) => ({ youths: s.youths.map((y) => (y.id === youthId ? { ...y, verified: { ...y.verified, [doc]: true } } : y)) })),
 
+        setYouthSchool: (youthId, school) =>
+          set((s) => ({ youths: s.youths.map((y) => (y.id === youthId ? { ...y, school } : y)) })),
+
         pinYouth: (elderId, youthId) => {
           set((s) => ({ pinned: { ...s.pinned, [elderId]: youthId } }));
-          log(`Aile, ${get().youths.find((y) => y.id === youthId)?.name.split(" ")[0]}'i "Mahallemin Genci" olarak sabitledi`);
+          const first = get().youths.find((y) => y.id === youthId)?.name.split(" ")[0] ?? "Genci";
+          log(`Aile, ${trAcc(first)} "Mahallemin Genci" olarak sabitledi`, undefined, elderById(elderId).neighborhoodId);
         },
 
         addRoutine: (r) => set((s) => ({ routines: [...s.routines, { ...r, id: "r-" + uid() }] })),
 
+        removeRoutine: (routineId) => set((s) => ({ routines: s.routines.filter((r) => r.id !== routineId) })),
+
         donate: (n) => {
           set((s) => ({ pool: { ...s.pool, balance: s.pool.balance + n, donors: s.pool.donors + 1 } }));
-          log(`${n} görev hediye edildi`);
+          log(`${n} görev hediye edildi`, undefined, get().neighborhoodId);
         },
 
         setSubscription: (subscription) => set({ subscription }),
@@ -169,12 +200,12 @@ export const useApp = create<State>()(
           const t = get().tasks.find((x) => x.id === taskId);
           if (!t || t.status === "picked" || t.status === "delivered") return;
           set((s) => ({ tasks: s.tasks.filter((x) => x.id !== taskId) }));
-          log(`${elderById(t.elderId).short} talebini iptal etti: ${t.title}`);
+          log(`${elderById(t.elderId).short} talebini iptal etti: ${t.title}`, undefined, t.neighborhoodId);
         },
 
         requestCallback: (elderId) => {
           const e = elderById(elderId);
-          log(`${e.short}, ${e.familyName ?? "ailesi"} kendisini arasın istiyor`);
+          log(`${e.short}, ${e.familyName ?? "ailesi"} kendisini arasın istiyor`, undefined, e.neighborhoodId);
         },
 
         redeemCoupon: (youthId, couponId) =>
@@ -184,7 +215,7 @@ export const useApp = create<State>()(
             return { wallets: { ...s.wallets, [youthId]: { ...w, couponIds: w.couponIds.filter((c) => c !== couponId) } } };
           }),
 
-        reset: () => set(initial()),
+        reset: (verifiedDemo = false) => set(initial(verifiedDemo)),
       };
     },
     { name: KEY },

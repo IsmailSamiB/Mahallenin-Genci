@@ -7,6 +7,7 @@ export function ConfirmSheet({
   title,
   children,
   confirmLabel,
+  destructive,
   onConfirm,
   onClose,
 }: {
@@ -14,6 +15,7 @@ export function ConfirmSheet({
   title: string;
   children: React.ReactNode;
   confirmLabel: string;
+  destructive?: boolean;
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -23,6 +25,7 @@ export function ConfirmSheet({
         <div className="text-[15px] leading-relaxed text-muted">{children}</div>
         <Button
           size="lg"
+          className={destructive ? "bg-rose hover:bg-rose/90" : undefined}
           onClick={() => {
             onConfirm();
             onClose();

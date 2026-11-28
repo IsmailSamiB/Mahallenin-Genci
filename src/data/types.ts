@@ -26,6 +26,7 @@ export interface Elder {
   askida: boolean; // Hediye Görev kapsamında mı (bağışçı/şirket öder)
   mahalle?: string; // pilot bölgedeki mahallesi
   familyName?: string; // uzaktaki aile
+  familyRelation?: string; // "kızınız", "oğlunuz"
   familyCity?: string;
   pinnedYouthId?: string;
 }
@@ -95,4 +96,5 @@ export interface FeedItem {
   ts: number;
   text: string;
   taskId?: string;
+  neighborhoodId?: string;
 }

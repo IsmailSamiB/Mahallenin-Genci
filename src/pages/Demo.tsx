@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, HandHeart, RotateCcw, Store } from "lucide-react";
 import { NEIGHBORHOODS } from "@/data/seed";
@@ -7,22 +7,31 @@ import { cn } from "@/lib/utils";
 
 const FRAMES = [
   { hash: "#/yasli", label: "1. Yaşlı birey · sesle iste" },
-  { hash: "#/genc", label: "2. Mahalle genci · turu al ve teslim et" },
+  { hash: "#/genc?demo=1", label: "2. Mahalle genci · turu al ve teslim et" },
   { hash: "#/aile", label: "3. Uzaktaki aile · canlı harita ve fiş" },
 ];
 
 /** Jüri için: üç rol aynı anda, canlı senkron (aynı localStorage) */
 export default function Demo() {
   const reset = useApp((s) => s.reset);
+  const verifyYouth = useApp((s) => s.verifyYouth);
+  const emre = useApp((s) => s.youths.find((y) => y.id === "y-emre"));
   const nb = useApp((s) => s.neighborhoodId);
   const setNb = useApp((s) => s.setNeighborhood);
   const pool = useApp((s) => s.pool);
   const [seq, setSeq] = useState(0);
   const base = window.location.href.split("#")[0];
 
+  useEffect(() => {
+    if (emre && (!emre.verified.ikametgah || !emre.verified.adliSicil)) {
+      verifyYouth("y-emre", "ikametgah");
+      verifyYouth("y-emre", "adliSicil");
+    }
+  }, [emre, verifyYouth]);
+
   const handleReset = () => {
     if (!window.confirm("Tüm demo verileri sıfırlansın mı?")) return;
-    reset();
+    reset(true);
     setSeq((n) => n + 1);
   };
 

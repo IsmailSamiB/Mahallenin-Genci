@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, BadgeCheck, Check, ChevronRight, Mic, Phone, ShieldCheck, Volume2, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, BadgeCheck, Check, ChevronRight, LogOut, Mic, Phone, ShieldCheck, Volume2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CatIcon } from "@/components/category";
 import { Plate } from "@/components/Plate";
@@ -59,6 +60,7 @@ export default function ElderApp() {
           short={elder.short}
           askida={elder.askida}
           family={elder.familyName}
+          familyRelation={elder.familyRelation}
           pending={active && active.status !== "delivered" ? active : undefined}
           onPending={() => setBrowsing(false)}
           onCreated={() => setBrowsing(false)}
@@ -73,6 +75,7 @@ function Home({
   short,
   askida,
   family,
+  familyRelation,
   pending,
   onPending,
   onCreated,
@@ -81,6 +84,7 @@ function Home({
   short: string;
   askida: boolean;
   family?: string;
+  familyRelation?: string;
   pending?: Task;
   onPending: () => void;
   onCreated: () => void;
@@ -145,7 +149,7 @@ function Home({
               </>
             ) : (
               <>
-                Ödemeyi <strong>{family ? `kızınız ${family}` : "aileniz"}</strong> yapıyor. Kapıda para vermezsiniz.
+                Ödemeyi <strong>{family ? (familyRelation ? `${familyRelation} ${family}` : family) : "aileniz"}</strong> yapıyor. Kapıda para vermezsiniz.
               </>
             )}
           </p>
@@ -155,7 +159,7 @@ function Home({
             size="xl"
             className="h-[84px] text-[28px]"
             onClick={() => {
-              createTask(elderId, cat, heard);
+              createTask(elderId, cat, { spoken: heard || undefined });
               say("alindi");
               setMode("idle");
               onCreated();
@@ -184,13 +188,51 @@ function Home({
   );
 
   return (
-    <main className="flex flex-1 flex-col px-5 pb-[250px] pt-7">
-      <h1 className="text-center text-[28px] font-bold leading-tight">
-        {greeting()}, {short}
-      </h1>
+    <main className="flex flex-1 flex-col px-5 pb-8 pt-6">
+      <div className="grid grid-cols-[44px_1fr_44px] items-center">
+        <span aria-hidden />
+        <h1 className="text-center text-[28px] font-bold leading-tight">
+          {greeting()}, {short}
+        </h1>
+        <Link
+          to="/"
+          aria-label="Çıkış"
+          title="Çıkış"
+          className="grid size-11 place-items-center rounded-full text-muted hover:bg-sunken hover:text-text"
+        >
+          <LogOut className="size-5" />
+        </Link>
+      </div>
       {pendingBanner}
 
-      <p className="mb-3 mt-6 text-[19px] font-semibold text-muted">Ne lazım? Seçin ya da aşağıdan söyleyin.</p>
+      <div className="mt-6 flex flex-col items-center">
+        <button
+          onClick={() => (listening ? stopRef.current() : startMic())}
+          aria-label={listening ? "Dinlemeyi bitir" : "Konuşmak için dokunun"}
+          className={cn(
+            "press relative grid size-[208px] place-items-center rounded-full text-white shadow-float ring-[14px] transition-colors",
+            listening ? "bg-primary-dark ring-primary/25" : "bg-primary ring-primary-soft",
+          )}
+        >
+          {listening && <span className="absolute inset-0 animate-ping rounded-full bg-primary/30 motion-reduce:hidden" />}
+          {listening ? (
+            <span className="wave flex h-14 items-center gap-1.5" aria-hidden>
+              <span className="h-14" />
+              <span className="h-14" />
+              <span className="h-14" />
+              <span className="h-14" />
+              <span className="h-14" />
+            </span>
+          ) : (
+            <Mic className="size-20" strokeWidth={2} />
+          )}
+        </button>
+        <p className="mt-6 text-center text-[26px] font-bold">{listening ? "Dinliyorum…" : "Konuşmak için dokunun"}</p>
+        <p className="mt-1 min-h-7 text-center text-[19px] text-muted">{listening ? (heard ? `“${heard}”` : "Bitince tekrar dokunun") : "Ne lazım, söylemeniz yeterli"}</p>
+      </div>
+      {hint && <p className="mt-3 rounded-2xl bg-accent-soft px-4 py-3 text-[18px] text-accent-ink">{hint}</p>}
+
+      <p className="mb-3 mt-8 text-[18px] font-bold text-muted">Ya da seçin</p>
       <div className="grid grid-cols-2 gap-3">
         {(["ilac", "pazar", "dijital", "refakat"] as Category[]).map((c) => (
           <button key={c} onClick={() => toConfirm(c, "")} className="press flex min-h-[150px] flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-card text-left">
@@ -229,35 +271,6 @@ function Home({
           </span>
         </button>
       )}
-
-      {/* Başparmak bölgesinde sabit mikrofon */}
-      <div className="fixed inset-x-0 bottom-0 z-[500] mx-auto max-w-[440px] rounded-t-3xl border-t border-line bg-surface/97 px-5 pb-[max(env(safe-area-inset-bottom),18px)] pt-3 shadow-[0_-10px_30px_-14px_rgb(27_29_34/0.3)] backdrop-blur">
-        {hint && <p className="mb-3 rounded-2xl bg-accent-soft px-4 py-3 text-center text-[18px] text-accent-ink">{hint}</p>}
-        <p className="min-h-7 text-center text-[20px] font-semibold">{listening ? (heard ? `“${heard}”` : "Dinliyorum, bitince tekrar dokunun") : "Konuşmak için dokunun"}</p>
-        <div className="mt-3 flex justify-center">
-          <button
-            onClick={() => (listening ? stopRef.current() : startMic())}
-            aria-label={listening ? "Dinlemeyi bitir" : "Konuşmak için dokunun"}
-            className={cn(
-              "press relative grid size-[128px] place-items-center rounded-full text-white shadow-float ring-[10px] transition-colors",
-              listening ? "bg-primary-dark ring-primary/25" : "bg-primary ring-primary-soft",
-            )}
-          >
-            {listening && <span className="absolute inset-0 animate-ping rounded-full bg-primary/30 motion-reduce:hidden" />}
-            {listening ? (
-              <span className="wave flex h-12 items-center gap-1.5" aria-hidden>
-                <span className="h-12" />
-                <span className="h-12" />
-                <span className="h-12" />
-                <span className="h-12" />
-                <span className="h-12" />
-              </span>
-            ) : (
-              <Mic className="size-14" strokeWidth={2} />
-            )}
-          </button>
-        </div>
-      </div>
     </main>
   );
 }

@@ -27,7 +27,7 @@
   --color-primary-soft: #e2f1e7;
 
   /* sıcak vurgu */
-  --color-accent: #d9622b;
+  --color-accent: #b84a18;
   --color-accent-ink: #9a4318;
   --color-accent-soft: #fbe8de;
 
@@ -96,8 +96,10 @@
   .press:active { transform: none; }
 }
 
-.leaflet-container { font-family: var(--font-sans); background: var(--color-sunken); }
+.leaflet-container { font-family: var(--font-sans); background: var(--color-sunken); isolation: isolate; }
 .map-paper .leaflet-tile-pane { filter: saturate(0.55) brightness(1.03); }
+.map-paper .leaflet-popup-content-wrapper { border-radius: 10px; box-shadow: var(--shadow-float); }
+.map-paper .leaflet-popup-content { margin: 6px 10px; font-size: 13px; font-weight: 600; color: var(--color-text); }
 .pin { display: grid; place-items: center; border-radius: 9px; border: 2px solid #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .35); color: #fff; font-weight: 700; font-size: 12px; }
 
 /* tarayıcı yüzeyleri de tasarımın parçası */

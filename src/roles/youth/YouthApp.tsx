@@ -1,20 +1,22 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { BadgeCheck, Camera, ChevronRight, Coffee, CreditCard, Footprints, Gift, GraduationCap, HandHeart, House, Loader2, Lock, MapPin, QrCode as QrIcon, Route, ShieldCheck, Star, Store, Wallet } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Camera, ChevronRight, Coffee, CreditCard, Footprints, Gift, GraduationCap, HandHeart, House, Loader2, Lock, MapPin, QrCode as QrIcon, Route, ShieldCheck, Star, Store, Wallet, X } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { Map, type Pin } from "@/components/Map";
+import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
 import { List } from "@/components/ui/card";
+import { ConfirmSheet } from "@/components/ui/confirm";
 import { Sheet } from "@/components/ui/dialog";
 import { CatIcon } from "@/components/category";
 import { Plate } from "@/components/Plate";
-import { CATEGORY, COUPONS, ELDERS, MERCHANTS, NEIGHBORHOODS, YOUTH_SHARE } from "@/data/seed";
-import type { LatLng, Task, Youth } from "@/data/types";
+import { CATEGORY, COUPONS, ELDERS, MERCHANTS, NEIGHBORHOODS, SCHOLARSHIP_GOAL, YOUTH_SHARE } from "@/data/seed";
+import type { Coupon, LatLng, Task, Youth } from "@/data/types";
 import { useApp } from "@/store/useApp";
 import { cn, distKm, samplePhoto, shrinkImage, tl } from "@/lib/utils";
 import { orderTour } from "@/lib/route";
 import { areaNames, areaRings } from "@/data/areas";
-import type { Coupon } from "@/data/types";
 
 type Tab = "ana" | "gorev" | "tur" | "cuzdan";
 
@@ -22,21 +24,44 @@ const RADII = [0.5, 1, 1.5, 2, 2.5, 3];
 const fmtKm = (km: number) => (km < 1 ? `${km * 1000} m` : `${String(km).replace(".", ",")} km`);
 
 export default function YouthApp() {
+  const [params, setParams] = useSearchParams();
   const neighborhoodId = useApp((s) => s.neighborhoodId);
   const youths = useApp((s) => s.youths);
+  const verifyYouth = useApp((s) => s.verifyYouth);
   const me = youths.find((y) => y.neighborhoodId === neighborhoodId) ?? youths[0];
   const tasks = useApp((s) => s.tasks);
   const mine = tasks.filter((t) => t.youthId === me.id && (t.status === "accepted" || t.status === "picked"));
-  const [tab, setTab] = useState<Tab>(mine.length ? "tur" : "ana");
+  const paramTab = params.get("tab");
+  const validParamTab: Tab | null =
+    paramTab === "ana" || paramTab === "gorev" || paramTab === "tur" || paramTab === "cuzdan" ? paramTab : null;
+  const [localTab, setLocalTab] = useState<Tab>(mine.length ? "tur" : "ana");
+  const tab: Tab = validParamTab ?? localTab;
+  const isDemo = params.get("demo") === "1";
   const verified = me.verified.ikametgah && me.verified.adliSicil;
 
-  if (!verified) return <Onboarding me={me} />;
+  useEffect(() => {
+    if (isDemo && !verified) {
+      if (!me.verified.ikametgah) verifyYouth(me.id, "ikametgah");
+      if (!me.verified.adliSicil) verifyYouth(me.id, "adliSicil");
+    }
+  }, [isDemo, verified, me.id, me.verified.ikametgah, me.verified.adliSicil, verifyYouth]);
+
+  const selectTab = (next: Tab) => {
+    setLocalTab(next);
+    if (params.has("tab")) {
+      const nextParams = new URLSearchParams(params);
+      nextParams.delete("tab");
+      setParams(nextParams, { replace: true });
+    }
+  };
+
+  if (!verified && !isDemo) return <Onboarding me={me} />;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg pb-16 text-[15px]">
-      {tab === "ana" && <Home me={me} hasActive={mine.length > 0} go={setTab} />}
-      {tab === "gorev" && <Jobs me={me} hasActive={mine.length > 0} goTour={() => setTab("tur")} />}
-      {tab === "tur" && <Tour me={me} mine={mine} goJobs={() => setTab("gorev")} />}
+    <div className="flex min-h-dvh flex-col bg-bg pb-[calc(5rem+env(safe-area-inset-bottom))] text-[15px]">
+      {tab === "ana" && <Home me={me} hasActive={mine.length > 0} go={selectTab} />}
+      {tab === "gorev" && <Jobs me={me} hasActive={mine.length > 0} goTour={() => selectTab("tur")} />}
+      {tab === "tur" && <Tour me={me} mine={mine} goJobs={() => selectTab("gorev")} />}
       {tab === "cuzdan" && <WalletView me={me} />}
 
       <nav className="fixed inset-x-0 bottom-0 z-[500] mx-auto grid max-w-[440px] grid-cols-4 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
@@ -50,7 +75,7 @@ export default function YouthApp() {
         ).map(([id, label, Icon]) => (
           <button
             key={id}
-            onClick={() => setTab(id)}
+            onClick={() => selectTab(id)}
             aria-current={tab === id ? "page" : undefined}
             className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-semibold", tab === id ? "text-primary" : "text-muted")}
           >
@@ -86,7 +111,7 @@ function MapScreen({ me, pins, route, children }: { me: Youth; pins: Pin[]; rout
           <Plate size="sm">{nb.name.split(" ·")[0]} Mah.</Plate>
         </div>
       </div>
-      <section className="relative z-[401] -mt-7 flex-1 rounded-t-3xl bg-bg px-4 pt-2.5 shadow-[0_-8px_24px_-12px_rgb(27_29_34/0.18)]">
+      <section className="relative z-[401] -mt-7 flex-1 rounded-t-3xl bg-bg px-4 pb-6 pt-2.5 shadow-[0_-8px_24px_-12px_rgb(27_29_34/0.18)]">
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
         {children}
       </section>
@@ -120,6 +145,12 @@ function Onboarding({ me }: { me: Youth }) {
   };
   return (
     <main className="rise flex min-h-dvh flex-col bg-bg px-5 pb-8 pt-5">
+      <div className="flex items-center gap-2">
+        <Link to="/" aria-label="Ana sayfaya dön" className="-ml-2 grid size-11 place-items-center rounded-full text-primary hover:bg-sunken">
+          <ArrowLeft className="size-6" />
+        </Link>
+        <Logo />
+      </div>
       <div className="mt-8 flex gap-1.5">
         {docs.map((d) => (
           <span key={d.id} className={cn("h-1.5 flex-1 rounded-full", me.verified[d.id] ? "bg-primary" : "bg-line")} />
@@ -256,17 +287,23 @@ function Jobs({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour
           <p className="mt-3 text-[14px] text-muted">
             Yaklaşık {minutes} dakika yürüyüş, {tour.length * 20} burs puanı. Açık adres ve reçete turu kabul edince görünür.
           </p>
-          <Button
-            size="lg"
-            className="mt-4 w-full"
-            onClick={() => {
-              accept(me.id, tour.map((t) => t.id));
-              toast.success("Tur senin. Harita açılıyor.");
-              goTour();
-            }}
-          >
-            Turu kabul et · {tl(earn)}
-          </Button>
+          {hasActive ? (
+            <Button size="lg" variant="accent" className="mt-4 w-full" onClick={goTour}>
+              Aktif turun var, Turum'a git
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              className="mt-4 w-full"
+              onClick={() => {
+                accept(me.id, tour.map((t) => t.id));
+                toast.success("Tur senin. Harita açılıyor.");
+                goTour();
+              }}
+            >
+              Turu kabul et · {tl(earn)}
+            </Button>
+          )}
         </section>
       ) : (
         <div className="mt-6 rounded-2xl border border-dashed border-line px-4 py-8 text-center">
@@ -312,13 +349,13 @@ function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Ta
   const wallet = useApp((s) => s.wallets[me.id]) ?? { cash: 0, points: 0, couponIds: [] };
   const [qr, setQr] = useState(false);
   const { km, inside } = nearby(tasks, me);
-  const week = me.completed % 8;
+  const week = me.completed === 0 ? 0 : ((me.completed - 1) % 8) + 1;
   const promo = MERCHANTS.find((m) => m.neighborhoodId === me.neighborhoodId && m.supporter && m.offer);
   const first = me.name.split(" ")[0];
   const news = [
-    { to: "/genc", tone: "bg-[#fbe3de] text-[#93301f]", icon: HandHeart, title: "Refakat haftası", text: "Refakat görevlerinde +10 burs puanı" },
-    { to: "/esnaf", tone: "bg-[#ddf0e4] text-[#145a36]", icon: Store, title: "Yeni destekçi esnaf", text: "Fikret Usta Fırını: simit + çay ikramı" },
-    { to: "/genc/profil", tone: "bg-[#fbeccb] text-[#744a05]", icon: GraduationCap, title: "Burs puanı", text: "500 puanda sosyal sorumluluk belgesi" },
+    { onClick: () => go("gorev"), tone: "bg-[#fbe3de] text-[#93301f]", icon: HandHeart, title: "Refakat haftası", text: "Refakat görevlerinde +10 burs puanı" },
+    { to: "/esnaf", tone: "bg-[#ddf0e4] text-[#145a36]", icon: Store, title: "Yeni destekçi esnaf", text: promo ? `${promo.name}: ${promo.offer}` : "Mahalle esnafından gençlere özel ikramlar" },
+    { to: "/genc/profil", tone: "bg-[#fbeccb] text-[#744a05]", icon: GraduationCap, title: "Burs puanı", text: `${SCHOLARSHIP_GOAL.toLocaleString("tr-TR")} puanda sosyal sorumluluk belgesi` },
   ];
   return (
     <main className="rise pb-6">
@@ -390,22 +427,30 @@ function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Ta
 
         <h2 className="mb-3 mt-7 text-[19px] font-bold">Haberler ve fırsatlar</h2>
         <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2">
-          {news.map((n) => (
-            <Link
-              key={n.title}
-              to={n.to}
-              className={cn("press flex w-[84%] shrink-0 snap-start items-center gap-3.5 rounded-2xl p-4", n.tone)}
-            >
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/80">
-                <n.icon className="size-6" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-bold leading-snug">{n.title}</span>
-                <span className="mt-0.5 block text-[14px] leading-snug opacity-90">{n.text}</span>
-              </span>
-              <ChevronRight className="size-5 shrink-0 opacity-60" />
-            </Link>
-          ))}
+          {news.map((n) => {
+            const inner = (
+              <>
+                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/80">
+                  <n.icon className="size-6" />
+                </span>
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="block text-[16px] font-bold leading-snug">{n.title}</span>
+                  <span className="mt-0.5 block text-[14px] leading-snug opacity-90">{n.text}</span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 opacity-60" />
+              </>
+            );
+            const cls = cn("press flex w-[84%] shrink-0 snap-start items-center gap-3.5 rounded-2xl p-4", n.tone);
+            return "onClick" in n && n.onClick ? (
+              <button key={n.title} type="button" onClick={n.onClick} className={cls}>
+                {inner}
+              </button>
+            ) : (
+              <Link key={n.title} to={n.to!} className={cls}>
+                {inner}
+              </Link>
+            );
+          })}
         </div>
       </div>
 
@@ -446,7 +491,9 @@ function JobRow({ t, i, from }: { t: Task; i: number; from: LatLng }) {
 /* ---------------- Turum ---------------- */
 function Tour({ me, mine, goJobs }: { me: Youth; mine: Task[]; goJobs: () => void }) {
   const markPicked = useApp((s) => s.markPicked);
+  const abandonTour = useApp((s) => s.abandonTour);
   const [deliverId, setDeliverId] = useState<string | null>(null);
+  const [askAbandon, setAskAbandon] = useState(false);
   const ordered = useMemo(() => orderTour(mine, me.coords), [mine, me.coords]);
 
   const route: LatLng[] = [me.coords];
@@ -456,7 +503,7 @@ function Tour({ me, mine, goJobs }: { me: Youth; mine: Task[]; goJobs: () => voi
     const elder = ELDERS.find((e) => e.id === t.elderId)!;
     if (shop && t.status === "accepted") {
       route.push(shop.coords);
-      pins.push({ pos: shop.coords, kind: "shop" });
+      pins.push({ pos: shop.coords, kind: "shop", popup: shop.name });
     }
     route.push(elder.coords);
     pins.push({ pos: elder.coords, kind: "elder", label: String(i + 1) });
@@ -532,11 +579,28 @@ function Tour({ me, mine, goJobs }: { me: Youth; mine: Task[]; goJobs: () => voi
               );
             })}
           </ol>
+          <Button variant="soft" className="mt-4 w-full text-rose hover:bg-rose-soft/60" onClick={() => setAskAbandon(true)}>
+            <X className="size-4" /> Turdan vazgeç
+          </Button>
         </div>
       )}
       <Sheet open={!!deliverTask} onOpenChange={(o) => !o && setDeliverId(null)} title="Kapıdan teslim">
         {deliverTask && <Deliver task={deliverTask} onDone={() => setDeliverId(null)} />}
       </Sheet>
+      <ConfirmSheet
+        open={askAbandon}
+        title="Turdan vazgeçilsin mi?"
+        confirmLabel="Evet, turdan vazgeç"
+        destructive
+        onConfirm={() => {
+          abandonTour(me.id);
+          toast("Turdan vazgeçildi, görevler açık listeye döndü");
+          goJobs();
+        }}
+        onClose={() => setAskAbandon(false)}
+      >
+        Aktif turundaki {mine.length} görev açık listeye geri dönecek, mahalledeki diğer gençler kabul edebilecek.
+      </ConfirmSheet>
     </MapScreen>
   );
 }
@@ -571,7 +635,7 @@ function Deliver({ task, onDone }: { task: Task; onDone: () => void }) {
         />
       </label>
       {!photo && (
-        <button className="text-sm font-semibold text-primary" onClick={() => setPhoto(samplePhoto())}>
+        <button type="button" className="inline-flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-primary" onClick={() => setPhoto(samplePhoto())}>
           Kamera yok mu? Örnek fotoğraf kullan
         </button>
       )}
@@ -603,13 +667,12 @@ function WalletView({ me }: { me: Youth }) {
   weeks.push(Math.max(0, wallet.cash - weeks.reduce((a, b) => a + b, 0)));
   const peak = Math.max(...weeks, 1);
   const [statsOpen, setStatsOpen] = useState(false);
-  const GOAL = 1000;
-  const toGoal = Math.max(0, GOAL - wallet.points);
+  const toGoal = Math.max(0, SCHOLARSHIP_GOAL - wallet.points);
   return (
     <main className="rise px-5 pt-5">
       <div className="flex items-center justify-between">
         <h2 className="text-[24px] font-bold tracking-tight">Cüzdan</h2>
-        <Link to="/genc/profil" aria-label="Profil" className="grid size-9 place-items-center rounded-full bg-text text-[13px] font-bold text-surface">
+        <Link to="/genc/profil" aria-label="Profil" className="grid size-11 place-items-center rounded-full bg-text text-[13px] font-bold text-surface">
           {me.name.split(" ").map((p) => p[0]).join("")}
         </Link>
       </div>
@@ -654,7 +717,7 @@ function WalletView({ me }: { me: Youth }) {
           <p className="text-[18px] font-bold">{wallet.points}</p>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/70">
-          <div className="h-full rounded-full bg-[#b07a12]" style={{ width: `${Math.min(100, (wallet.points / GOAL) * 100)}%` }} />
+          <div className="h-full rounded-full bg-[#b07a12]" style={{ width: `${Math.min(100, (wallet.points / SCHOLARSHIP_GOAL) * 100)}%` }} />
         </div>
         <p className="mt-1.5 text-[12px]">{toGoal > 0 ? `Sosyal sorumluluk belgesine ${toGoal} puan kaldı` : "Sosyal sorumluluk belgen hazır"}</p>
       </section>
@@ -677,7 +740,7 @@ function WalletView({ me }: { me: Youth }) {
         {coupons.map((c) => (
           <div key={c.id} className="ticket flex rounded-2xl bg-primary text-white" style={{ ["--stub" as string]: "calc(100% - 84px)" }}>
             <div className="min-w-0 flex-1 px-4 py-3.5">
-              <p className="text-[12px] font-medium text-white/75">{c.from}</p>
+              <p className="text-[12px] font-medium text-white/95">{c.from}</p>
               <p className="mt-0.5 text-[18px] font-semibold leading-tight">{c.text}</p>
             </div>
             <button
@@ -727,29 +790,5 @@ function WalletView({ me }: { me: Youth }) {
         </Link>
       </List>
     </main>
-  );
-}
-
-/** Basit, tekrarlanabilir QR görünümü (demo; gerçekte esnafın POS'u okur) */
-function QrCode({ seed }: { seed: string }) {
-  const n = 21;
-  let h = 0;
-  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const bit = (x: number, y: number) => {
-    const finder = (cx: number, cy: number) => x >= cx && x < cx + 7 && y >= cy && y < cy + 7;
-    if (finder(0, 0) || finder(n - 7, 0) || finder(0, n - 7)) {
-      const lx = x < 7 ? x : x - (n - 7);
-      const ly = y < 7 ? y : y - (n - 7);
-      return lx === 0 || lx === 6 || ly === 0 || ly === 6 || (lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4);
-    }
-    h = (h * 1103515245 + 12345) >>> 0;
-    return (h >> 16) % 2 === 0;
-  };
-  const cells: React.ReactNode[] = [];
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (bit(x, y)) cells.push(<rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} />);
-  return (
-    <svg viewBox={`-2 -2 ${n + 4} ${n + 4}`} className="size-48 rounded-xl border border-line bg-white" aria-label="Kupon kodu">
-      <g fill="#1b1d22">{cells}</g>
-    </svg>
   );
 }

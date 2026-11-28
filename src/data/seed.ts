@@ -9,6 +9,7 @@ export const CATEGORY: Record<Category, { label: string; short: string; fee: num
 };
 
 export const YOUTH_SHARE = 0.85;
+export const SCHOLARSHIP_GOAL = 1000;
 
 export const NEIGHBORHOODS: Neighborhood[] = [
   { id: "moda", name: "Caferağa · Moda", district: "Kadıköy", loc: "Caferağa'da", campus: "Marmara Üni. Göztepe yurtları", center: [40.9848, 29.0268] },
@@ -18,14 +19,14 @@ export const NEIGHBORHOODS: Neighborhood[] = [
 
 export const ELDERS: Elder[] = [
   // Kadıköy
-  { id: "e-ayse", neighborhoodId: "moda", mahalle: "Caferağa", name: "Ayşe Yılmaz", short: "Ayşe Hanım", age: 74, address: "Caferağa Mah., Moda Cd. yakını, No: 12 D: 3", coords: [40.9836, 29.0262], askida: false, familyName: "Selin", familyCity: "İzmir" },
+  { id: "e-ayse", neighborhoodId: "moda", mahalle: "Caferağa", name: "Ayşe Yılmaz", short: "Ayşe Hanım", age: 74, address: "Caferağa Mah., Moda Cd. yakını, No: 12 D: 3", coords: [40.9836, 29.0262], askida: false, familyName: "Selin", familyRelation: "kızınız", familyCity: "İzmir" },
   { id: "e-necla", neighborhoodId: "moda", mahalle: "Caferağa", name: "Necla Şahin", short: "Necla Hanım", age: 79, address: "Caferağa Mah., Dr. Esat Işık Cd. civarı", coords: [40.9859, 29.0292], askida: false },
   { id: "e-riza", neighborhoodId: "moda", mahalle: "Caferağa", name: "Rıza Kılıç", short: "Rıza Bey", age: 83, address: "Caferağa Mah., Bahariye arka sokak", coords: [40.9822, 29.0238], askida: true },
   // Beşiktaş
-  { id: "e-huseyin", neighborhoodId: "etiler", mahalle: "Etiler", name: "Hüseyin Demir", short: "Hüseyin Bey", age: 81, address: "Etiler Mah., Nispetiye Cd. arkası", coords: [41.0808, 29.0331], askida: false, familyName: "Burak", familyCity: "Ankara" },
+  { id: "e-huseyin", neighborhoodId: "etiler", mahalle: "Etiler", name: "Hüseyin Demir", short: "Hüseyin Bey", age: 81, address: "Etiler Mah., Nispetiye Cd. arkası", coords: [41.0808, 29.0331], askida: false, familyName: "Burak", familyRelation: "oğlunuz", familyCity: "Ankara" },
   { id: "e-sevim", neighborhoodId: "etiler", mahalle: "Etiler", name: "Sevim Aksoy", short: "Sevim Hanım", age: 76, address: "Etiler Mah., Ahmet Adnan Saygun yakını", coords: [41.0826, 29.0352], askida: true },
   // Esenler
-  { id: "e-fatma", neighborhoodId: "davutpasa", mahalle: "Çifte Havuzlar", name: "Fatma Kaya", short: "Fatma Hanım", age: 69, address: "Davutpaşa Mah., kampüs karşısı sokak", coords: [41.0291, 28.8921], askida: true, familyName: "Murat", familyCity: "Almanya" },
+  { id: "e-fatma", neighborhoodId: "davutpasa", mahalle: "Çifte Havuzlar", name: "Fatma Kaya", short: "Fatma Hanım", age: 69, address: "Davutpaşa Mah., kampüs karşısı sokak", coords: [41.0291, 28.8921], askida: true, familyName: "Murat", familyRelation: "oğlunuz", familyCity: "Almanya" },
   // Komşu mahalleler (yarıçap seçimi anlamlı olsun diye farklı uzaklıklarda)
   { id: "e-gulsen", neighborhoodId: "moda", mahalle: "Rasimpaşa", name: "Gülsen Arı", short: "Gülsen Hanım", age: 77, address: "Rasimpaşa Mah., Rıhtım arkası", coords: [40.9963, 29.0245], askida: false },
   { id: "e-nuriye", neighborhoodId: "moda", mahalle: "Hasanpaşa", name: "Nuriye Tan", short: "Nuriye Hanım", age: 81, address: "Hasanpaşa Mah., Salı Pazarı yakını", coords: [40.9955, 29.0425], askida: true },

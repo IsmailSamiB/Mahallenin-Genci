@@ -2,18 +2,21 @@
 name: Mahallenin Genci
 description: İstanbul sokak tabelası, metro hattı kodlaması ve yüksek erişilebilirlikli mahalle dayanışması tasarım sistemi
 colors:
-  enamel-blue: "#2b5c8f"
-  enamel-deep: "#1e4369"
-  enamel-wash: "#e7f0f8"
-  soft-bosphorus: "#3d76ab"
-  bosphorus-ink: "#234d75"
-  bosphorus-wash: "#e6f2fb"
+  mahalle-green: "#1f7a4d"
+  mahalle-green-dark: "#165c3a"
+  mahalle-green-soft: "#e2f1e7"
+  terracotta-accent: "#b84a18"
+  terracotta-ink: "#9a4318"
+  terracotta-soft: "#fbe8de"
+  enamel-plate: "#1d4a96"
   metro-red: "#a61c14"
   metro-red-wash: "#fde4e1"
   metro-green: "#0b6e3f"
   metro-green-wash: "#dff3e8"
   metro-amber: "#6e4b00"
   metro-amber-wash: "#fef2cc"
+  metro-sky: "#214b75"
+  metro-sky-wash: "#e3eff9"
   metro-clay: "#5c3d2a"
   metro-clay-wash: "#ece2d8"
   limestone-paper: "#f6f5f1"
@@ -70,22 +73,22 @@ spacing:
   xl: "28px"
 components:
   button-primary:
-    backgroundColor: "{colors.enamel-blue}"
+    backgroundColor: "{colors.mahalle-green}"
     textColor: "{colors.enamel-white}"
     rounded: "{rounded.xl}"
     padding: "0px 20px"
     height: "48px"
   button-primary-hover:
-    backgroundColor: "{colors.enamel-deep}"
+    backgroundColor: "{colors.mahalle-green-dark}"
   button-accent:
-    backgroundColor: "{colors.soft-bosphorus}"
+    backgroundColor: "{colors.terracotta-accent}"
     textColor: "{colors.enamel-white}"
     rounded: "{rounded.xl}"
     padding: "0px 20px"
     height: "48px"
   button-tint:
-    backgroundColor: "{colors.enamel-wash}"
-    textColor: "{colors.enamel-deep}"
+    backgroundColor: "{colors.mahalle-green-soft}"
+    textColor: "{colors.mahalle-green-dark}"
     rounded: "{rounded.xl}"
     padding: "0px 20px"
     height: "48px"
@@ -120,16 +123,17 @@ Mahallenin Genci'nin görsel sistemi, İstanbul'un apartman girişlerindeki mavi
 
 ## Colors
 
-Palet, gün ışığında okunabilen sıcak kireçtaşı kağıt zeminler üzerine kurulu derin emaye mavisi, yüksek kontrastlı sinyal kiremiti ve beşli metro hattı semantiğinden oluşur.
+Palet, gün ışığında okunabilen sıcak kireçtaşı kağıt zeminler üzerine kurulu mahalle yeşili (`#1f7a4d`), yüksek kontrastlı sıcak kiremit vurgusu (`#b84a18`), yalnızca kapı plakasında kullanılan emaye mavisi (`#1d4a96`) ve beşli metro hattı semantiğinden oluşur.
 
 ### Primary
-- **Enamel Doorplate Blue**: Ana eylem butonlarında, doğrulanmış e-Devlet rozetlerinde, aktif sekme göstergelerinde, kapı numarası plakasında (`Plate`) ve genç kupon gövdesinde kullanılır.
-- **Enamel Deep**: Birincil butonların üzerine gelindiğinde (hover/active) ve açık mavi yüzeyler üzerindeki yüksek kontrastlı metinlerde kullanılır.
-- **Enamel Wash**: İkincil vurgulu butonlarda (`tint`), KVKK bilgi şeritlerinde ve aktif navigasyon haplarında zemin olarak kullanılır.
+- **Mahalle Green (`#1f7a4d`)**: Ana eylem butonlarında, doğrulanmış e-Devlet rozetlerinde, aktif sekme göstergelerinde, harita esnaf pinlerinde ve genç kupon gövdesinde kullanılır.
+- **Mahalle Green Dark (`#165c3a`)**: Birincil butonların üzerine gelindiğinde (hover/active) ve açık yeşil yüzeyler üzerindeki yüksek kontrastlı metinlerde kullanılır.
+- **Mahalle Green Soft (`#e2f1e7`)**: İkincil vurgulu butonlarda (`tint`), KVKK bilgi şeritlerinde ve aktif navigasyon haplarında zemin olarak kullanılır.
 
 ### Secondary
-- **Soft Bosphorus Blue**: Askıda Destek çağrılarında, canlı bildirim noktalarında, klavye odak halkalarında ve ikincil sıcak-dingin vurguda kullanılır; derin emaye mavisinden daha yumuşak ve ferah bir ton taşırken beyaz metinle WCAG AA (5.15:1) kontrastını doğrudan sağlar.
-- **Bosphorus Ink & Bosphorus Wash**: Askıda Destek ve kurumsal sosyal sorumluluk kartlarının açık buz-gök mavisi yüzeyini ve üzerindeki koyu arduvaz-mavi mürekkep metnini oluşturur.
+- **Terracotta Accent (`#b84a18`)**: Hediye Görev çağrılarında, canlı bildirim noktalarında, klavye odak halkalarında ve haritadaki genç pininde kullanılır; beyaz metinle WCAG AA (>5.0:1) kontrastını doğrudan sağlar.
+- **Terracotta Ink & Soft (`#9a4318` / `#fbe8de`)**: Hediye Görev ve kurumsal sosyal sorumluluk kartlarının sıcak kiremit-kağıt yüzeyini ve üzerindeki yüksek kontrastlı mürekkep metnini oluşturur.
+- **Enamel Door Plate Blue (`#1d4a96`)**: Yalnızca İstanbul apartman kapı numarası tabelasını yansıtan `Plate` bileşeninde kullanılır.
 
 ### Tertiary
 - **Metro Category Coding**: Her görev kategorisi kendi sabit hattına sahiptir — İlaç için **Metro Red**, Semt Pazarı ve Esnaf onayı için **Metro Green**, Refakat için **Metro Amber**, Ağır Poşet/Kargo için **Metro Clay** ve Dijital Destek için **Enamel Blue**.
@@ -194,13 +198,13 @@ Köşe dili kamusal tabela netliği ile elde tutulan telefon ergonomisi arasınd
 
 ### Buttons
 - **Shape:** Dengeli yuvarlatılmış dikdörtgen (`12px` radius; yaşlı `xl` butonlarında `16px`, küçük yardımcı aksiyonlarda tam hap).
-- **Primary:** Emaye mavisi zemin, beyaz `600` ağırlıklı metin, `48px` (`md`) veya `56px` (`lg`) yükseklik.
-- **Hover / Focus:** Üzerine gelindiğinde derin emaye mavisine geçer; klavye odağında `3px` sinyal kiremiti dış halka (`outline-offset: 2px`) görünür.
-- **Secondary / Ghost / Tertiary:** `tint` (açık emaye zemin + koyu mavi metin), `accent` (sinyal kiremiti zemin + beyaz metin), `soft` (taş grisi zemin) ve `outline` (beyaz zemin + harç çizgisi kenarlık).
+- **Primary:** Mahalle yeşili (`#1f7a4d`) zemin, beyaz `600` ağırlıklı metin, `48px` (`md`) veya `56px` (`lg`) yükseklik.
+- **Hover / Focus:** Üzerine gelindiğinde koyu mahalle yeşiline (`#165c3a`) geçer; klavye odağında `3px` kiremit dış halka (`outline-offset: 2px`) görünür.
+- **Secondary / Ghost / Tertiary:** `tint` (açık yeşil zemin + koyu yeşil metin), `accent` (kiremit `#b84a18` zemin + beyaz metin), `soft` (taş grisi zemin) ve `outline` (beyaz zemin + harç çizgisi kenarlık).
 
 ### Chips
 - **Style:** `6px` köşeli kompakt durum etiketleri (`Badge`), `12px` yarı-kalın yazı.
-- **State:** `green` (esnaf/teslim onayı), `orange` (Askıda Destek), `rose` (uyarı/ilaç), `sky` (bilgi/dijital), `neutral` (ikincil bilgi).
+- **State:** `green` (esnaf/teslim onayı), `orange` (Hediye Görev), `rose` (uyarı/ilaç), `sky` (bilgi/dijital), `neutral` (ikincil bilgi).
 
 ### Cards / Containers
 - **Corner Style:** `16px` (`rounded-2xl`) kart ve gruplu liste (`List`) kapsayıcıları.
