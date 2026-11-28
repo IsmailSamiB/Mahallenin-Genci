@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { BadgeCheck, CalendarClock, Check, ChevronRight, Gift, HandHeart, Pin, Plus, ShieldCheck, Star, Trash2, X } from "lucide-react";
-import { Logo } from "@/components/Logo";
 import { Map, type Pin as MapPin } from "@/components/Map";
 import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
@@ -49,11 +48,7 @@ export default function FamilyApp() {
   return (
     <div className="min-h-dvh bg-bg pb-10 text-[15px]">
       <header className="px-5 pt-5">
-        <div className="flex items-center justify-between">
-          <Logo />
-          <Link to="/aile/profil" aria-label="Profil" className="grid size-10 place-items-center rounded-full bg-text text-sm font-bold text-surface">{elder.familyName?.[0]}</Link>
-        </div>
-        <div className="mt-6 flex items-center gap-3">
+        <div className="flex items-center gap-3">
           <span className="relative grid size-14 place-items-center rounded-full bg-accent-ink text-lg font-bold text-white">
             {initials(elder.name)}
             <span className={cn("absolute bottom-0 right-0 size-4 rounded-full border-[3px] border-bg", active ? "bg-accent" : "bg-primary")} />
@@ -64,6 +59,7 @@ export default function FamilyApp() {
               {active ? "Şu an bir destek sürüyor" : "Evde · her şey yolunda"} · {nb.name.split(" ·")[0]}
             </p>
           </div>
+          <Link to="/aile/profil" aria-label="Profil" className="ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-text text-sm font-bold text-surface">{elder.familyName?.[0]}</Link>
         </div>
         <div role="tablist" className="mt-6 flex gap-1 rounded-full bg-sunken p-1">
           {(

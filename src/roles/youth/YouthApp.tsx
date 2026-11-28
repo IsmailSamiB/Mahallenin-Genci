@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft, BadgeCheck, Camera, ChevronRight, Coffee, CreditCard, Footprints, Gift, GraduationCap, HandHeart, House, Loader2, Lock, MapPin, QrCode as QrIcon, Route, ShieldCheck, Star, Store, Wallet, X } from "lucide-react";
-import { Logo } from "@/components/Logo";
 import { Map, type Pin } from "@/components/Map";
 import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
@@ -149,7 +148,6 @@ function Onboarding({ me }: { me: Youth }) {
         <Link to="/" aria-label="Ana sayfaya dön" className="-ml-2 grid size-11 place-items-center rounded-full text-primary hover:bg-sunken">
           <ArrowLeft className="size-6" />
         </Link>
-        <Logo />
       </div>
       <div className="mt-8 flex gap-1.5">
         {docs.map((d) => (
