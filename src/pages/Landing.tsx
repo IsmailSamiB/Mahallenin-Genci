@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Footprints, HandHeart, HeartHandshake, MonitorPlay, RotateCcw, Store, UserRound } from "lucide-react";
 import { HeroScene } from "@/components/HeroScene";
@@ -5,6 +6,8 @@ import { SectionTitle } from "@/components/ui/card";
 import { MERCHANTS } from "@/data/seed";
 import { useApp } from "@/store/useApp";
 import { cn } from "@/lib/utils";
+import { usesWhisper } from "@/lib/voice";
+import { preloadWhisper } from "@/lib/stt";
 
 const ROLES = [
   { to: "/yasli", title: "Yaşlı birey", sub: "Sesle ya da tek dokunuşla iste", icon: UserRound, tone: "bg-[#fbe3de] text-[#93301f]" },
@@ -13,6 +16,13 @@ const ROLES = [
 ];
 
 export default function Landing() {
+  // Yaşlı ekranı açılmadan ses modeli (Brave/APK için) arka planda insin
+  useEffect(() => {
+    if (!usesWhisper()) return;
+    const id = setTimeout(preloadWhisper, 1500);
+    return () => clearTimeout(id);
+  }, []);
+
   const pool = useApp((s) => s.pool);
   const reset = useApp((s) => s.reset);
   // Ana sayfada tüm pilot bölgelerin toplamı; mahalle kırılımı Destekçi esnaf sayfasında
