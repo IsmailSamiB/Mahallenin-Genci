@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { BadgeCheck, CalendarClock, Check, ChevronRight, Gift, HandHeart, Pin, PinOff, Plus, ShieldCheck, Star, Trash2, X } from "lucide-react";
@@ -113,6 +113,18 @@ function Today({ elderId }: { elderId: string }) {
   const active = tasks.find((t) => t.status !== "delivered");
   const delivered = tasks.filter((t) => t.status === "delivered");
   const [view, setView] = useState<Task | null>(null);
+  // Demo sahnesi: ?fis=<görev> teslim edilen görevin fişini bir kez açar
+  const [params] = useSearchParams();
+  const fis = params.get("fis");
+  const opened = useRef<string | null>(null);
+  useEffect(() => {
+    if (!fis || opened.current === fis) return;
+    const t = tasks.find((x) => x.id === fis && x.status === "delivered");
+    if (t) {
+      opened.current = fis;
+      setView(t);
+    }
+  }, [fis, tasks]);
   const [note, setNote] = useState("");
   const ids = new Set(tasks.map((t) => t.id));
   const items = feed

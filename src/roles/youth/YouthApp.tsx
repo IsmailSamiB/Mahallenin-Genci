@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft, BadgeCheck, Camera, ChevronRight, Coffee, CreditCard, Footprints, Gift, GraduationCap, HandHeart, House, Loader2, Lock, MapPin, QrCode as QrIcon, Route, ShieldCheck, Star, Store, Wallet, X, Apple, Croissant } from "lucide-react";
@@ -26,7 +26,6 @@ export default function YouthApp() {
   const [params, setParams] = useSearchParams();
   const neighborhoodId = useApp((s) => s.neighborhoodId);
   const youths = useApp((s) => s.youths);
-  const verifyYouth = useApp((s) => s.verifyYouth);
   const me = youths.find((y) => y.neighborhoodId === neighborhoodId) ?? youths[0];
   const tasks = useApp((s) => s.tasks);
   const mine = tasks.filter((t) => t.youthId === me.id && (t.status === "accepted" || t.status === "picked"));
@@ -36,14 +35,8 @@ export default function YouthApp() {
   const [localTab, setLocalTab] = useState<Tab>(mine.length ? "tur" : "ana");
   const tab: Tab = validParamTab ?? localTab;
   const isDemo = params.get("demo") === "1";
-  const verified = me.verified.ikametgah && me.verified.adliSicil;
-
-  useEffect(() => {
-    if (isDemo && !verified) {
-      if (!me.verified.ikametgah) verifyYouth(me.id, "ikametgah");
-      if (!me.verified.adliSicil) verifyYouth(me.id, "adliSicil");
-    }
-  }, [isDemo, verified, me.id, me.verified.ikametgah, me.verified.adliSicil, verifyYouth]);
+  // Demo sahnesinde doğrulama ekranı atlanır ama kaydedilmez; normal uygulamada e-Devlet adımı her zaman görünür
+  const verified = isDemo || (me.verified.ikametgah && me.verified.adliSicil);
 
   const selectTab = (next: Tab) => {
     setLocalTab(next);
@@ -349,7 +342,8 @@ function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Ta
   const { km, inside } = nearby(tasks, me);
   const week = me.completed === 0 ? 0 : ((me.completed - 1) % 8) + 1;
   const stamp = me.completed % 3;
-  const promo = MERCHANTS.find((m) => m.neighborhoodId === me.neighborhoodId && m.supporter && m.offer);
+  // Ana sayfa kartı: her mahallede aynı ödül, mahallenin Kahve Durağı'ndan 3 yardıma bir kahve
+  const promo = MERCHANTS.find((m) => m.neighborhoodId === me.neighborhoodId && m.supporter && m.kind === "Kahveci");
   const PromoIcon = !promo ? Store : promo.kind === "Kahveci" || promo.kind === "Kafe" ? Coffee : promo.kind.startsWith("Manav") ? Apple : promo.kind === "Fırın" ? Croissant : Store;
   const offerText = promo ? promo.offer.charAt(0).toLocaleLowerCase("tr-TR") + promo.offer.slice(1) : "bir ikram";
   const first = me.name.split(" ")[0];
@@ -394,8 +388,8 @@ function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Ta
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[12px] text-white/80">{promo?.name ?? "Mahalle esnafı"}</p>
-            <p className="text-[15px] font-semibold leading-snug">3 teslimatta {offerText}</p>
-            <div className="mt-2 flex gap-1" aria-label={`${stamp} / 3 teslimat`}>
+            <p className="text-[15px] font-semibold leading-snug">3 yardıma {offerText}</p>
+            <div className="mt-2 flex gap-1" aria-label={`${stamp} / 3 yardım`}>
               {[0, 1, 2].map((i) => (
                 <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < stamp ? "bg-[#f2b35b]" : "bg-white/20")} />
               ))}
