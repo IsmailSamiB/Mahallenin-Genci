@@ -95,7 +95,7 @@ const DEFAULT_TITLE: Record<Category, string> = {
   ilac: "Eczaneden reçeteli ilaç",
   pazar: "Market alışverişi",
   poset: "Ağır poşet / kargo",
-  dijital: "Telefon & e-Devlet yardımı",
+  dijital: "Telefon ve e-Devlet yardımı",
   refakat: "Kısa refakat",
 };
 

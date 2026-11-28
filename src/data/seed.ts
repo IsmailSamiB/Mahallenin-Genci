@@ -3,9 +3,9 @@ import type { Category, Coupon, Elder, Merchant, Neighborhood, Routine, Task, Yo
 export const CATEGORY: Record<Category, { label: string; short: string; fee: number; minutes: number; needsPickup: boolean }> = {
   ilac: { label: "Eczaneden ilaç", short: "İlaç", fee: 90, minutes: 15, needsPickup: true },
   pazar: { label: "Semt pazarı / manav", short: "Pazar", fee: 120, minutes: 25, needsPickup: true },
-  poset: { label: "Ağır poşet & kargo", short: "Poşet", fee: 70, minutes: 15, needsPickup: true },
-  dijital: { label: "Telefon & e-Devlet yardımı", short: "Dijital", fee: 100, minutes: 20, needsPickup: false },
-  refakat: { label: "Refakat & kısa yürüyüş", short: "Refakat", fee: 150, minutes: 45, needsPickup: false },
+  poset: { label: "Ağır poşet ve kargo", short: "Poşet", fee: 70, minutes: 15, needsPickup: true },
+  dijital: { label: "Telefon ve e-Devlet yardımı", short: "Dijital", fee: 100, minutes: 20, needsPickup: false },
+  refakat: { label: "Refakat ve kısa yürüyüş", short: "Refakat", fee: 150, minutes: 45, needsPickup: false },
 };
 
 export const YOUTH_SHARE = 0.85;

@@ -69,7 +69,7 @@ const TITLES: Record<Category, string> = {
   ilac: "Eczaneden reçeteli ilaç",
   pazar: "Pazardan alışveriş",
   poset: "Ağır poşet / kargo",
-  dijital: "Telefon & e-Devlet yardımı",
+  dijital: "Telefon ve e-Devlet yardımı",
   refakat: "Kısa refakat",
 };
 const DETAILS: Record<Category, string> = {
@@ -193,7 +193,7 @@ export const useApp = create<State>()(
             };
           });
           const elder = ELDERS.find((e) => e.id === t.elderId);
-          log(`${elder?.short} için teslimat tamamlandı · adres & reçete bilgisi silindi`, taskId, t.neighborhoodId);
+          log(`${elder?.short} için teslimat tamamlandı · adres ve reçete bilgisi silindi`, taskId, t.neighborhoodId);
         },
 
         setRadius: (youthId, km) => set((s) => ({ youths: s.youths.map((y) => (y.id === youthId ? { ...y, radiusKm: km } : y)) })),
