@@ -384,15 +384,6 @@ html.embedded ::-webkit-scrollbar {
   }
 }
 
-@keyframes hero-bird-float {
-  0%, 100% {
-    transform: translate3d(0, -3px, 0);
-  }
-  50% {
-    transform: translate3d(0, 3px, 0);
-  }
-}
-
 @keyframes hero-sun-breathe {
   0%, 100% {
     opacity: 0.85;
@@ -417,38 +408,6 @@ html.embedded ::-webkit-scrollbar {
   animation: hero-youth-shadow 1.2s ease-out 1 backwards;
 }
 
-.hero-scene .mg-bird-1 {
-  animation: none;
-  transform: translate3d(96px, 32px, 0);
-}
-.hero-scene .mg-bird-2 {
-  animation: none;
-  transform: translate3d(188px, 22px, 0);
-}
-.hero-scene .mg-bird-3 {
-  animation: none;
-  transform: translate3d(258px, 38px, 0);
-}
-.hero-scene .mg-bird-glide-1 {
-  animation: hero-bird-float 4.4s ease-in-out infinite;
-}
-.hero-scene .mg-bird-glide-2 {
-  animation: hero-bird-float 5.2s ease-in-out infinite;
-  animation-delay: -1.6s;
-}
-.hero-scene .mg-bird-glide-3 {
-  animation: hero-bird-float 5.8s ease-in-out infinite;
-  animation-delay: -3.1s;
-}
-.hero-scene .mg-wing-near-1,
-.hero-scene .mg-wing-far-1,
-.hero-scene .mg-wing-near-2,
-.hero-scene .mg-wing-far-2,
-.hero-scene .mg-wing-near-3,
-.hero-scene .mg-wing-far-3 {
-  animation: none;
-}
-
 .hero-scene .mg-sun {
   animation: hero-sun-breathe 5s ease-in-out infinite;
 }
@@ -457,9 +416,6 @@ html.embedded ::-webkit-scrollbar {
   .hero-enter,
   .hero-scene .mg-elder + g,
   .hero-scene svg > g > ellipse:nth-of-type(2),
-  .hero-scene .mg-bird-glide-1,
-  .hero-scene .mg-bird-glide-2,
-  .hero-scene .mg-bird-glide-3,
   .hero-scene .mg-sun {
     animation: none;
   }

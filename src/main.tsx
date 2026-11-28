@@ -11,3 +11,6 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>,
 );
+
+// Uygulama ilk kez çizildikten sonra yükleme ekranını kapat
+requestAnimationFrame(() => (window as unknown as { __hideSplash?: () => void }).__hideSplash?.());
