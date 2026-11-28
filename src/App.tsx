@@ -77,12 +77,12 @@ export default function App() {
       </Routes>
       <DismissOnTap />
       <Toaster
-        position="top-right"
-        style={{ ["--width" as string]: "min(360px, calc(100vw - 28px))" }}
+        position="top-center"
+        style={{ ["--width" as string]: "min(412px, calc(100vw - 28px))" }}
         duration={3000}
         gap={8}
-        offset={{ top: 64, right: 14 }}
-        mobileOffset={{ top: 64, right: 14 }}
+        offset={14}
+        mobileOffset={14}
         icons={{
           success: <CircleCheck className="size-5 text-primary" />,
           error: <CircleAlert className="size-5 text-rose" />,
@@ -96,6 +96,8 @@ export default function App() {
             title: "text-[15px] font-semibold leading-snug",
             description: "mt-0.5 text-[13px] leading-snug text-muted",
             icon: "mt-0.5 shrink-0",
+            content: "flex-1",
+            actionButton: "ml-auto shrink-0 self-center rounded-full bg-primary-soft px-3.5 py-2 text-[13px] font-semibold text-primary-dark",
           },
         }}
       />
