@@ -46,6 +46,7 @@ interface State {
   setYouthSchool: (youthId: string, school: string) => void;
   setRadius: (youthId: string, km: number) => void;
   pinYouth: (elderId: string, youthId: string) => void;
+  unpinYouth: (elderId: string) => void;
   addRoutine: (r: Omit<Routine, "id">) => void;
   removeRoutine: (routineId: string) => void;
   donate: (tasks: number) => void;
@@ -198,6 +199,18 @@ export const useApp = create<State>()(
           set((s) => ({ pinned: { ...s.pinned, [elderId]: youthId } }));
           const first = get().youths.find((y) => y.id === youthId)?.name.split(" ")[0] ?? "Genci";
           log(`Aile, ${trAcc(first)} "Mahallemin Genci" olarak sabitledi`, undefined, elderById(elderId).neighborhoodId);
+        },
+
+        unpinYouth: (elderId) => {
+          const prev = get().pinned[elderId];
+          if (!prev) return;
+          set((s) => {
+            const next = { ...s.pinned };
+            delete next[elderId];
+            return { pinned: next };
+          });
+          const first = get().youths.find((y) => y.id === prev)?.name.split(" ")[0] ?? "Genci";
+          log(`Aile, ${trAcc(first)} "Mahallemin Genci" olmaktan çıkardı`, undefined, elderById(elderId).neighborhoodId);
         },
 
         addRoutine: (r) => set((s) => ({ routines: [...s.routines, { ...r, id: "r-" + uid() }] })),

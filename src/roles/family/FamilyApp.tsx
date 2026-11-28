@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { BadgeCheck, CalendarClock, Check, ChevronRight, Gift, HandHeart, Pin, Plus, ShieldCheck, Star, Trash2, X } from "lucide-react";
+import { BadgeCheck, CalendarClock, Check, ChevronRight, Gift, HandHeart, Pin, PinOff, Plus, ShieldCheck, Star, Trash2, X } from "lucide-react";
 import { Map, type Pin as MapPin } from "@/components/Map";
 import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
@@ -299,21 +299,48 @@ function YouthStrip({ youthId, elderId }: { youthId: string; elderId: string }) 
   const youth = useApp((s) => s.youths.find((y) => y.id === youthId))!;
   const pinned = useApp((s) => s.pinned[elderId]);
   const pin = useApp((s) => s.pinYouth);
+  const unpin = useApp((s) => s.unpinYouth);
+  const first = youth.name.split(" ")[0];
+  const prev = pinned;
+  const doPin = () => {
+    pin(elderId, youthId);
+    toast.success(`${first} artık Mahallemin Genci`, {
+      description: "Yeni talepler önce ona gider.",
+      action: { label: "Geri al", onClick: () => (prev ? pin(elderId, prev) : unpin(elderId)) },
+    });
+  };
+  const doUnpin = () => {
+    unpin(elderId);
+    toast(`${first} sabitlemeden çıkarıldı`, {
+      description: "Talepler yine mahalledeki tüm gençlere gider.",
+      action: { label: "Geri al", onClick: () => pin(elderId, youthId) },
+    });
+  };
   return (
     <div className="flex items-center gap-3 p-4">
       <span className="grid size-11 place-items-center rounded-full bg-accent-soft font-bold text-accent-ink">{initials(youth.name)}</span>
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{youth.name}</p>
-        <p className="flex items-center gap-1 text-xs text-muted">
-          <BadgeCheck className="size-3.5 text-primary" /> Doğrulanmış · <Star className="size-3 fill-accent text-accent" /> {youth.rating} · {youth.completed} görev
+        {pinned === youthId && (
+          <p className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[12px] font-semibold text-primary-dark">
+            <Pin className="size-3 fill-current" /> Mahallemin Genci
+          </p>
+        )}
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            <BadgeCheck className="size-3.5 text-primary" /> Doğrulanmış
+          </span>
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            <Star className="size-3 fill-accent text-accent" /> {youth.rating} · {youth.completed} görev
+          </span>
         </p>
       </div>
       {pinned === youthId ? (
-        <Badge tone="green">
-          <Pin className="size-3" /> Mahallemin Genci
-        </Badge>
+        <Button size="sm" variant="outline" className="min-h-[44px] shrink-0 px-4" onClick={doUnpin} aria-label={`${first} sabitlemesini kaldır`}>
+          <PinOff className="size-4" /> Kaldır
+        </Button>
       ) : (
-        <Button size="sm" variant="tint" className="min-h-[44px] px-4" onClick={() => pin(elderId, youthId)}>
+        <Button size="sm" variant="tint" className="min-h-[44px] shrink-0 px-4" onClick={doPin}>
           <Pin className="size-4" /> Sabitle
         </Button>
       )}
