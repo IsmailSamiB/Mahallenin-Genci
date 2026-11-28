@@ -2,9 +2,10 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { CATEGORY, ELDERS, MERCHANTS, YOUTHS, YOUTH_SHARE, pickupFor, seedRoutines, seedTasks } from "@/data/seed";
 import type { Category, FeedItem, Routine, Task, Youth } from "@/data/types";
-import { trAcc } from "@/lib/utils";
+import { trAcc, trGen } from "@/lib/utils";
+import { canTake } from "@/lib/trust";
 
-const KEY = "mahallenin-genci-v2"; // v2: bölgeler ve görev yarıçapı
+const KEY = "mahallenin-genci-v3"; // v3: kimlik + selfie, güven seviyeleri
 
 interface Wallet {
   cash: number;
@@ -42,7 +43,10 @@ interface State {
   abandonTour: (youthId: string) => void;
   markPicked: (taskId: string) => void;
   deliver: (taskId: string, photo: string) => void;
-  verifyYouth: (youthId: string, doc: "ikametgah" | "adliSicil") => void;
+  verifyYouth: (youthId: string, doc: keyof Youth["verified"]) => void;
+  setYouthPhoto: (youthId: string, photo: string) => void;
+  confirmFace: (taskId: string) => void;
+  reportImpostor: (taskId: string) => void;
   setYouthSchool: (youthId: string, school: string) => void;
   setRadius: (youthId: string, km: number) => void;
   pinYouth: (elderId: string, youthId: string) => void;
@@ -82,7 +86,7 @@ const initial = (verifiedDemo = false) => ({
   routines: seedRoutines(),
   youths: YOUTHS.map((y) => ({
     ...y,
-    verified: verifiedDemo ? { ikametgah: true, adliSicil: true } : { ...y.verified },
+    verified: verifiedDemo ? { kimlik: true, selfie: true, ikametgah: true, adliSicil: true } : { ...y.verified },
   })),
   pinned: {} as Record<string, string>,
   wallets: {
@@ -142,9 +146,10 @@ export const useApp = create<State>()(
 
         acceptTour: (youthId, taskIds) => {
           const y = get().youths.find((x) => x.id === youthId);
+          if (!y || y.banned) return;
           set((s) => ({
             tasks: s.tasks.map((t) =>
-              taskIds.includes(t.id) && t.status === "open" ? { ...t, status: "accepted", youthId, updatedAt: Date.now() } : t,
+              taskIds.includes(t.id) && t.status === "open" && canTake(y, t.category) ? { ...t, status: "accepted", youthId, updatedAt: Date.now() } : t,
             ),
           }));
           log(`${y?.name.split(" ")[0]} ${taskIds.length} işlik mahalle turunu kabul etti`, undefined, y?.neighborhoodId);
@@ -195,6 +200,36 @@ export const useApp = create<State>()(
 
         verifyYouth: (youthId, doc) =>
           set((s) => ({ youths: s.youths.map((y) => (y.id === youthId ? { ...y, verified: { ...y.verified, [doc]: true } } : y)) })),
+
+        setYouthPhoto: (youthId, photo) => set((s) => ({ youths: s.youths.map((y) => (y.id === youthId ? { ...y, photo } : y)) })),
+
+        confirmFace: (taskId) => {
+          const t = get().tasks.find((x) => x.id === taskId);
+          if (!t || t.faceOk) return;
+          set((s) => ({ tasks: s.tasks.map((x) => (x.id === taskId ? { ...x, faceOk: true } : x)) }));
+          log(`${elderById(t.elderId).short} kapıdaki genci tanıdı · yüz eşleşti`, taskId, t.neighborhoodId);
+        },
+
+        // Yaşlı "kapıya başkası geldi" derse: hesap anında kapanır, görev başka gence açılır, sabitleme kalkar
+        reportImpostor: (taskId) => {
+          const t = get().tasks.find((x) => x.id === taskId);
+          if (!t || !t.youthId) return;
+          const youthId = t.youthId;
+          const y = get().youths.find((x) => x.id === youthId);
+          set((s) => {
+            const pinned = Object.fromEntries(Object.entries(s.pinned).filter(([, v]) => v !== youthId));
+            return {
+              pinned,
+              youths: s.youths.map((x) => (x.id === youthId ? { ...x, banned: { at: Date.now(), reason: "Kapıya profildeki kişiden farklı biri geldi" } } : x)),
+              tasks: s.tasks.map((x) =>
+                x.youthId === youthId && (x.status === "accepted" || x.status === "picked")
+                  ? { ...x, status: "open", youthId: undefined, faceOk: undefined, doorCode: code(), updatedAt: Date.now() }
+                  : x,
+              ),
+            };
+          });
+          log(`${elderById(t.elderId).short}: kapıya farklı biri geldi · ${trGen(y?.name.split(" ")[0] ?? "Genç")} hesabı kapatıldı, talep yeniden açıldı`, taskId, t.neighborhoodId);
+        },
 
         setYouthSchool: (youthId, school) =>
           set((s) => ({ youths: s.youths.map((y) => (y.id === youthId ? { ...y, school } : y)) })),

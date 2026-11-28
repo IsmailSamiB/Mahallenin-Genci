@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowLeft, Bell, BadgeCheck, Check, ChevronRight, CreditCard, FileText, GraduationCap, HandHeart, LogOut, MapPin, Pencil, Phone, Search, ShieldCheck, Star, Store, Wallet } from "lucide-react";
+import { ArrowLeft, Bell, Camera, Check, Loader2, ScanFace, ChevronRight, CreditCard, GraduationCap, LogOut, MapPin, Pencil, Phone, Search, Star, Store } from "lucide-react";
 import { AppBar } from "@/components/AppBar";
 import { RadiusPicker } from "@/roles/youth/YouthApp";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,8 @@ import {
 } from "@/data/education";
 import { ELDERS, NEIGHBORHOODS } from "@/data/seed";
 import { CARDS, useApp } from "@/store/useApp";
-import { cn, tl, trGen } from "@/lib/utils";
+import { cn, shrinkImage, trGen } from "@/lib/utils";
+import { TIERS, badgesOf, facePhoto, nextStep, tierOf } from "@/lib/trust";
 
 const initials = (n: string) => n.split(" ").map((p) => p[0]).join("");
 
@@ -101,10 +102,21 @@ const YOUTH_NOTIFY = [
   { key: "genc.burs", label: "Burs puanı", sub: "Hedefe yaklaşınca haber ver" },
 ];
 
-function Head({ name, sub, tone }: { name: string; sub: string; tone: string }) {
+function Head({ name, sub, tone, photo, onPhoto }: { name: string; sub: string; tone: string; photo?: string; onPhoto?: () => void }) {
   return (
     <div className="flex flex-col items-center px-4 pb-2 pt-6 text-center">
-      <span className={`grid size-24 place-items-center rounded-full text-3xl font-semibold ${tone}`}>{initials(name)}</span>
+      {photo && onPhoto ? (
+        <button type="button" onClick={onPhoto} aria-label="Profil fotoğrafını değiştir" className="relative rounded-full">
+          <img src={photo} alt={`${name} profil fotoğrafı`} className="size-24 rounded-full object-cover ring-4 ring-primary-soft" />
+          <span className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full border-2 border-bg bg-primary text-white">
+            <Camera className="size-4" />
+          </span>
+        </button>
+      ) : photo ? (
+        <img src={photo} alt={`${name} profil fotoğrafı`} className="size-24 rounded-full object-cover ring-4 ring-primary-soft" />
+      ) : (
+        <span className={`grid size-24 place-items-center rounded-full text-3xl font-semibold ${tone}`}>{initials(name)}</span>
+      )}
       <h2 className="mt-3 text-[22px] font-bold">{name}</h2>
       <p className="text-sm text-muted">{sub}</p>
     </div>
@@ -119,6 +131,139 @@ const EDU_PICKERS: Record<EduField, { title: string; placeholder: string; catego
   grade: { title: "Sınıf seç", placeholder: "Sınıf ara…", categories: GRADE_CATEGORIES },
 };
 
+type YouthT = ReturnType<typeof useApp.getState>["youths"][number];
+
+function TierCard({ me }: { me: YouthT }) {
+  const tier = tierOf(me);
+  const next = nextStep(me);
+  const badges = badgesOf(me);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-4">
+      <div className="flex items-center gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-[20px] font-bold text-white">{tier.level}</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] text-muted">Güven seviyesi</p>
+          <p className="text-[18px] font-bold leading-tight">{tier.name}</p>
+        </div>
+        <button type="button" onClick={() => setOpen(true)} className="min-h-[44px] px-2 text-sm font-semibold text-primary">
+          Seviyeler
+        </button>
+      </div>
+      <p className="mt-2 text-[14px] text-muted">{tier.rule}</p>
+      {next ? (
+        <div className="mt-3">
+          <div className="flex justify-between text-[13px]">
+            <span className="font-semibold">Sonraki: {next.tier.name}</span>
+            <span className="text-muted">{next.left.join(" · ")}</span>
+          </div>
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-sunken">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${next.pct}%` }} />
+          </div>
+        </div>
+      ) : (
+        <p className="mt-3 rounded-xl bg-primary-soft px-3 py-2 text-[13px] font-semibold text-primary-dark">En üst seviyedesin. Ailelerin en çok güvendiği gençlerdensin.</p>
+      )}
+      <p className="mb-2 mt-4 text-[15px] font-semibold">
+        Rozetler · {badges.filter((b) => b.earned).length}/{badges.length}
+      </p>
+      <div className="grid grid-cols-3 gap-2">
+        {badges.map((b) => (
+          <div
+            key={b.id}
+            title={b.hint}
+            className={cn("flex flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-center", b.earned ? "bg-primary-soft text-primary-dark" : "bg-sunken text-muted opacity-60")}
+          >
+            <b.icon className="size-6" />
+            <span className="text-[12px] font-semibold leading-tight">{b.label}</span>
+          </div>
+        ))}
+      </div>
+      <Sheet open={open} onOpenChange={setOpen} title="Güven seviyeleri">
+        <div className="grid gap-3">
+          {TIERS.map((t) => (
+            <div key={t.level} className={cn("rounded-2xl border p-4", t.level === tier.level ? "border-primary bg-primary-soft" : "border-line")}>
+              <p className="font-bold">
+                Seviye {t.level} · {t.name}
+              </p>
+              <p className="mt-1 text-sm">{t.rule}</p>
+              <p className="mt-1 text-[13px] text-muted">Şart: {t.need}</p>
+            </div>
+          ))}
+          <p className="text-[13px] text-muted">Hizmet alan komşu kapıya farklı birinin geldiğini bildirirse hesap anında kapatılır.</p>
+        </div>
+      </Sheet>
+    </div>
+  );
+}
+
+/* Profil fotoğrafını sonradan değiştirme: yeni fotoğraf da kimlikle eşleşmeden kaydedilmez */
+function PhotoSheet({ me, open, onOpenChange }: { me: YouthT; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const setPhoto = useApp((s) => s.setYouthPhoto);
+  const [shot, setShot] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const close = (o: boolean) => {
+    onOpenChange(o);
+    if (!o) {
+      setShot(null);
+      setBusy(false);
+    }
+  };
+  const save = () => {
+    setBusy(true);
+    setTimeout(() => {
+      setPhoto(me.id, shot!);
+      toast.success("Yeni fotoğraf kimliğinle eşleşti", { description: "Profilin ve yaşlıların gördüğü fotoğraf güncellendi." });
+      close(false);
+    }, 1600);
+  };
+  return (
+    <Sheet open={open} onOpenChange={close} title="Profil fotoğrafı">
+      <div className="grid gap-3">
+        <div className="flex items-center justify-center gap-4">
+          <img src={facePhoto(me)} alt="Şu anki fotoğraf" className={cn("size-20 rounded-full object-cover", shot && "opacity-50")} />
+          {shot && (
+            <>
+              <ChevronRight className="size-5 text-muted" />
+              <img src={shot} alt="Yeni fotoğraf" className="size-24 rounded-full object-cover ring-4 ring-primary-soft" />
+            </>
+          )}
+        </div>
+        <ul className="grid gap-1 rounded-xl bg-sunken p-3 text-[13px] leading-snug text-muted">
+          <li>• Yüzün tam ve net görünsün, gözlük, maske, şapka olmasın</li>
+          <li>• Yeni fotoğraf da kimliğinle karşılaştırılır, eşleşmezse kaydedilmez</li>
+          <li>• Yaşlı komşular kapıda seni bu fotoğrafla tanır</li>
+        </ul>
+        <label className="press flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line font-semibold text-primary">
+          <Camera className="size-5" /> {shot ? "Yeniden çek" : "Yeni selfie çek"}
+          <input
+            type="file"
+            accept="image/*"
+            capture="user"
+            className="sr-only"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (f) setShot(await shrinkImage(f, 360));
+              e.target.value = "";
+            }}
+          />
+        </label>
+        {!shot && (
+          <button type="button" className="min-h-[44px] text-sm font-semibold text-primary" onClick={() => setShot(facePhoto({ id: me.id }))}>
+            Kamera yok mu? Örnek fotoğraf kullan
+          </button>
+        )}
+        {shot && (
+          <Button disabled={busy} onClick={save}>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <ScanFace className="size-5" />}
+            {busy ? "Yüz eşleşmesi kontrol ediliyor…" : "Kimlikle karşılaştır ve kaydet"}
+          </Button>
+        )}
+      </div>
+    </Sheet>
+  );
+}
+
 export function YouthProfile() {
   const nbId = useApp((s) => s.neighborhoodId);
   const me = useApp((s) => s.youths.find((y) => y.neighborhoodId === nbId))!;
@@ -131,6 +276,7 @@ export function YouthProfile() {
   const [activeCat, setActiveCat] = useState<string>("");
   const [query, setQuery] = useState("");
   const [notifyOpen, setNotifyOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const notify = useApp((s) => s.prefs.notify);
 
   const openEdu = () => {
@@ -174,7 +320,8 @@ export function YouthProfile() {
   return (
     <div className="min-h-dvh bg-bg pb-10">
       <AppBar title="Profil" />
-      <Head name={me.name} sub={`${me.age} yaşında · ${nb.name}, ${nb.district}`} tone="bg-accent-soft text-accent-ink" />
+      <Head name={me.name} sub={`${me.age} yaşında · ${nb.name}, ${nb.district}`} tone="bg-accent-soft text-accent-ink" photo={facePhoto(me)} onPhoto={() => setPhotoOpen(true)} />
+      <PhotoSheet me={me} open={photoOpen} onOpenChange={setPhotoOpen} />
       <div className="mx-4 mt-4 grid grid-cols-3 divide-x divide-line rounded-2xl bg-surface py-3 text-center border border-line">
         <div>
           <p className="flex items-center justify-center gap-1 text-lg font-bold">
@@ -192,22 +339,13 @@ export function YouthProfile() {
         </div>
       </div>
       <div className="mt-5 grid gap-5 px-4">
+        <TierCard me={me} />
         <div>
           <p className="mb-2 text-[17px] font-semibold">Görev yarıçapı</p>
           <RadiusPicker me={me} />
           <p className="mt-2 text-[13px] text-muted">Bu mesafedeki işler sana önerilir.</p>
         </div>
         <List>
-          <div className="flex items-center gap-3 px-4 py-3.5">
-            <BadgeCheck className="size-5 text-primary" />
-            <span className="flex-1">Yerleşim yeri belgesi</span>
-            <span className="text-sm font-semibold text-primary">Doğrulandı</span>
-          </div>
-          <div className="flex items-center gap-3 px-4 py-3.5">
-            <ShieldCheck className="size-5 text-primary" />
-            <span className="flex-1">Adli sicil kaydı</span>
-            <span className="text-sm font-semibold text-primary">Temiz</span>
-          </div>
           <button
             type="button"
             onClick={openEdu}
@@ -338,8 +476,6 @@ export function YouthProfile() {
           )}
         </Sheet>
         <List>
-          <Row icon={Wallet} label="Kazancım" value={tl(wallet?.cash ?? 0)} to="/genc?tab=cuzdan" />
-          <Row icon={Store} label="Destekçi esnaf" to="/esnaf" />
           <Row icon={Bell} label="Bildirimler" value={notifySummary(notify, YOUTH_NOTIFY)} onClick={() => setNotifyOpen(true)} />
         </List>
         <NotifySheet open={notifyOpen} onOpenChange={setNotifyOpen} items={YOUTH_NOTIFY} />
@@ -356,11 +492,7 @@ export function YouthProfile() {
 export function FamilyProfile() {
   const nbId = useApp((s) => s.neighborhoodId);
   const elder = ELDERS.find((e) => e.neighborhoodId === nbId && e.familyName) ?? ELDERS[0];
-  const sub = useApp((s) => s.subscription);
-  const pinned = useApp((s) => s.pinned[elder.id]);
-  const youth = useApp((s) => s.youths.find((y) => y.id === pinned));
   const nb = NEIGHBORHOODS.find((n) => n.id === elder.neighborhoodId)!;
-  const plan = { temel: "Temel", aile: "Aile Bakım", "aile-plus": "Aile+" }[sub];
   const prefs = useApp((s) => s.prefs);
   const setPrefs = useApp((s) => s.setPrefs);
   const address = prefs.addresses[elder.id] ?? elder.address;
@@ -403,13 +535,10 @@ export function FamilyProfile() {
             </div>
             <Row icon={MapPin} label="Adres" value={prefs.addresses[elder.id] ? "Güncellendi" : "Kayıtlı"} onClick={openAddr} />
             <Row icon={Phone} label="Acil durum kişisi" value={contact.name} onClick={openContact} />
-            <Row icon={Star} label="Mahallemin Genci" value={youth ? youth.name.split(" ")[0] : "Seçilmedi"} to="/aile?focus=genc" />
           </List>
         </div>
         <List>
-          <Row icon={FileText} label="Abonelik" value={plan} to="/aile?tab=hesap" />
           <Row icon={CreditCard} label="Ödeme yöntemi" value={`•••• ${card.last4}`} onClick={() => setOpen("kart")} />
-          <Row icon={HandHeart} label="Hediye Görev" to="/havuz" />
           <Row icon={Store} label="Destekçi esnaf" to="/esnaf" />
           <Row icon={Bell} label="Bildirimler" value={notifySummary(prefs.notify, FAMILY_NOTIFY)} onClick={() => setOpen("bildirim")} />
         </List>

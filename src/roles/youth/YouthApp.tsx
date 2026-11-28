@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowLeft, BadgeCheck, Camera, ChevronRight, Coffee, CreditCard, Footprints, Gift, GraduationCap, HandHeart, House, Loader2, Lock, MapPin, QrCode as QrIcon, Route, ShieldCheck, Star, Store, Wallet, X, Apple, Croissant } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Camera, ChevronRight, Coffee, CreditCard, Footprints, GraduationCap, HandHeart, House, Loader2, Lock, MapPin, QrCode as QrIcon, Route, ShieldCheck, Star, Store, Wallet, X, Apple, Croissant, IdCard, Nfc, ScanFace, Ban } from "lucide-react";
 import { Map, type Pin } from "@/components/Map";
 import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { useApp } from "@/store/useApp";
 import { cn, distKm, samplePhoto, shrinkImage, tl } from "@/lib/utils";
 import { orderTour } from "@/lib/route";
 import { areaNames, areaRings } from "@/data/areas";
+import { CATEGORY_TIER, TIERS, canTake, facePhoto, isVerified, sampleIdCard, tierOf } from "@/lib/trust";
 
 type Tab = "ana" | "gorev" | "tur" | "cuzdan";
 
@@ -36,7 +37,7 @@ export default function YouthApp() {
   const tab: Tab = validParamTab ?? localTab;
   const isDemo = params.get("demo") === "1";
   // Demo sahnesinde doğrulama ekranı atlanır ama kaydedilmez; normal uygulamada e-Devlet adımı her zaman görünür
-  const verified = isDemo || (me.verified.ikametgah && me.verified.adliSicil);
+  const verified = isDemo || isVerified(me);
 
   const selectTab = (next: Tab) => {
     setLocalTab(next);
@@ -47,11 +48,12 @@ export default function YouthApp() {
     }
   };
 
+  if (me.banned) return <Banned me={me} />;
   if (!verified && !isDemo) return <Onboarding me={me} />;
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg pb-[calc(5rem+env(safe-area-inset-bottom))] text-[15px]">
-      {tab === "ana" && <Home me={me} hasActive={mine.length > 0} go={selectTab} />}
+      {tab === "ana" && <Home me={me} />}
       {tab === "gorev" && <Jobs me={me} hasActive={mine.length > 0} goTour={() => selectTab("tur")} />}
       {tab === "tur" && <Tour me={me} mine={mine} goJobs={() => selectTab("gorev")} />}
       {tab === "cuzdan" && <WalletView me={me} />}
@@ -91,15 +93,13 @@ function MapScreen({ me, pins, route, children }: { me: Youth; pins: Pin[]; rout
       <div className="relative h-[42dvh] min-h-[280px]">
         <Map center={me.coords} pins={pins} route={route} outlines={areaRings(me.neighborhoodId)} className="absolute inset-0" />
         <div className="absolute inset-x-3 top-3 z-[400] flex items-center justify-between gap-2">
-          <Link to="/genc/profil" aria-label="Profil" className="flex items-center gap-2 rounded-full bg-surface py-1 pl-1 pr-3 shadow-float">
-            <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent-ink">
-              {me.name.split(" ").map((p) => p[0]).join("")}
-            </span>
+          <div className="flex items-center gap-2 rounded-full bg-surface py-1 pl-1 pr-3 shadow-float">
+            <img src={facePhoto(me)} alt="" className="size-8 rounded-full object-cover" />
             <span className="text-sm font-semibold">{me.name.split(" ")[0]}</span>
             <span className="flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[12px] font-semibold text-primary-dark">
               <span className="size-1.5 rounded-full bg-primary" /> Çevrimiçi
             </span>
-          </Link>
+          </div>
           <Plate size="sm">{nb.name.split(" ·")[0]} Mah.</Plate>
         </div>
       </div>
@@ -111,16 +111,43 @@ function MapScreen({ me, pins, route, children }: { me: Youth; pins: Pin[]; rout
   );
 }
 
-/* ---------------- Doğrulama ---------------- */
+/* ---------------- Doğrulama: kimlik + selfie + e-Devlet ---------------- */
+function VerifyCard({ ok, icon: Icon, title, sub, children }: { ok: boolean; icon: typeof IdCard; title: string; sub: string; children?: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-4">
+      <div className="flex items-start gap-3">
+        <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", ok ? "bg-primary text-white" : "bg-sunken text-muted")}>
+          {ok ? <BadgeCheck className="size-5" /> : <Icon className="size-5" />}
+        </span>
+        <div className="flex-1">
+          <p className="font-semibold">{title}</p>
+          <p className="text-sm text-muted">{sub}</p>
+        </div>
+      </div>
+      {!ok && children}
+    </div>
+  );
+}
+
 function Onboarding({ me }: { me: Youth }) {
   const verify = useApp((s) => s.verifyYouth);
+  const setPhoto = useApp((s) => s.setYouthPhoto);
   const [busy, setBusy] = useState<string | null>(null);
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [shot, setShot] = useState<string | null>(null);
   const docs = [
     { id: "ikametgah" as const, title: "Yerleşim yeri belgesi", sub: "Bu mahallede yaşadığını doğrular", code: "IKM-4F2A-91C7" },
     { id: "adliSicil" as const, title: "Adli sicil kaydı", sub: "Kaydının temiz olduğunu doğrular", code: "ASK-7B03-55E1" },
   ];
+  const steps = ["kimlik", "selfie", "ikametgah", "adliSicil"] as const;
+  const later = (id: string, ms: number, done: () => void) => {
+    setBusy(id);
+    setTimeout(() => {
+      done();
+      setBusy(null);
+    }, ms);
+  };
   const run = (id: "ikametgah" | "adliSicil", fallback: string) => {
     const value = (codes[id] ?? fallback).trim().toUpperCase();
     if (!/^[A-Z]{3}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(value)) {
@@ -128,13 +155,23 @@ function Onboarding({ me }: { me: Youth }) {
       return;
     }
     setErrors((e) => ({ ...e, [id]: "" }));
-    setBusy(id);
-    setTimeout(() => {
+    later(id, 1300, () => {
       verify(me.id, id);
-      setBusy(null);
       toast.success("e-Devlet barkodu doğrulandı");
-    }, 1300);
+    });
   };
+  const readChip = () =>
+    later("kimlik", 1600, () => {
+      verify(me.id, "kimlik");
+      toast.success("Kimlik çipi okundu", { description: `${me.name} · kimlik fotoğrafı alındı` });
+    });
+  const matchFace = () =>
+    later("selfie", 1800, () => {
+      setPhoto(me.id, shot!);
+      verify(me.id, "selfie");
+      toast.success("Yüz eşleşti · %97", { description: "Bu fotoğraf profil resmin oldu." });
+    });
+
   return (
     <main className="rise flex min-h-dvh flex-col bg-bg px-5 pb-8 pt-5">
       <div className="flex items-center gap-2">
@@ -142,30 +179,72 @@ function Onboarding({ me }: { me: Youth }) {
           <ArrowLeft className="size-6" />
         </Link>
       </div>
-      <div className="mt-8 flex gap-1.5">
-        {docs.map((d) => (
-          <span key={d.id} className={cn("h-1.5 flex-1 rounded-full", me.verified[d.id] ? "bg-primary" : "bg-line")} />
+      <div className="mt-6 flex gap-1.5">
+        {steps.map((d) => (
+          <span key={d} className={cn("h-1.5 flex-1 rounded-full", me.verified[d] ? "bg-primary" : "bg-line")} />
         ))}
       </div>
       <h1 className="mt-5 text-[28px] font-bold leading-tight tracking-tight">Selam {me.name.split(" ")[0]}, önce seni tanıyalım.</h1>
-      <p className="mt-2 text-muted">
-        Komşularımızın kapısını çalacağın için iki e-Devlet belgesinin barkodunu doğruluyoruz. Belgenin kendisi saklanmaz, yalnızca sonuç kaydedilir.
-      </p>
+      <p className="mt-2 text-muted">Komşularımızın kapısını çalacaksın. Kim olduğunu dört adımda doğruluyoruz; belgeler saklanmaz, yalnızca sonuç kaydedilir.</p>
       <div className="mt-6 grid gap-3">
-        {docs.map((d) => {
-          const ok = me.verified[d.id];
-          return (
-            <div key={d.id} className="rounded-2xl bg-surface p-4 border border-line">
-              <div className="flex items-start gap-3">
-                <span className={cn("grid size-10 place-items-center rounded-full", ok ? "bg-primary text-white" : "bg-sunken text-muted")}>
-                  {ok ? <BadgeCheck className="size-5" /> : <ShieldCheck className="size-5" />}
-                </span>
-                <div className="flex-1">
-                  <p className="font-semibold">{d.title}</p>
-                  <p className="text-sm text-muted">{d.sub}</p>
-                </div>
-              </div>
-              {!ok && (
+        <VerifyCard ok={me.verified.kimlik} icon={IdCard} title="Kimlik kartı" sub="Yeni kimlik kartının çipini telefona okut">
+          <Button className="mt-3 w-full" disabled={busy === "kimlik"} onClick={readChip}>
+            {busy === "kimlik" ? <Loader2 className="size-4 animate-spin" /> : <Nfc className="size-5" />}
+            {busy === "kimlik" ? "Çip okunuyor, kartı çekme…" : "Kartı telefonun arkasına yaklaştır"}
+          </Button>
+        </VerifyCard>
+        {me.verified.kimlik && !me.verified.selfie && (
+          <img src={sampleIdCard(me.name)} alt="Okunan kimlik kartı" className="mx-auto w-3/4 rounded-xl border border-line" />
+        )}
+
+        <VerifyCard ok={me.verified.selfie} icon={ScanFace} title="Selfie ve profil fotoğrafı" sub="Kimlikteki fotoğrafla karşılaştırılır, profilinde görünür">
+          {me.verified.kimlik ? (
+            <div className="mt-3 grid gap-3">
+              <ul className="grid gap-1 rounded-xl bg-sunken p-3 text-[13px] leading-snug text-muted">
+                <li>• Yüzün tam ve net görünsün, ışığa dön</li>
+                <li>• Gözlük, maske, şapka olmasın</li>
+                <li>• Yaşlı komşular kapıda seni bu fotoğrafla tanıyacak</li>
+              </ul>
+              <label className="grid cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-bg text-muted">
+                {shot ? (
+                  <img src={shot} alt="Selfie" className="my-3 aspect-square w-40 rounded-full object-cover" />
+                ) : (
+                  <span className="flex h-36 flex-col items-center justify-center gap-2 font-semibold">
+                    <Camera className="size-8" /> Selfie çek
+                  </span>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="user"
+                  className="sr-only"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (f) setShot(await shrinkImage(f, 360));
+                  }}
+                />
+              </label>
+              {!shot && (
+                <button type="button" className="min-h-[44px] text-sm font-semibold text-primary" onClick={() => setShot(facePhoto({ id: me.id }))}>
+                  Kamera yok mu? Örnek fotoğraf kullan
+                </button>
+              )}
+              {shot && (
+                <Button disabled={busy === "selfie"} onClick={matchFace}>
+                  {busy === "selfie" ? <Loader2 className="size-4 animate-spin" /> : <ScanFace className="size-5" />}
+                  {busy === "selfie" ? "Canlılık ve yüz eşleşmesi…" : "Kimlikle karşılaştır"}
+                </Button>
+              )}
+            </div>
+          ) : (
+            <p className="mt-2 text-[13px] text-muted">Önce kimlik kartını okut.</p>
+          )}
+        </VerifyCard>
+
+        {docs.map((d) => (
+          <VerifyCard key={d.id} ok={me.verified[d.id]} icon={ShieldCheck} title={d.title} sub={d.sub}>
+            {me.verified.selfie ? (
+              <>
                 <div className="mt-3 flex gap-2">
                   <input
                     defaultValue={d.code}
@@ -178,15 +257,42 @@ function Onboarding({ me }: { me: Youth }) {
                     {busy === d.id ? <Loader2 className="size-4 animate-spin" /> : "Doğrula"}
                   </Button>
                 </div>
-              )}
-              {!ok && errors[d.id] && <p className="mt-2 text-sm text-rose" role="alert">{errors[d.id]}</p>}
-            </div>
-          );
-        })}
+                {errors[d.id] && <p className="mt-2 text-sm text-rose" role="alert">{errors[d.id]}</p>}
+              </>
+            ) : (
+              <p className="mt-2 text-[13px] text-muted">e-Devlet barkodu, selfie adımından sonra açılır.</p>
+            )}
+          </VerifyCard>
+        ))}
+      </div>
+      <div className="mt-5 rounded-2xl bg-primary-soft p-4 text-[14px] leading-snug text-primary-dark">
+        <p className="font-semibold">Seviye 1 · {TIERS[0].name} olarak başlarsın</p>
+        <p className="mt-1">{TIERS[0].rule} Görev yaptıkça rozet kazanır, seviye atlarsın.</p>
       </div>
       <p className="mt-auto flex items-start gap-2 pt-6 text-xs text-muted">
-        <Lock className="mt-0.5 size-4 shrink-0" /> Demo: doğrulama simüle edilir. Gerçekte e-Devlet belge doğrulama servisi kullanılır.
+        <Lock className="mt-0.5 size-4 shrink-0" /> Demo: doğrulama simüle edilir. Gerçekte kimlik çipi NFC ile okunur, yüz eşleştirme ve e-Devlet belge doğrulama servisi kullanılır.
       </p>
+    </main>
+  );
+}
+
+/* Kapıda farklı kişi şikâyeti → hesap kapatılır */
+function Banned({ me }: { me: Youth }) {
+  return (
+    <main className="rise flex min-h-dvh flex-col items-center bg-bg px-6 pb-8 pt-16 text-center">
+      <span className="grid size-24 place-items-center rounded-full bg-rose-soft text-rose">
+        <Ban className="size-12" />
+      </span>
+      <h1 className="mt-6 text-[26px] font-bold leading-tight">Hesabın kapatıldı</h1>
+      <p className="mt-3 text-muted">
+        Hizmet alan komşumuz kapıya profil fotoğrafındaki kişiden farklı birinin geldiğini bildirdi. Güvenlik kuralımız gereği hesabın kalıcı olarak kapatıldı.
+      </p>
+      <div className="mt-6 w-full rounded-2xl border border-line bg-surface p-4 text-left text-sm">
+        <p className="font-semibold">{me.name}</p>
+        <p className="text-muted">{me.banned?.reason}</p>
+        <p className="mt-1 text-muted">{new Date(me.banned!.at).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" })}</p>
+      </div>
+      <p className="mt-auto pt-6 text-xs text-muted">Bir hata olduğunu düşünüyorsan destek ekibine itiraz edebilirsin. Kayıtlar 30 gün saklanır.</p>
     </main>
   );
 }
@@ -196,7 +302,8 @@ function nearby(tasks: Task[], me: Youth) {
   const km = me.radiusKm ?? 1;
   const open = tasks.filter((t) => t.status === "open" && t.neighborhoodId === me.neighborhoodId);
   const dist = (t: Task) => distKm(me.coords, ELDERS.find((e) => e.id === t.elderId)!.coords);
-  return { km, inside: open.filter((t) => dist(t) <= km), outside: open.filter((t) => dist(t) > km) };
+  const near = open.filter((t) => dist(t) <= km);
+  return { km, inside: near.filter((t) => canTake(me, t.category)), locked: near.filter((t) => !canTake(me, t.category)), outside: open.filter((t) => dist(t) > km) };
 }
 
 export function RadiusPicker({ me }: { me: Youth }) {
@@ -236,7 +343,7 @@ function Jobs({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour
   const tasks = useApp((s) => s.tasks);
   const accept = useApp((s) => s.acceptTour);
   const setRadius = useApp((s) => s.setRadius);
-  const { km, inside, outside } = nearby(tasks, me);
+  const { km, inside, outside, locked } = nearby(tasks, me);
   const tour = orderTour(inside.slice(0, 4), me.coords);
   const earn = tour.reduce((n, t) => n + Math.round(t.fee * YOUTH_SHARE), 0);
   const minutes = tour.reduce((n, t) => n + CATEGORY[t.category].minutes, 0) - Math.max(0, tour.length - 1) * 5;
@@ -253,11 +360,6 @@ function Jobs({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour
       <p className="mb-2 mt-5 text-[15px] font-semibold">Görev yarıçapı</p>
       <RadiusPicker me={me} />
 
-      {hasActive && (
-        <button onClick={goTour} className="press mt-4 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-left font-semibold text-accent-ink">
-          <Route className="size-5" /> <span className="flex-1">Aktif turun devam ediyor, haritayı aç</span> <ChevronRight className="size-5" />
-        </button>
-      )}
 
       {tour.length > 0 ? (
         <section className="mt-5">
@@ -279,9 +381,7 @@ function Jobs({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour
             Yaklaşık {minutes} dakika yürüyüş, {tour.length * 20} burs puanı. Açık adres ve reçete turu kabul edince görünür.
           </p>
           {hasActive ? (
-            <Button size="lg" variant="accent" className="mt-4 w-full" onClick={goTour}>
-              Aktif turun var, Turum'a git
-            </Button>
+            <p className="mt-4 rounded-2xl bg-sunken px-4 py-3 text-center text-[14px] text-muted">Aktif turun bitince yeni tur alabilirsin.</p>
           ) : (
             <Button
               size="lg"
@@ -301,6 +401,16 @@ function Jobs({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour
           <Footprints className="mx-auto size-8 text-muted" />
           <p className="mt-2 font-semibold">{fmtKm(km)} içinde açık iş yok</p>
           <p className="text-sm text-muted">Yeni bir talep gelince bildirim göndereceğiz.</p>
+        </div>
+      )}
+
+      {locked.length > 0 && (
+        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
+          <Lock className="mt-0.5 size-5 shrink-0 text-muted" />
+          <p className="flex-1 text-[14px] leading-snug">
+            Yakında <strong>{locked.length} iş</strong> daha var ama{" "}
+            <strong>Seviye {Math.max(...locked.map((t) => CATEGORY_TIER[t.category]))}</strong> istiyor ({[...new Set(locked.map((t) => CATEGORY[t.category].label))].join(", ")}).
+          </p>
         </div>
       )}
 
@@ -335,11 +445,9 @@ function Ring({ value, max }: { value: number; max: number }) {
   );
 }
 
-function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Tab) => void }) {
-  const tasks = useApp((s) => s.tasks);
+function Home({ me }: { me: Youth }) {
   const wallet = useApp((s) => s.wallets[me.id]) ?? { cash: 0, points: 0, couponIds: [] };
   const [qr, setQr] = useState(false);
-  const { km, inside } = nearby(tasks, me);
   const week = me.completed === 0 ? 0 : ((me.completed - 1) % 8) + 1;
   const stamp = me.completed % 3;
   // Ana sayfa kartı: her mahallede aynı ödül, mahallenin Kahve Durağı'ndan 3 yardıma bir kahve
@@ -348,20 +456,22 @@ function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Ta
   const offerText = promo ? promo.offer.charAt(0).toLocaleLowerCase("tr-TR") + promo.offer.slice(1) : "bir ikram";
   const first = me.name.split(" ")[0];
   const news = [
-    { onClick: () => go("gorev"), tone: "bg-[#fbe3de] text-[#93301f]", icon: HandHeart, title: "Refakat haftası", text: "Refakat görevlerinde +10 burs puanı" },
-    { to: "/esnaf", tone: "bg-[#ddf0e4] text-[#145a36]", icon: Store, title: "Yeni destekçi esnaf", text: promo ? `${promo.name}: ${promo.offer}` : "Mahalle esnafından gençlere özel ikramlar" },
-    { to: "/genc/profil", tone: "bg-[#fbeccb] text-[#744a05]", icon: GraduationCap, title: "Burs puanı", text: `${SCHOLARSHIP_GOAL.toLocaleString("tr-TR")} puanda sosyal sorumluluk belgesi` },
+    { tone: "bg-[#fbe3de] text-[#93301f]", icon: HandHeart, title: "Refakat haftası", text: "Refakat görevlerinde +10 burs puanı" },
+    { tone: "bg-[#ddf0e4] text-[#145a36]", icon: Store, title: "Yeni destekçi esnaf", text: promo ? `${promo.name}: ${promo.offer}` : "Mahalle esnafından gençlere özel ikramlar" },
+    { tone: "bg-[#fbeccb] text-[#744a05]", icon: GraduationCap, title: "Burs puanı", text: `${SCHOLARSHIP_GOAL.toLocaleString("tr-TR")} puanda sosyal sorumluluk belgesi` },
   ];
   return (
     <main className="rise pb-6">
       <section className="rounded-b-[28px] bg-[#2b6f52] px-5 pb-5 pt-6 text-white">
         <div className="flex items-center gap-3">
-          <Link to="/genc/profil" aria-label="Profil" className="grid size-11 place-items-center rounded-full bg-white/15 text-[15px] font-bold">
-            {me.name.split(" ").map((p) => p[0]).join("")}
+          <Link to="/genc/profil" aria-label="Profil" className="shrink-0">
+            <img src={facePhoto(me)} alt="" className="size-11 rounded-full object-cover ring-2 ring-white/40" />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] text-white/80">Hoş geldin,</p>
             <p className="truncate text-[19px] font-bold leading-tight">{me.name}</p>
+            <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[12px] font-semibold">
+              <ShieldCheck className="size-3.5" /> Seviye {tierOf(me).level} · {tierOf(me).name}
+            </span>
           </div>
           <button onClick={() => setQr(true)} aria-label="Genç kimlik QR kodu" className="grid size-11 place-items-center rounded-full bg-white/15">
             <QrIcon className="size-6" />
@@ -399,57 +509,19 @@ function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Ta
       </section>
 
       <div className="px-4">
-        {hasActive && (
-          <button onClick={() => go("tur")} className="press mt-4 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3.5 text-left font-semibold text-accent-ink">
-            <Route className="size-5" /> <span className="flex-1">Aktif turun var, haritayı aç</span> <ChevronRight className="size-5" />
-          </button>
-        )}
-
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <button onClick={() => go("gorev")} className="press flex min-h-[124px] flex-col justify-between rounded-2xl bg-[#fbeccb] p-4 text-left text-[#4a2f03]">
-            <span className="text-[20px] font-bold leading-tight">Görev bul</span>
-            <span className="flex items-end justify-between">
-              <span className="text-[14px]">
-                {inside.length} iş · {fmtKm(km)}
-              </span>
-              <Footprints className="size-8" />
-            </span>
-          </button>
-          <button onClick={() => go("cuzdan")} className="press flex min-h-[124px] flex-col justify-between rounded-2xl bg-[#d9eee2] p-4 text-left text-[#164d35]">
-            <span className="text-[20px] font-bold leading-tight">Ödüllerim</span>
-            <span className="flex items-end justify-between">
-              <span className="text-[14px] text-[#164d35]/85">{wallet.couponIds.length} kupon</span>
-              <Gift className="size-8" />
-            </span>
-          </button>
-        </div>
-
-        <h2 className="mb-3 mt-7 text-[19px] font-bold">Haberler ve fırsatlar</h2>
+        <h2 className="mb-3 mt-6 text-[19px] font-bold">Haberler ve fırsatlar</h2>
         <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2">
-          {news.map((n) => {
-            const inner = (
-              <>
-                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/80">
-                  <n.icon className="size-6" />
-                </span>
-                <span className="min-w-0 flex-1 text-left">
-                  <span className="block text-[16px] font-bold leading-snug">{n.title}</span>
-                  <span className="mt-0.5 block text-[14px] leading-snug opacity-90">{n.text}</span>
-                </span>
-                <ChevronRight className="size-5 shrink-0 opacity-60" />
-              </>
-            );
-            const cls = cn("press flex w-[84%] shrink-0 snap-start items-center gap-3.5 rounded-2xl p-4", n.tone);
-            return "onClick" in n && n.onClick ? (
-              <button key={n.title} type="button" onClick={n.onClick} className={cls}>
-                {inner}
-              </button>
-            ) : (
-              <Link key={n.title} to={n.to!} className={cls}>
-                {inner}
-              </Link>
-            );
-          })}
+          {news.map((n) => (
+            <div key={n.title} className={cn("flex w-[84%] shrink-0 snap-start items-center gap-3.5 rounded-2xl p-4", n.tone)}>
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/80">
+                <n.icon className="size-6" />
+              </span>
+              <span className="min-w-0 flex-1 text-left">
+                <span className="block text-[16px] font-bold leading-snug">{n.title}</span>
+                <span className="mt-0.5 block text-[14px] leading-snug opacity-90">{n.text}</span>
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -519,10 +591,7 @@ function Tour({ me, mine, goJobs }: { me: Youth; mine: Task[]; goJobs: () => voi
             <Route className="size-7" />
           </span>
           <p className="mt-3 text-lg font-semibold">Aktif turun yok</p>
-          <p className="text-sm text-muted">Açık işlere göz at, tek dokunuşla tura katıl.</p>
-          <Button className="mt-5" onClick={goJobs}>
-            İşleri gör
-          </Button>
+          <p className="text-sm text-muted">Görevler sekmesinden açık işlere göz at, tek dokunuşla tura katıl.</p>
         </div>
       ) : (
         <div className="rise">
@@ -673,9 +742,7 @@ function WalletView({ me }: { me: Youth }) {
     <main className="rise px-5 pt-5">
       <div className="flex items-center justify-between">
         <h2 className="text-[24px] font-bold tracking-tight">Cüzdan</h2>
-        <Link to="/genc/profil" aria-label="Profil" className="grid size-11 place-items-center rounded-full bg-text text-[13px] font-bold text-surface">
-          {me.name.split(" ").map((p) => p[0]).join("")}
-        </Link>
+
       </div>
 
       <section className="mt-4 rounded-2xl bg-[#2b6f52] px-4 pb-3 pt-4 text-white">
@@ -784,11 +851,7 @@ function WalletView({ me }: { me: Youth }) {
           <span className="text-sm text-muted">{shops.length} ödül</span>
           <ChevronRight className="size-4" />
         </Link>
-        <Link to="/genc/profil" className="flex items-center gap-3 py-3.5">
-          <BadgeCheck className="size-5" />
-          <span className="flex-1 font-semibold">Profil ve doğrulamalar</span>
-          <ChevronRight className="size-4" />
-        </Link>
+
       </List>
     </main>
   );
