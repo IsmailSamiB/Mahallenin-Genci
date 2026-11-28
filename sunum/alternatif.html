@@ -1,0 +1,2128 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mahallenin Genci — Jüri Sunumu (Alternatif)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: "Archivo", "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Lora", Georgia, serif;
+
+      /* src/index.css --color-* tasarım değişkenleri */
+      --color-bg: #F6F5F1;
+      --color-surface: #FFFFFF;
+      --color-sunken: #EEECE6;
+      --color-line: #DEDAD0;
+      --color-text: #1B1D22;
+      --color-muted: #595750;
+
+      --color-primary: #1F7A4D;
+      --color-primary-dark: #165C3A;
+      --color-primary-soft: #E2F1E7;
+
+      --color-accent: #B84A18;
+      --color-accent-ink: #9A4318;
+      --color-accent-soft: #FBE8DE;
+
+      --color-plate: #1D4A96;
+      --color-rose: #A61C14;
+      --color-rose-soft: #FDE4E1;
+
+      --deck-scale: 0.6667;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141619;
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #20242A 0%, #111317 100%);
+    }
+
+    /* 16:9 Tam HD Projeksiyon Tuvali (1920 x 1080) — her pencere boyutunda tam merkezde */
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1920px;
+      height: 1080px;
+      background: var(--color-bg);
+      overflow: hidden;
+      border-radius: 10px;
+      box-shadow: 0 28px 90px rgb(0 0 0 / 0.55);
+      transform: translate(-50%, -50%) scale(var(--deck-scale));
+      transform-origin: center center;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 88% 12%, rgb(31 122 77 / 0.06) 0%, transparent 42%),
+        radial-gradient(circle at 10% 90%, rgb(184 74 24 / 0.06) 0%, transparent 38%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    :fullscreen .stage {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* Üst ilerleme şeridi */
+    .progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      background: var(--color-sunken);
+      z-index: 40;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-primary) 0%, #2B9461 100%);
+      transform-origin: left center;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Slayt katmanı */
+    .slide {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      padding: 64px 88px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, 18px, 0);
+      transition:
+        opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.42s;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
+      transition:
+        opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0s;
+    }
+
+    /* Kademeli içerik girişleri (< 0.8s) */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+
+    .slide.is-active .reveal {
+      animation: reveal-up 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide.is-active .d-1 { animation-delay: 0.05s; }
+    .slide.is-active .d-2 { animation-delay: 0.13s; }
+    .slide.is-active .d-3 { animation-delay: 0.21s; }
+    .slide.is-active .d-4 { animation-delay: 0.29s; }
+
+    @keyframes reveal-up {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    /* Projeksiyon Tipografisi: Gövde >= 28px, Başlık >= 64px */
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      align-self: flex-start;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .eyebrow.warm {
+      background: var(--color-accent-soft);
+      color: var(--color-accent-ink);
+    }
+
+    .time-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: var(--color-sunken);
+      color: var(--color-muted);
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    h1, h2 {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      letter-spacing: -0.022em;
+      line-height: 1.07;
+      color: var(--color-text);
+    }
+
+    h1 { font-size: 86px; }
+    h2 { font-size: 66px; }
+
+    .accent-italic {
+      font-style: italic;
+      color: var(--color-primary);
+    }
+
+    .warm-italic {
+      font-style: italic;
+      color: var(--color-accent);
+    }
+
+    .lead {
+      font-size: 31px;
+      line-height: 1.38;
+      color: var(--color-muted);
+      max-width: 1460px;
+    }
+
+    .enamel-plate {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 9px 22px;
+      border-radius: 14px;
+      background: var(--color-plate);
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 0 3px var(--color-plate), 0 8px 20px rgb(29 74 150 / 0.22);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 26px;
+      padding: 30px 34px;
+      box-shadow: 0 4px 16px rgb(27 29 34 / 0.04);
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.16;
+      color: var(--color-text);
+    }
+
+    .card-body {
+      margin-top: 10px;
+      font-size: 28px;
+      line-height: 1.38;
+      color: var(--color-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    /* =========================================
+       SLAYT 1 — KAPAK
+    ========================================= */
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.02fr;
+      gap: 54px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .cover-scene-frame {
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 30px;
+      padding: 22px;
+      box-shadow: 0 18px 48px -16px rgb(27 29 34 / 0.16);
+    }
+
+    .cover-scene-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 20px;
+    }
+
+    .cover-scene-caption {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 2px;
+      font-size: 28px;
+      color: var(--color-muted);
+      font-weight: 500;
+    }
+
+    .cover-pillars {
+      margin-top: 36px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* =========================================
+       SLAYT 2 — TÜİK DEMOGRAFİ & NÜFUS PİRAMİDİ
+    ========================================= */
+    .tuik-layout {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .pyramid-card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 28px;
+      padding: 28px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pyramid-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .pyramid-legend {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--color-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      margin-right: 8px;
+      vertical-align: -2px;
+    }
+
+    .pyr-bar-left {
+      transform-box: fill-box;
+      transform-origin: 100% 50%;
+      transform: scaleX(0);
+    }
+
+    .pyr-bar-right {
+      transform-box: fill-box;
+      transform-origin: 0% 50%;
+      transform: scaleX(0);
+    }
+
+    .slide.is-active .pyr-bar-left,
+    .slide.is-active .pyr-bar-right {
+      animation: pyr-grow 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+    }
+
+    @keyframes pyr-grow {
+      to { transform: scaleX(1); }
+    }
+
+    .tuik-stats-col {
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .stat-card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 24px;
+      padding: 24px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat-card.highlight-warm {
+      background: var(--color-accent-soft);
+      border-color: #F2C9B2;
+    }
+
+    .stat-card.highlight-green {
+      background: var(--color-primary-soft);
+      border-color: #B6DEC6;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .stat-big {
+      font-family: var(--font-serif);
+      font-size: 58px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--color-primary-dark);
+    }
+
+    .highlight-warm .stat-big {
+      color: var(--color-accent-ink);
+    }
+
+    .gender-bar {
+      margin-top: 14px;
+      height: 16px;
+      border-radius: 999px;
+      background: #D8E6DD;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* =========================================
+       SLAYT 3 — HİKAYE & KURYENİN ÇÖZEMEDİĞİ 5 İHTİYAÇ
+    ========================================= */
+    .story-layout {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+    }
+
+    .needs-strip {
+      margin-top: 26px;
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 24px;
+      padding: 22px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .need-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 16px;
+      background: var(--color-sunken);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    /* =========================================
+       SLAYT 4 — ÇÖZÜM & BİRLEŞTİRİLMİŞ YÜRÜYÜŞ TURU HARİTASI
+    ========================================= */
+    .solution-layout {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 30px;
+      align-items: stretch;
+    }
+
+    .roles-stack {
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .role-row-card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 22px;
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .step-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--color-primary);
+      flex-shrink: 0;
+    }
+
+    .step-badge.warm { background: var(--color-accent); }
+    .step-badge.ink  { background: var(--color-text); }
+
+    .tour-map-card {
+      background: #EDEAE1;
+      border: 2px solid var(--color-line);
+      border-radius: 28px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes dash-walk {
+      from { stroke-dashoffset: 36; }
+      to   { stroke-dashoffset: 0; }
+    }
+
+    .tour-route-line {
+      animation: dash-walk 1.4s linear infinite;
+    }
+
+    /* Gerçek tırtıklı yazar kasa fişi */
+    .mini-receipt {
+      --z: 8px;
+      background: #FFFFFF;
+      padding: 14px 24px calc(var(--z) + 12px);
+      border-radius: 14px 14px 0 0;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-text);
+      display: flex;
+      justify-content: space-between;
+      mask:
+        conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) var(--z) repeat-x,
+        linear-gradient(#000 0 0) top / 100% calc(100% - var(--z)) no-repeat;
+    }
+
+    /* =========================================
+       SLAYT 5 — CANLI DEMO GEÇİŞİ
+    ========================================= */
+    .slide-demo {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      text-align: center;
+      align-items: center;
+    }
+
+    .slide-demo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+      background-size: 96px 96px;
+      pointer-events: none;
+    }
+
+    .demo-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 1480px;
+    }
+
+    .slide-demo h2 {
+      color: #FFFFFF;
+      font-size: 112px;
+      margin-top: 24px;
+    }
+
+    .demo-lead {
+      margin-top: 24px;
+      font-size: 35px;
+      line-height: 1.42;
+      color: rgb(255 255 255 / 0.92);
+    }
+
+    .demo-flow-strip {
+      margin-top: 44px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .demo-step-pill {
+      padding: 16px 28px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 0.14);
+      border: 2px solid rgb(255 255 255 / 0.28);
+      font-size: 30px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .demo-timer-btn {
+      margin-top: 36px;
+      appearance: none;
+      border: 2px solid rgb(255 255 255 / 0.38);
+      background: rgb(0 0 0 / 0.18);
+      color: #FFFFFF;
+      padding: 12px 30px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 29px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .live-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #7CF2B3;
+      box-shadow: 0 0 0 6px rgb(124 242 179 / 0.25);
+    }
+
+    /* =========================================
+       SLAYT 6 — ALDIĞIMIZ ÖNLEMLER (TEK SLAYT)
+    ========================================= */
+    .staircase {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .tier-box {
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 24px;
+      padding: 24px 26px;
+    }
+
+    .tier-box.step-1 {
+      border-color: var(--color-accent);
+      background: #FFFDFB;
+    }
+
+    .tier-box.step-3 {
+      border-color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+
+    .tier-chevron {
+      display: grid;
+      place-items: center;
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .measures-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .measure-card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 22px;
+      padding: 22px 26px;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .measure-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       SLAYT 7 — İŞ MODELİ & DAYANIŞMA EKONOMİSİ
+    ========================================= */
+    .economy-grid {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+    }
+
+    .econ-card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 26px;
+      padding: 30px 32px;
+    }
+
+    .econ-card.green {
+      background: var(--color-primary-soft);
+      border-color: #B6DEC6;
+    }
+
+    .econ-card.warm {
+      background: var(--color-accent-soft);
+      border-color: #F2C9B2;
+    }
+
+    .econ-number {
+      font-family: var(--font-serif);
+      font-size: 68px;
+      font-weight: 700;
+      line-height: 1.02;
+      color: var(--color-primary-dark);
+    }
+
+    .econ-card.warm .econ-number {
+      color: var(--color-accent-ink);
+    }
+
+    .merchant-ticket {
+      --n: 14px;
+      --stub: calc(100% - 310px);
+      margin-top: 24px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      mask:
+        radial-gradient(circle var(--n) at var(--stub) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+        radial-gradient(circle var(--n) at var(--stub) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    }
+
+    .ticket-main {
+      padding: 24px 36px;
+      flex: 1;
+    }
+
+    .ticket-stub {
+      width: 310px;
+      padding: 24px 26px;
+      border-left: 3px dashed rgb(255 255 255 / 0.55);
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 36px;
+      font-weight: 700;
+    }
+
+    .pilot-disclaimer {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 28px;
+      color: var(--color-muted);
+      font-weight: 500;
+    }
+
+    /* =========================================
+       SLAYT 8 — PİLOT BÖLGELER & SAHA MODELİ
+    ========================================= */
+    .pilots-row {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .pilot-card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 26px;
+      padding: 32px;
+    }
+
+    .next-step-box {
+      margin-top: 28px;
+      padding: 28px 36px;
+      border-radius: 24px;
+      background: var(--color-text);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      font-size: 30px;
+      line-height: 1.38;
+    }
+
+    /* =========================================
+       SLAYT 9 — FİNAL: SPIDER-MAN -> ÜNİVERSİTELİ GENÇ
+    ========================================= */
+    .finale-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 48px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .finale-title-lead {
+      font-family: var(--font-serif);
+      font-size: 64px;
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--color-text);
+    }
+
+    .spidey-word-wrap {
+      position: relative;
+      display: inline-block;
+      margin-top: 8px;
+      font-family: var(--font-serif);
+      font-size: 80px;
+      font-weight: 700;
+      line-height: 1.08;
+      color: #C62828;
+      transition: opacity 0.45s ease;
+    }
+
+    .spidey-strike-line {
+      position: absolute;
+      left: -2%;
+      right: -2%;
+      top: 53%;
+      height: 9px;
+      border-radius: 999px;
+      background: #B84A18;
+      transform: scaleX(0) rotate(-2.5deg);
+      transform-origin: left center;
+    }
+
+    .uni-reveal-line {
+      display: block;
+      margin-top: 14px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 76px;
+      font-weight: 700;
+      line-height: 1.08;
+      color: var(--color-primary);
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+    }
+
+    /* Slayt 9 aktif olduğunda yazı ve kostüm senkron koreografisi */
+    .slide-finale.is-active .spidey-strike-line {
+      animation: strike-across 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+    }
+
+    .slide-finale.is-active .spidey-word-text {
+      animation: spidey-dim 0.45s ease 1.15s forwards;
+    }
+
+    .slide-finale.is-active .uni-reveal-line {
+      animation: uni-pop-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.42s forwards;
+    }
+
+    @keyframes strike-across {
+      from { transform: scaleX(0) rotate(-2.5deg); }
+      to   { transform: scaleX(1) rotate(-2.5deg); }
+    }
+
+    @keyframes spidey-dim {
+      to { opacity: 0.36; }
+    }
+
+    @keyframes uni-pop-in {
+      from { opacity: 0; transform: translate3d(0, 22px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Karakter Kostüm Kalkma Animasyonu */
+    .hero-stage-card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-line);
+      border-radius: 32px;
+      padding: 24px;
+      box-shadow: 0 20px 56px -18px rgb(27 29 34 / 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .spidey-suit-layer {
+      clip-path: inset(0 0 0% 0);
+    }
+
+    .spidey-mask-group {
+      transform-origin: 210px 108px;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .unmask-ring {
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .slide-finale.is-active .spidey-suit-layer {
+      animation: suit-peel-up 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
+    }
+
+    .slide-finale.is-active .spidey-mask-group {
+      animation: mask-fly-up 0.95s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+    }
+
+    .slide-finale.is-active .unmask-ring {
+      animation: ring-sweep-up 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.92s forwards;
+    }
+
+    @keyframes suit-peel-up {
+      0%   { clip-path: inset(0 0 0% 0); }
+      100% { clip-path: inset(0 0 100% 0); }
+    }
+
+    @keyframes mask-fly-up {
+      0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+      35%  { opacity: 1; transform: translate3d(0, -34px, 0) rotate(-4deg); }
+      100% { opacity: 0; transform: translate3d(14px, -165px, 0) rotate(-10deg); }
+    }
+
+    @keyframes ring-sweep-up {
+      0%   { opacity: 0; transform: translate3d(0, 0, 0); }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(0, -255px, 0); }
+    }
+
+    .finale-footer {
+      margin-top: 34px;
+      padding-top: 24px;
+      border-top: 2px solid var(--color-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 29px;
+      font-weight: 700;
+    }
+
+    .replay-btn {
+      appearance: none;
+      border: 2px solid var(--color-line);
+      background: var(--color-sunken);
+      color: var(--color-text);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 28px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Sağ alt slayt sayacı */
+    .hud {
+      position: absolute;
+      right: 44px;
+      bottom: 22px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .counter-pill {
+      appearance: none;
+      border: 2px solid var(--color-line);
+      background: rgb(255 255 255 / 0.94);
+      color: var(--color-text);
+      border-radius: 999px;
+      padding: 8px 24px;
+      font-family: var(--font-sans);
+      font-size: 28px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgb(27 29 34 / 0.1);
+    }
+
+    .speaker-drawer {
+      position: absolute;
+      left: 44px;
+      right: 190px;
+      bottom: 18px;
+      z-index: 50;
+      background: rgb(27 29 34 / 0.94);
+      color: #F6F5F1;
+      padding: 16px 26px;
+      border-radius: 18px;
+      font-size: 24px;
+      line-height: 1.4;
+      display: none;
+      box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+    }
+
+    .speaker-drawer.is-open {
+      display: block;
+    }
+
+    /* StreetArt kapak animasyonları */
+    @keyframes mg-fly-1 {
+      0%   { transform: translate3d(-40px, 42px, 0) rotate(-3deg); }
+      28%  { transform: translate3d(92px, 24px, 0) rotate(-1deg); }
+      62%  { transform: translate3d(248px, 31px, 0) rotate(2deg); }
+      100% { transform: translate3d(442px, 16px, 0) rotate(-2deg); }
+    }
+    @keyframes mg-fly-2 {
+      0%   { transform: translate3d(-40px, 22px, 0) rotate(2deg); }
+      45%  { transform: translate3d(172px, 36px, 0) rotate(-1.5deg); }
+      100% { transform: translate3d(442px, 19px, 0) rotate(-1deg); }
+    }
+    @keyframes mg-fly-3 {
+      0%   { transform: translate3d(-40px, 52px, 0) rotate(-2deg); }
+      52%  { transform: translate3d(206px, 29px, 0) rotate(1.5deg); }
+      100% { transform: translate3d(442px, 40px, 0) rotate(-1deg); }
+    }
+    @keyframes mg-wing-near {
+      0%, 100% { transform: scaleY(1); }
+      9%       { transform: scaleY(-0.78); }
+      18%      { transform: scaleY(0.96); }
+      27%      { transform: scaleY(-0.74); }
+      36%      { transform: scaleY(0.98); }
+      45%      { transform: scaleY(-0.68); }
+      56%      { transform: scaleY(0.88); }
+      78%      { transform: scaleY(0.76); }
+    }
+    @keyframes mg-wing-far {
+      0%, 100% { transform: scaleY(1); }
+      9%       { transform: scaleY(-0.42); }
+      18%      { transform: scaleY(0.95); }
+      27%      { transform: scaleY(-0.38); }
+      36%      { transform: scaleY(0.96); }
+      45%      { transform: scaleY(-0.35); }
+      56%      { transform: scaleY(0.86); }
+      78%      { transform: scaleY(0.74); }
+    }
+    @keyframes mg-gull-lift {
+      0%, 100% { transform: translateY(0px); }
+      9%       { transform: translateY(-2.2px); }
+      18%      { transform: translateY(1.2px); }
+      27%      { transform: translateY(-2px); }
+      36%      { transform: translateY(1px); }
+      45%      { transform: translateY(-1.8px); }
+      68%      { transform: translateY(1.4px); }
+    }
+    @keyframes mg-breeze {
+      0%, 100% { transform: rotate(-1.1deg); }
+      50%      { transform: rotate(1.4deg); }
+    }
+    @keyframes mg-handoff {
+      0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+      50%      { transform: rotate(2.6deg) translate3d(-2px, -1px, 0); }
+    }
+    @keyframes mg-tail-sway {
+      0%, 100% { transform: rotate(-7deg); }
+      50%      { transform: rotate(11deg); }
+    }
+    @keyframes mg-sun-pulse {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50%      { opacity: 1; transform: scale(1.04); }
+    }
+
+    .mg-bird-1 { animation: mg-fly-1 15s linear infinite; animation-delay: -3.2s; }
+    .mg-bird-2 { animation: mg-fly-2 21s linear infinite; animation-delay: -11.5s; }
+    .mg-bird-3 { animation: mg-fly-3 26s linear infinite; animation-delay: -18.4s; }
+    .mg-bird-glide-1 { animation: mg-gull-lift 2.6s ease-in-out infinite; }
+    .mg-bird-glide-2 { animation: mg-gull-lift 2.2s ease-in-out infinite; animation-delay: -0.8s; }
+    .mg-bird-glide-3 { animation: mg-gull-lift 3.0s ease-in-out infinite; animation-delay: -1.4s; }
+    .mg-wing-near-1 { transform-origin: 0px 1px; animation: mg-wing-near 2.6s ease-in-out infinite; }
+    .mg-wing-far-1  { transform-origin: 0px 0.4px; animation: mg-wing-far 2.6s ease-in-out infinite; }
+    .mg-wing-near-2 { transform-origin: 0px 1px; animation: mg-wing-near 2.2s ease-in-out infinite; animation-delay: -0.8s; }
+    .mg-wing-far-2  { transform-origin: 0px 0.4px; animation: mg-wing-far 2.2s ease-in-out infinite; animation-delay: -0.8s; }
+    .mg-wing-near-3 { transform-origin: 0px 1px; animation: mg-wing-near 3.0s ease-in-out infinite; animation-delay: -1.4s; }
+    .mg-wing-far-3  { transform-origin: 0px 0.4px; animation: mg-wing-far 3.0s ease-in-out infinite; animation-delay: -1.4s; }
+    .mg-tree-canopy { transform-box: fill-box; transform-origin: 50% 100%; animation: mg-breeze 5.5s ease-in-out infinite; }
+    .mg-handoff { transform-origin: 237.5px 120.5px; animation: mg-handoff 3.2s ease-in-out infinite; }
+    .mg-cat-tail { transform-origin: 16.5px 14.5px; animation: mg-tail-sway 2.8s ease-in-out infinite; }
+    .mg-sun { transform-origin: 340px 36px; animation: mg-sun-pulse 6s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide,
+      .progress-bar,
+      .slide.is-active .reveal,
+      .tour-route-line {
+        transition: none !important;
+        animation: none !important;
+        opacity: 1;
+        transform: none;
+      }
+      .pyr-bar-left, .pyr-bar-right {
+        animation: none !important;
+        transform: scaleX(1) !important;
+      }
+      .slide-finale.is-active .spidey-strike-line {
+        animation: none !important;
+        transform: scaleX(1) rotate(-2.5deg) !important;
+      }
+      .slide-finale.is-active .spidey-word-text {
+        animation: none !important;
+        opacity: 0.36 !important;
+      }
+      .slide-finale.is-active .uni-reveal-line {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .slide-finale.is-active .spidey-suit-layer {
+        animation: none !important;
+        clip-path: inset(0 0 100% 0) !important;
+      }
+      .slide-finale.is-active .spidey-mask-group,
+      .slide-finale.is-active .unmask-ring {
+        animation: none !important;
+        opacity: 0 !important;
+      }
+      .mg-bird-1 { animation: none; transform: translate3d(105px, 30px, 0); }
+      .mg-bird-2 { animation: none; transform: translate3d(185px, 22px, 0); }
+      .mg-bird-3 { animation: none; transform: translate3d(245px, 38px, 0); }
+      .mg-bird-glide-1, .mg-bird-glide-2, .mg-bird-glide-3,
+      .mg-wing-near-1, .mg-wing-far-1, .mg-wing-near-2, .mg-wing-far-2, .mg-wing-near-3, .mg-wing-far-3,
+      .mg-tree-canopy, .mg-handoff, .mg-cat-tail, .mg-sun {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <main class="stage" id="stage" aria-roledescription="carousel" aria-label="Mahallenin Genci Jüri Sunumu">
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-bar" id="progressBar" style="transform: scaleX(0.1111);"></div>
+      </div>
+
+      <!-- =========================================================
+           SLAYT 1 — KAPAK (10 sn)
+      ========================================================== -->
+      <section class="slide is-active" data-slide="1" data-note="10 sn · Merhaba, biz Mahallenin Genci ekibiyiz. Fountain Hackathon 2026 için; büyüklerimizin günlük ihtiyaçlarını aynı sokaktaki üniversiteli gençlerle çözen hiper-yerel komşuluk ağını geliştirdik." aria-label="1 / 9 Kapak">
+        <div class="cover-layout">
+          <div>
+            <div class="eyebrow reveal d-1">Fountain Hackathon 2026</div>
+            <h1 class="reveal d-2">Mahallenin genci,<br /><span class="accent-italic">kapınızda.</span></h1>
+            <p class="lead reveal d-3" style="margin-top: 28px;">
+              Yaşlı komşuların günlük dış işlerini, aynı mahallede yaşayan üniversiteli gençlerle planlı yürüyüş turlarında buluşturan yerel yaşam desteği ağı.
+            </p>
+            <div class="cover-pillars reveal d-4">
+              <span class="enamel-plate">SOKAK NO · 34</span>
+              <span class="badge" style="background: var(--color-sunken); color: var(--color-text);">Sesli Talep · Yürüyüş Turu · Canlı Aile Takibi</span>
+            </div>
+          </div>
+
+          <div class="cover-scene-frame reveal d-2">
+            <svg viewBox="0 0 400 206" role="img" aria-label="İstanbul sokağında sırt çantalı üniversiteli genç, bastonlu yaşlı komşusuna pazar ve ilaç çantasını uzatıyor">
+              <defs>
+                <linearGradient id="mg-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E4EFE9" stop-opacity="0.9" />
+                  <stop offset="68%" stop-color="#F6F5F1" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#F6F5F1" stop-opacity="0" />
+                </linearGradient>
+                <radialGradient id="mg-sun" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FCE4D2" stop-opacity="0.95" />
+                  <stop offset="60%" stop-color="#FCE4D2" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#FCE4D2" stop-opacity="0" />
+                </radialGradient>
+                <clipPath id="mg-frame">
+                  <rect x="0" y="0" width="400" height="206" rx="16" />
+                </clipPath>
+                <g id="mg-gull-body">
+                  <path d="M-8.5 1.4 L-5.2 0.2 C-1.8 -0.9, 2.8 -0.9, 5.8 0.2 C6.9 0.6, 6.6 1.9, 4.8 2.2 C1.4 2.7, -3.2 2.4, -8.5 1.4 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.15" stroke-linejoin="round" />
+                  <path d="M5.8 0.5 L8.6 1.1 L5.7 1.6 Z" fill="#D9622B" />
+                  <circle cx="4.3" cy="0.7" r="0.55" fill="#1B1D22" />
+                </g>
+              </defs>
+              <g clip-path="url(#mg-frame)">
+                <rect x="0" y="0" width="400" height="206" fill="#F6F5F1" />
+                <rect x="0" y="0" width="400" height="180" fill="url(#mg-sky)" />
+                <g class="mg-sun">
+                  <circle cx="340" cy="36" r="34" fill="url(#mg-sun)" />
+                  <circle cx="340" cy="36" r="13.5" fill="#FAD8BE" />
+                </g>
+                <path d="M0 178 V138 H18 V124 H44 V142 H94 V128 L112 116 L130 128 V152 H164 V158 H274 V134 H316 V120 L334 108 L352 120 V138 H400 V178 Z" fill="#E7E3D8" opacity="0.6" />
+                <g opacity="0.9">
+                  <path d="M36 39 C36 32 42 27 49 28 C53 21 65 20 70 28 C77 27 83 33 82 39 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.15" stroke-linejoin="round" />
+                </g>
+                <g opacity="0.75">
+                  <path d="M224 25 C224 20 229 16 235 17 C238 12 247 12 251 17 C256 16 260 20 259 25 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.05" stroke-linejoin="round" />
+                </g>
+                <g class="mg-bird-1"><g class="mg-bird-glide-1"><g transform="scale(1.05)">
+                  <path class="mg-wing-far-1" d="M0.5 0.2 C-1.5 -5.5, -5.5 -9.5, -11.5 -10.5 C-9.5 -6, -6.5 -2.2, -2.5 0.6 Z" fill="#E4E9EC" stroke="#1B1D22" stroke-width="1.1" stroke-linejoin="round" />
+                  <use href="#mg-gull-body" />
+                  <path class="mg-wing-near-1" d="M1.2 0.8 C-0.8 -6.5, -5.2 -11.5, -12.8 -12.5 C-11.2 -7.2, -7.8 -2.2, -3.2 1.3 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+                </g></g></g>
+                <g class="mg-bird-2"><g class="mg-bird-glide-2"><g transform="scale(0.78)">
+                  <path class="mg-wing-far-2" d="M0.5 0.2 C-1.5 -5.5, -5.5 -9.5, -11.5 -10.5 C-9.5 -6, -6.5 -2.2, -2.5 0.6 Z" fill="#E4E9EC" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+                  <use href="#mg-gull-body" />
+                  <path class="mg-wing-near-2" d="M1.2 0.8 C-0.8 -6.5, -5.2 -11.5, -12.8 -12.5 C-11.2 -7.2, -7.8 -2.2, -3.2 1.3 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.3" stroke-linejoin="round" />
+                </g></g></g>
+                <g class="mg-bird-3"><g class="mg-bird-glide-3"><g transform="scale(0.58)">
+                  <path class="mg-wing-far-3" d="M0.5 0.2 C-1.5 -5.5, -5.5 -9.5, -11.5 -10.5 C-9.5 -6, -6.5 -2.2, -2.5 0.6 Z" fill="#E4E9EC" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+                  <use href="#mg-gull-body" />
+                  <path class="mg-wing-near-3" d="M1.2 0.8 C-0.8 -6.5, -5.2 -11.5, -12.8 -12.5 C-11.2 -7.2, -7.8 -2.2, -3.2 1.3 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+                </g></g></g>
+                <g>
+                  <rect x="12" y="56" width="64" height="122" rx="2" fill="#EAE5DA" stroke="#1B1D22" stroke-width="1.5" />
+                  <rect x="8" y="52" width="72" height="4.5" rx="1.5" fill="#D5CEC0" stroke="#1B1D22" stroke-width="1.4" />
+                  <rect x="21" y="67" width="17" height="20" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.3" />
+                  <line x1="29.5" y1="67" x2="29.5" y2="87" stroke="#1B1D22" stroke-width="1" />
+                  <rect x="49" y="67" width="17" height="20" rx="1.5" fill="#FFF5DB" stroke="#1B1D22" stroke-width="1.3" />
+                  <line x1="57.5" y1="67" x2="57.5" y2="87" stroke="#1B1D22" stroke-width="1" />
+                  <rect x="21" y="96" width="17" height="20" rx="1.5" fill="#FFF5DB" stroke="#1B1D22" stroke-width="1.3" />
+                  <line x1="29.5" y1="96" x2="29.5" y2="116" stroke="#1B1D22" stroke-width="1" />
+                  <rect x="49" y="96" width="17" height="20" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.3" />
+                  <line x1="57.5" y1="96" x2="57.5" y2="116" stroke="#1B1D22" stroke-width="1" />
+                  <rect x="21" y="125" width="17" height="20" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.3" />
+                  <line x1="29.5" y1="125" x2="29.5" y2="145" stroke="#1B1D22" stroke-width="1" />
+                  <rect x="49" y="125" width="17" height="20" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.3" />
+                  <line x1="57.5" y1="125" x2="57.5" y2="145" stroke="#1B1D22" stroke-width="1" />
+                  <path d="M47 109 H68 M47 116 H68 M51 109 V116 M57.5 109 V116 M64 109 V116" stroke="#1B1D22" stroke-width="1.2" />
+                  <rect x="20" y="85" width="19" height="4" rx="1" fill="#C86D44" stroke="#1B1D22" stroke-width="1.1" />
+                  <circle cx="25" cy="83.5" r="2.2" fill="#D9622B" />
+                  <circle cx="30" cy="83" r="2.4" fill="#1F7A4D" />
+                  <circle cx="34.5" cy="83.5" r="2.1" fill="#D9622B" />
+                  <rect x="34" y="153" width="20" height="25" rx="1.5" fill="#CFC7B8" stroke="#1B1D22" stroke-width="1.4" />
+                  <rect x="38" y="157" width="12" height="16" fill="#FFF8E8" stroke="#1B1D22" stroke-width="1.1" />
+                </g>
+                <g>
+                  <path d="M84 178 V86 L124 57 L164 86 V178 Z" fill="#EFE2D3" stroke="#1B1D22" stroke-width="1.5" stroke-linejoin="round" />
+                  <path d="M79 89 L124 55 L169 89" fill="none" stroke="#1B1D22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="115" y="70" width="18" height="13" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.3" />
+                  <rect x="92" y="96" width="64" height="32" rx="2" fill="#FAF5EE" stroke="#1B1D22" stroke-width="1.45" />
+                  <path d="M92 128 L99 135 H149 L156 128" fill="#DECFC0" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+                  <rect x="98" y="101" width="14" height="22" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.2" />
+                  <rect x="117" y="101" width="14" height="22" fill="#FFF6DF" stroke="#1B1D22" stroke-width="1.2" />
+                  <rect x="136" y="101" width="14" height="22" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.2" />
+                  <rect x="111" y="146" width="26" height="32" rx="2" fill="#8B5A3C" stroke="#1B1D22" stroke-width="1.5" />
+                  <rect x="116" y="151" width="16" height="11" rx="1" fill="#FFF6DF" stroke="#1B1D22" stroke-width="1.15" />
+                  <circle cx="132.5" cy="164" r="1.3" fill="#FAF5EE" />
+                  <rect x="107" y="175" width="34" height="3" fill="#D5CEC0" stroke="#1B1D22" stroke-width="1.2" />
+                </g>
+                <g>
+                  <path d="M276 178 C276 155 277 134 275 114 M276 132 L263 118 M276 125 L289 113" fill="none" stroke="#5D4234" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                  <g class="mg-tree-canopy">
+                    <path d="M242 103 C235 88 246 70 262 72 C268 57 292 56 299 71 C314 70 322 89 313 103 C317 114 305 123 292 119 C283 126 265 126 258 118 C245 121 236 113 242 103 Z" fill="#CCE6D6" stroke="#1B1D22" stroke-width="1.5" stroke-linejoin="round" />
+                    <path d="M254 91 C260 83 271 82 278 88 M286 84 C293 80 302 85 304 92" fill="none" stroke="#1F7A4D" stroke-width="1.3" stroke-linecap="round" opacity="0.65" />
+                  </g>
+                </g>
+                <g>
+                  <rect x="304" y="108" width="84" height="70" rx="2" fill="#F3EFE6" stroke="#1B1D22" stroke-width="1.5" />
+                  <path d="M299 110 L346 82 L393 110 Z" fill="#E2D8C8" stroke="#1B1D22" stroke-width="1.5" stroke-linejoin="round" />
+                  <path d="M300 123 H392 L396 135 H296 Z" fill="#1F7A4D" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+                  <path d="M316 123 L314 135 M331 123 L331 135 M346 123 L346 135 M361 123 L361 135 M376 123 L378 135" stroke="#FFFFFF" stroke-width="1.6" opacity="0.88" />
+                  <rect x="312" y="142" width="38" height="21" rx="1.5" fill="#FFF7E2" stroke="#1B1D22" stroke-width="1.35" />
+                  <rect x="358" y="142" width="20" height="36" rx="1.5" fill="#DAE8E0" stroke="#1B1D22" stroke-width="1.35" />
+                  <circle cx="319" cy="168" r="3.8" fill="#D9622B" stroke="#1B1D22" stroke-width="1.15" />
+                  <circle cx="326.5" cy="168" r="3.8" fill="#D9622B" stroke="#1B1D22" stroke-width="1.15" />
+                  <circle cx="334" cy="168" r="3.8" fill="#1F7A4D" stroke="#1B1D22" stroke-width="1.15" />
+                  <path d="M313 169 H340 L337.5 178 H315.5 Z" fill="#C9A27B" stroke="#1B1D22" stroke-width="1.25" stroke-linejoin="round" />
+                </g>
+                <ellipse cx="187" cy="178.5" rx="17" ry="2.6" fill="#1B1D22" opacity="0.12" />
+                <ellipse cx="242" cy="178.5" rx="19" ry="2.8" fill="#1B1D22" opacity="0.12" />
+                <g class="mg-elder">
+                  <path d="M180 168 L179 175 H187 C187 172.5 184.5 171 182 170.5 L182.5 168 Z" fill="#2A2E35" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+                  <path d="M189 168 L188.5 175 H197 C197 172.5 194.5 171 191.5 170.5 L191.5 168 Z" fill="#1B1D22" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+                  <path d="M176 140 C175 151 173.5 161 173 170 H198 C197.5 160 196 150 194 140 Z" fill="#3E5060" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+                  <path d="M181 146 L179.5 169 M188 146 L188.5 169" stroke="#1B1D22" stroke-width="1" opacity="0.45" stroke-linecap="round" />
+                  <path d="M183 108 C188.5 108 192.5 111.2 193 115.2 L194.8 117.6 C195.2 118.2 194.6 118.8 193.6 119 C193.5 121.6 191.6 123.4 188.6 123.6 L187.5 127.5 H181.5 L181.8 122.5 C179.2 120.8 178.5 117.2 179.5 113.5 C180.2 110.2 181.5 108 183 108 Z" fill="#F4D3BC" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+                  <circle cx="176.2" cy="115.5" r="4.8" fill="#DCD9D0" stroke="#1B1D22" stroke-width="1.4" />
+                  <path d="M178 117 C177 110.5 181.5 106.2 187.5 106.8 C191.5 107.2 193.8 109.6 193.5 112.2 C190.2 110.8 186.2 111.5 183.8 114.5 C182 116.8 180.2 118.2 178 117 Z" fill="#E5E2DA" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+                  <circle cx="190.8" cy="116.2" r="1.8" fill="none" stroke="#1B1D22" stroke-width="1.05" />
+                  <line x1="186.5" y1="115.8" x2="189" y2="116" stroke="#1B1D22" stroke-width="1" />
+                  <path d="M190.8 120.6 Q192.2 121.2 193 120.4" fill="none" stroke="#1B1D22" stroke-width="1" stroke-linecap="round" />
+                  <path d="M177.5 125.5 C181 123.5 188.5 123.8 191.5 127 C194.2 131 195.2 137.5 195.5 144 H174.5 C174.5 137 175.2 129.5 177.5 125.5 Z" fill="#D9622B" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+                  <path d="M176.5 126 C181.5 124.2 188.5 125 192.2 129.2 C188.8 133.8 181.5 134.8 175.5 132.2 Z" fill="#F7E8DA" stroke="#1B1D22" stroke-width="1.3" stroke-linejoin="round" />
+                  <path d="M187 130.5 C191.5 134.5 196.5 136.5 203.5 134.8" fill="none" stroke="#1B1D22" stroke-width="6.4" stroke-linecap="round" />
+                  <path d="M187 130.5 C191.5 134.5 196.5 136.5 203.5 134.8" fill="none" stroke="#D9622B" stroke-width="3.8" stroke-linecap="round" />
+                  <path d="M203.5 134.8 C205.8 133.8 208 134.2 208.4 135.6 C208.6 136.9 206.5 137.6 204 136.8 Z" fill="#F4D3BC" stroke="#1B1D22" stroke-width="1.2" />
+                  <path d="M181 131.5 L186.5 144.5" fill="none" stroke="#1B1D22" stroke-width="5.8" stroke-linecap="round" />
+                  <path d="M181 131.5 L186.5 144.5" fill="none" stroke="#C55420" stroke-width="3.4" stroke-linecap="round" />
+                  <circle cx="187.2" cy="146" r="2.2" fill="#F4D3BC" stroke="#1B1D22" stroke-width="1.2" />
+                  <path d="M185 146.2 C185 143.4 189.4 143.4 189.4 146.6 L191.8 178" fill="none" stroke="#633D1E" stroke-width="2.3" stroke-linecap="round" />
+                </g>
+                <g>
+                  <path d="M245 113 H253.5 C257.2 113 259.5 115.6 259.5 119.2 V135.5 C259.5 138.8 257.2 141 253.8 141 H245 Z" fill="#D9622B" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+                  <rect x="251" y="121" width="6" height="11.5" rx="1.5" fill="#FBE8DE" stroke="#1B1D22" stroke-width="1.15" />
+                  <path d="M242 142 L246.5 158 L249.5 173 H244 L239.5 158 L236.5 142 Z" fill="#1D2832" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+                  <path d="M234.5 142 L231 158 L228.5 173 H234.2 L237.5 158 L241 142 Z" fill="#2B3B48" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+                  <path d="M222.5 176.8 C222.5 174 226 172.8 229.5 172.8 H234.8 V177.5 H222.5 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+                  <path d="M240.5 176.8 C240.5 174.2 243.8 173 247 173 H251.2 V177.5 H240.5 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+                  <path d="M239 95.5 C234 95.5 230.5 98.8 230 102.8 L228.2 105.2 C227.8 105.9 228.4 106.5 229.4 106.7 C229.6 109.5 231.5 111.3 234.5 111.5 L235.5 115.8 H241.5 L241.2 110.2 C243.8 108.5 244.6 104.8 243.8 101 C243 97.6 241.2 95.5 239 95.5 Z" fill="#F2CBB2" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+                  <path d="M230.2 101.2 C230 95.5 235 92.2 241.2 93.2 C245.5 94 247.5 97.8 246.2 102.8 C245.2 105.8 243.5 107.8 241.8 108.5 C242.2 104.5 240.8 101.5 237.8 100.5 C235 99.6 232.5 100.2 230.2 101.2 Z" fill="#20242A" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+                  <circle cx="232.5" cy="103.5" r="0.85" fill="#1B1D22" />
+                  <path d="M232.2 108.2 Q230.8 108.8 230.2 108" fill="none" stroke="#1B1D22" stroke-width="1" stroke-linecap="round" />
+                  <path d="M232.5 114.5 C235.8 112.5 243.5 112.5 246.5 116 C248.2 122.5 248.5 134 248 143.5 H231.5 C231 134.5 231.2 121.5 232.5 114.5 Z" fill="#1F7A4D" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+                  <path d="M234.5 114.5 L236.8 121 L239.5 114.8" fill="#FAF6EE" stroke="#1B1D22" stroke-width="1.15" stroke-linejoin="round" />
+                  <path d="M242.5 114.5 C244.8 123 244.8 131.5 242.8 139.5" fill="none" stroke="#1B1D22" stroke-width="1.7" stroke-linecap="round" />
+                  <g class="mg-handoff">
+                    <path d="M237.5 120.5 L226.5 129.5 L216.5 129.5" fill="none" stroke="#1B1D22" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M237.5 120.5 L226.5 129.5 L216.5 129.5" fill="none" stroke="#1F7A4D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M216.8 128.2 C214.2 128 212.5 129 212.6 130.5 C212.8 131.8 214.8 132.2 217 131.2 Z" fill="#F2CBB2" stroke="#1B1D22" stroke-width="1.2" />
+                    <g transform="translate(205.5, 130)">
+                      <path d="M3.2 6.5 L1.5 -2.8 C1.2 -4.8 5.2 -5.2 5.6 -3 L6.8 6.5" fill="#E3A44E" stroke="#1B1D22" stroke-width="1.2" />
+                      <path d="M9.8 6.5 C8.8 0.5 12.8 -2.8 14.8 1 C16.8 -1.8 19.6 2 16.8 6.5" fill="#1F7A4D" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+                      <rect x="5.6" y="1" width="6.8" height="6" rx="1" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.15" />
+                      <path d="M9 2.4 V5.6 M7.4 4 H10.6" stroke="#D9622B" stroke-width="1.15" stroke-linecap="round" />
+                      <path d="M5.2 6.5 C5.2 1.2 12.8 1.2 12.8 6.5" fill="none" stroke="#1B1D22" stroke-width="1.4" />
+                      <path d="M1.2 6.5 H17.2 L15.6 23.5 H2.8 Z" fill="#F9F2E6" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+                      <line x1="3.2" y1="11.5" x2="15.2" y2="11.5" stroke="#1F7A4D" stroke-width="1.6" />
+                    </g>
+                  </g>
+                </g>
+                <g transform="translate(352, 160)">
+                  <path class="mg-cat-tail" d="M16.5 14.5 C23.5 14.5 26.5 8.5 23.5 3.5" fill="none" stroke="#1B1D22" stroke-width="3.8" stroke-linecap="round" />
+                  <path class="mg-cat-tail" d="M16.5 14.5 C23.5 14.5 26.5 8.5 23.5 3.5" fill="none" stroke="#D9622B" stroke-width="2" stroke-linecap="round" />
+                  <path d="M2 18 C2 10.5 5.8 6.2 10.2 6.2 C14.6 6.2 17.8 10.5 17.8 18 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+                  <ellipse cx="12" cy="12" rx="3" ry="2.2" fill="#F4C7A5" />
+                  <circle cx="9.8" cy="4" r="4.2" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.4" />
+                  <path d="M6.3 1.4 L7.4 -2.6 L9.8 0.4 M13.3 1.4 L12.2 -2.6 L9.8 0.4" fill="#D9622B" stroke="#1B1D22" stroke-width="1.25" stroke-linejoin="round" />
+                </g>
+                <rect x="0" y="178" width="400" height="28" fill="#E8E3D8" />
+                <line x1="6" y1="178" x2="394" y2="178" stroke="#1B1D22" stroke-width="1.75" stroke-linecap="round" />
+                <path d="M22 186 H88 M146 186 H254 M308 186 H378" stroke="#1B1D22" stroke-width="1.1" stroke-linecap="round" opacity="0.26" />
+              </g>
+            </svg>
+            <div class="cover-scene-caption">
+              <span>Kadıköy · Beşiktaş · Davutpaşa</span>
+              <span>Kuşaklar arası mahalle dayanışması</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- KONUŞMA NOTU — Slayt 1: Kapak (Süre: 10 sn)
+           "Merhaba, biz Mahallenin Genci ekibiyiz. Fountain Hackathon 2026 için; büyüklerimizin günlük ihtiyaçlarını aynı sokaktaki üniversiteli gençlerle buluşturan hiper-yerel yaşam desteği ağını geliştirdik."
+      -->
+
+      <!-- =========================================================
+           SLAYT 2 — TÜİK VERİLERİ & TÜRKİYE NÜFUS PİRAMİDİ (20 sn)
+      ========================================================== -->
+      <section class="slide" data-slide="2" data-note="20 sn · Önce büyüklüğe bakalım: TÜİK verilerine göre Türkiye'de 65 yaş üstü nüfus 9,58 milyona ve yüzde 11,1'e ulaştı. Bu büyüklerimizin 1 milyon 750 binden fazlası tek başına yaşıyor ve yalnız yaşayanların yüzde 74'ü kadın. Aynı piramidin ortasında ise milyonlarca üniversiteli gencimiz var." aria-label="2 / 9 TÜİK Nüfus Piramidi ve Yaşlı Nüfus">
+        <div class="eyebrow-row reveal d-1">
+          <div class="eyebrow warm">TÜİK Verileri · Demografik Dönüşüm</div>
+          <span class="time-chip">Kaynak: TÜİK ADNKS &amp; İstatistiklerle Yaşlılar</span>
+        </div>
+
+        <h2 class="reveal d-2">Türkiye yaşlanıyor: <span class="warm-italic">9,58 milyon</span> yaşlı, <span class="accent-italic">1,75+ milyon</span> yalnız yaşam.</h2>
+
+        <div class="tuik-layout reveal d-3">
+          <!-- Sol: Türkiye Nüfus Piramidi SVG -->
+          <div class="pyramid-card">
+            <div class="pyramid-head">
+              <span>Türkiye Nüfus Piramidi (86,1 Milyon)</span>
+              <div class="pyramid-legend">
+                <span><i class="legend-dot" style="background: #1F7A4D;"></i>Erkek</span>
+                <span><i class="legend-dot" style="background: #D9622B;"></i>Kadın</span>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 860 415" style="width: 100%; height: auto; margin-top: 8px;" role="img" aria-label="TÜİK Türkiye Nüfus Piramidi: 65+ yaş yüzde 11,1; 15-64 yaş yüzde 68,5; 0-14 yaş yüzde 20,4">
+              <!-- 65+ YAŞ VURGULU ÜST KUŞAK (%11,1 · 9,58M) -->
+              <rect x="44" y="10" width="772" height="156" rx="18" fill="#FBE8DE" stroke="#F0C6AE" stroke-width="2" />
+              <text x="68" y="40" font-family="Archivo, sans-serif" font-size="21" font-weight="700" fill="#9A4318">HEDEF KİTLE · 65+ YAŞ (%11,1)</text>
+              <text x="792" y="40" text-anchor="end" font-family="Archivo, sans-serif" font-size="21" font-weight="700" fill="#9A4318">9,58M Kişi</text>
+
+              <!-- Merkez eksen -->
+              <line x1="430" y1="48" x2="430" y2="404" stroke="#DEDAD0" stroke-width="2" />
+
+              <!-- 85+ -->
+              <text x="430" y="72" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="700" fill="#595750">85+</text>
+              <rect class="pyr-bar-left" x="352" y="55" width="46" height="22" rx="5" fill="#1F7A4D" />
+              <rect class="pyr-bar-right" x="462" y="55" width="72" height="22" rx="5" fill="#B84A18" />
+
+              <!-- 75-84 -->
+              <text x="430" y="110" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="700" fill="#595750">75-84</text>
+              <rect class="pyr-bar-left" x="296" y="93" width="102" height="22" rx="5" fill="#1F7A4D" />
+              <rect class="pyr-bar-right" x="462" y="93" width="128" height="22" rx="5" fill="#B84A18" />
+
+              <!-- 65-74 (%62,9 yaşlı nüfusun ana gövdesi) -->
+              <text x="430" y="148" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="700" fill="#9A4318">65-74</text>
+              <rect class="pyr-bar-left" x="228" y="130" width="170" height="24" rx="6" fill="#1F7A4D" />
+              <rect class="pyr-bar-right" x="462" y="130" width="194" height="24" rx="6" fill="#B84A18" />
+
+              <!-- 50-64 -->
+              <text x="430" y="196" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="600" fill="#595750">50-64</text>
+              <rect class="pyr-bar-left" x="168" y="178" width="230" height="24" rx="6" fill="#7EA990" />
+              <rect class="pyr-bar-right" x="462" y="178" width="236" height="24" rx="6" fill="#DFA285" />
+
+              <!-- 35-49 (Uzaktaki Aile Kuşağı) -->
+              <text x="430" y="240" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="600" fill="#595750">35-49</text>
+              <rect class="pyr-bar-left" x="124" y="222" width="274" height="24" rx="6" fill="#7EA990" />
+              <rect class="pyr-bar-right" x="462" y="222" width="270" height="24" rx="6" fill="#DFA285" />
+
+              <!-- 25-34 -->
+              <text x="430" y="284" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="600" fill="#595750">25-34</text>
+              <rect class="pyr-bar-left" x="144" y="266" width="254" height="24" rx="6" fill="#7EA990" />
+              <rect class="pyr-bar-right" x="462" y="266" width="250" height="24" rx="6" fill="#DFA285" />
+
+              <!-- 18-24 ÜNİVERSİTELİ GENÇ KUŞAĞI VURGUSU -->
+              <rect x="44" y="304" width="772" height="50" rx="14" fill="#E2F1E7" stroke="#A8D7B9" stroke-width="2" />
+              <text x="430" y="336" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="700" fill="#165C3A">18-24</text>
+              <rect class="pyr-bar-left" x="178" y="317" width="220" height="24" rx="6" fill="#1F7A4D" />
+              <rect class="pyr-bar-right" x="462" y="317" width="212" height="24" rx="6" fill="#D9622B" />
+              <text x="792" y="336" text-anchor="end" font-family="Archivo, sans-serif" font-size="20" font-weight="700" fill="#165C3A">Genç Güç</text>
+
+              <!-- 0-14 Çocuk Nüfus (%20,4 — daralan taban) -->
+              <text x="430" y="388" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="600" fill="#595750">0-14</text>
+              <rect class="pyr-bar-left" x="192" y="370" width="206" height="24" rx="6" fill="#B8C7BE" />
+              <rect class="pyr-bar-right" x="462" y="370" width="198" height="24" rx="6" fill="#E4C6B8" />
+            </svg>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 2px solid var(--color-line); font-size: 28px; font-weight: 600; color: var(--color-muted);">
+              <span>0–14: %20,4</span>
+              <span>15–64: %68,5</span>
+              <span style="color: var(--color-accent-ink); font-weight: 700;">65+: %11,1</span>
+              <span>Ortanca: 34,7</span>
+            </div>
+          </div>
+
+          <!-- Sağ: Potansiyel Kullanıcı Kırılımı -->
+          <div class="tuik-stats-col">
+            <article class="stat-card">
+              <div class="stat-row">
+                <span class="stat-big">9,58 Milyon</span>
+                <span class="badge" style="background: var(--color-sunken); color: var(--color-text);">%11,1 Oran</span>
+              </div>
+              <p class="card-body">
+                Türkiye’de 65 yaş ve üzeri nüfus (TÜİK). Bu kitlenin <strong>%62,9’u 65–74 yaş</strong> grubunda; aktif ama günlük dış destek arıyor.
+              </p>
+            </article>
+
+            <article class="stat-card highlight-warm">
+              <div class="stat-row">
+                <span class="stat-big">1.750.900+</span>
+                <span class="badge" style="background: #FFFFFF; color: var(--color-accent-ink);">Tek Kişilik Hane</span>
+              </div>
+              <p class="card-body" style="color: var(--color-text);">
+                6,73 milyon yaşlı hanenin <strong>1,75 milyondan fazlasında</strong> büyüklerimiz tek başına (yalnız) yaşıyor.
+              </p>
+            </article>
+
+            <article class="stat-card highlight-green">
+              <div class="stat-row">
+                <span class="stat-big">%74 Kadın</span>
+                <span class="badge" style="background: #FFFFFF; color: var(--color-primary-dark);">Ayşe Hanım Profili</span>
+              </div>
+              <p class="card-body" style="color: var(--color-text);">
+                Yalnız yaşayan yaşlıların dörtte üçü kadınlardan oluşuyor; kampüs mahallelerinde genç nüfusla yan yana yaşıyorlar.
+              </p>
+              <div class="gender-bar" aria-hidden="true">
+                <span style="width: 74%; background: #B84A18;"></span>
+                <span style="width: 26%; background: #1F7A4D;"></span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <!-- KONUŞMA NOTU — Slayt 2: TÜİK Verileri ve Nüfus Piramidi (Süre: 20 sn)
+           "Önce potansiyel kullanıcı büyüklüğüne bakalım: TÜİK verilerine göre Türkiye'de 65 yaş üstü nüfus 9 milyon 583 bine, yani toplam nüfusun yüzde 11,1'ine ulaştı. En çarpıcı veri şu: 1 milyon 750 binden fazla yaşlımız evinde tek başına yaşıyor ve bunların yüzde 74'ü kadın. Nüfus piramidinin hemen ortasında ise aynı mahalleleri paylaşan üniversiteli genç kuşağımız duruyor."
+      -->
+
+      <!-- =========================================================
+           SLAYT 3 — GÜNLÜK İHTİYAÇ & HİKAYE (20 sn)
+      ========================================================== -->
+      <section class="slide" data-slide="3" data-note="20 sn · Bunu Ayşe Hanım üzerinden somutlaştıralım: 74 yaşında, asansörsüz üçüncü katta yaşıyor. Kızı Selin İzmir'de çalışıyor. Standart kurye uygulamaları sadece depodan paket ürün bırakır; reçeteli ilacı, semt pazarını, dijital randevuyu veya kısa yürüyüş eşliğini karşılamaz." aria-label="3 / 9 Günlük Hayat Hikayesi">
+        <div class="eyebrow-row reveal d-1">
+          <div class="eyebrow warm">Saha Gerçeği · Standart Kuryenin Çözemediği Boşluk</div>
+          <span class="time-chip">Ayşe Hanım, 74 · Moda</span>
+        </div>
+
+        <h2 class="reveal d-2">Hızlı market depodan paket taşır;<br />yaşlı komşunun ihtiyacı <span class="warm-italic">günlük yaşam desteğidir.</span></h2>
+
+        <div class="story-layout reveal d-3">
+          <article class="card">
+            <span class="badge" style="background: var(--color-accent-soft); color: var(--color-accent-ink);">Asansörsüz 3. Kat</span>
+            <h3 class="card-title" style="margin-top: 16px;">Ayşe Hanım, 74</h3>
+            <p class="card-body">
+              Eczanedeki reçeteli ilacı almak, pazardan taze meyve seçmek veya MHRS randevusu açmak için tanıdık bir komşu eli arıyor.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="badge" style="background: var(--color-sunken); color: var(--color-text);">İzmir · 500 km</span>
+            <h3 class="card-title" style="margin-top: 16px;">Kızı Selin</h3>
+            <p class="card-body">
+              Annesinin haftalık pazar ve ilaç düzenini uzaktan planlamak, süreç tamamlandığında anlık bilgi ve fiş görmek istiyor.
+            </p>
+          </article>
+
+          <article class="card" style="background: var(--color-primary-soft); border-color: #B6DEC6;">
+            <span class="badge" style="background: #FFFFFF; color: var(--color-primary-dark);">Yan Sokak · 180 m</span>
+            <h3 class="card-title" style="margin-top: 16px;">Üniversiteli Genç</h3>
+            <p class="card-body" style="color: var(--color-text);">
+              Kampüs çevresinde yaşıyor; ders aralarında kendi mahallesinde yürüyerek anlamlı gelir ve burs puanı kazanmak istiyor.
+            </p>
+          </article>
+        </div>
+
+        <div class="needs-strip reveal d-4">
+          <span style="font-size: 28px; font-weight: 700; color: var(--color-muted);">5 Hizmet Alanı:</span>
+          <span class="need-pill">💊 Nöbetçi / Eczane İlaç</span>
+          <span class="need-pill">🧺 Semt Pazarı</span>
+          <span class="need-pill">📦 Ağır Poşet</span>
+          <span class="need-pill">📱 Dijital / MHRS</span>
+          <span class="need-pill">🚶 Kısa Refakat</span>
+        </div>
+      </section>
+      <!-- KONUŞMA NOTU — Slayt 3: Günlük İhtiyaç (Süre: 20 sn)
+           "Ayşe Hanım 74 yaşında, üçüncü katta yalnız yaşıyor; kızı Selin İzmir'de. Mevcut market uygulamaları sadece depodan paketli ürün taşır; oysa Ayşe Hanım'ın reçeteli ilaca, semt pazarından seçme meyveye, ağır poşet desteğine ve MHRS randevusuna ihtiyacı var. Yan sokaktaki üniversiteli genç ise ders arasında tam bu yürüyüşü yapmaya hazır."
+      -->
+
+      <!-- =========================================================
+           SLAYT 4 — ÇÖZÜM & BİRLEŞTİRİLMİŞ YÜRÜYÜŞ TURU (20 sn)
+      ========================================================== -->
+      <section class="slide" data-slide="4" data-note="20 sn · Çözümümüz üç rolü gerçek zamanlı bağlar: Yaşlımız form doldurmadan sesle söyler; sistem kategoriyi otomatik anlar. Genç aynı sokaktaki 3-4 talebi tek yürüyüş turunda birleştirir. Uzaktaki aile ise canlı haritayı ve yazar kasa fişini görür." aria-label="4 / 9 Çözüm ve Mahalle Turu">
+        <div class="eyebrow-row reveal d-1">
+          <div class="eyebrow">Çözüm · Üç Rol ve Birleştirilmiş Yürüyüş Turu</div>
+          <span class="time-chip">Sesli AI ayrıştırma + Canlı senkron</span>
+        </div>
+
+        <h2 class="reveal d-2">Üç ayrı arayüz, <span class="accent-italic">tek yürüyüş rotası.</span></h2>
+
+        <div class="solution-layout reveal d-3">
+          <div class="roles-stack">
+            <article class="role-row-card">
+              <div class="step-badge">1</div>
+              <div>
+                <h3 class="card-title" style="font-size: 33px;">Yaşlı: Sesle ya da tek dokunuşla</h3>
+                <p class="card-body" style="margin-top: 4px;">
+                  Yüksek okunabilirlikli ekranda konuşarak söyler; sesli geri bildirimle adım adım bilgilendirilir.
+                </p>
+              </div>
+            </article>
+
+            <article class="role-row-card">
+              <div class="step-badge warm">2</div>
+              <div>
+                <h3 class="card-title" style="font-size: 33px;">Genç: Çoklu mahalle turu</h3>
+                <p class="card-body" style="margin-top: 4px;">
+                  500 m – 3 km içindeki komşu taleplerini tek yürüyüşte birleştirir; tek seferde çoklu etki üretir.
+                </p>
+              </div>
+            </article>
+
+            <article class="role-row-card">
+              <div class="step-badge ink">3</div>
+              <div>
+                <h3 class="card-title" style="font-size: 33px;">Aile: Rutin plan, canlı harita ve fiş</h3>
+                <p class="card-body" style="margin-top: 4px;">
+                  Haftalık rutin kurar, memnun kaldığı genci “Mahallemin Genci” olarak sabitler, kasa fişini görür.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Sağ: Görsel Birleştirilmiş Yürüyüş Haritası + Yazar Kasa Fişi -->
+          <div class="tour-map-card">
+            <svg viewBox="0 0 680 330" style="width: 100%; height: auto; border-radius: 18px;" role="img" aria-label="Birleştirilmiş mahalle yürüyüş turu haritası">
+              <rect width="680" height="330" rx="18" fill="#F6F5F1" />
+              <!-- Sokak ızgarası -->
+              <path d="M0 95 H680 M0 225 H680 M165 0 V330 M395 0 V330 M560 0 V330" stroke="#E5E1D6" stroke-width="18" />
+              <!-- Yeşil park alanı -->
+              <rect x="185" y="112" width="190" height="96" rx="14" fill="#DCEEE2" />
+              <!-- Yürüyüş rotası -->
+              <path class="tour-route-line" d="M95 255 L165 255 L165 95 L395 95 L395 225 L575 225" fill="none" stroke="#1F7A4D" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Durak 1: Genç Başlangıç -->
+              <circle cx="95" cy="255" r="22" fill="#B84A18" stroke="#FFFFFF" stroke-width="4" />
+              <text x="95" y="263" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">G</text>
+              <text x="95" y="302" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="700" fill="#1B1D22">Genç</text>
+
+              <!-- Durak 2: Eczane -->
+              <rect x="141" y="71" width="48" height="48" rx="14" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="4" />
+              <text x="165" y="102" text-anchor="middle" font-family="Archivo, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">1</text>
+              <text x="165" y="54" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="700" fill="#165C3A">Şifa Eczanesi</text>
+
+              <!-- Durak 3: Manav/Fırın -->
+              <rect x="371" y="71" width="48" height="48" rx="14" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="4" />
+              <text x="395" y="102" text-anchor="middle" font-family="Archivo, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">2</text>
+              <text x="395" y="54" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="700" fill="#165C3A">Mahalle Fırını</text>
+
+              <!-- Durak 4: Ayşe Hanım Kapısı -->
+              <rect x="549" y="199" width="52" height="52" rx="16" fill="#1D4A96" stroke="#FFFFFF" stroke-width="4" />
+              <text x="575" y="233" text-anchor="middle" font-family="Archivo, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">3</text>
+              <text x="575" y="278" text-anchor="middle" font-family="Archivo, sans-serif" font-size="20" font-weight="700" fill="#1D4A96">Ayşe Hanım</text>
+            </svg>
+
+            <div class="mini-receipt">
+              <span>FİŞ · SANAL KART •••• 4821</span>
+              <span style="color: var(--color-primary-dark);">TESLİM EDİLDİ ✓</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- KONUŞMA NOTU — Slayt 4: Çözüm ve Yürüyüş Turu (Süre: 20 sn)
+           "Çözümümüz üç ekranı tek yürüyüş rotasında buluşturuyor: Yaşlımız tek tuşla konuşarak talebini açıyor. Genç aynı sokaktaki eczane ve fırın işlerini tek yürüyüş turunda birleştiriyor. İzmir'deki kızı Selin ise canlı rotayı ve anında düşen kasa fişini ekranından izliyor."
+      -->
+
+      <!-- =========================================================
+           SLAYT 5 — ALDIĞIMIZ ÖNLEMLER (TEK SLAYT · 25 sn)
+      ========================================================== -->
+      <section class="slide" data-slide="5" data-note="25 sn · Sürecin tamamında aldığımız önlemleri tek çatı altında kurguladık: NFC kimlik çipi, canlı selfie ve e-Devlet adli sicil ile ikametgah doğrulaması yapıyoruz. Gençler 3 kademeli yetkiyle ilerliyor; başlangıç seviyesinde yalnızca kapı önü teslimat var. Kapıda 4 haneli kod ve fotoğraf teyidi çalışıyor; KVKK kapsamında açık adres teslimatta otomatik siliniyor ve sanal kartla nakit kullanımı tamamen kaldırılıyor." aria-label="5 / 9 Aldığımız Önlemler">
+        <div class="eyebrow-row reveal d-1">
+          <div class="eyebrow">Aldığımız Önlemler · Doğrulama ve Süreç Standartları</div>
+          <span class="time-chip">Uçtan uca koruma mimarisi</span>
+        </div>
+
+        <h2 class="reveal d-2">Her adımda aldığımız <span class="accent-italic">somut önlemler.</span></h2>
+
+        <div class="staircase reveal d-3">
+          <div class="tier-box step-1">
+            <span class="badge" style="background: var(--color-accent-soft); color: var(--color-accent-ink);">1 · Kapı Komşusu</span>
+            <h3 class="card-title" style="margin-top: 10px; font-size: 33px;">Yalnızca kapı eşiği</h3>
+            <p class="card-body" style="margin-top: 6px;">Yeni başlayan genç sadece kapı önü poşet ve eczane teslimatı alır; ev içi görev açılmaz.</p>
+          </div>
+          <div class="tier-chevron" aria-hidden="true">→</div>
+          <div class="tier-box">
+            <span class="badge" style="background: var(--color-sunken); color: var(--color-text);">2 · Mahalle Eli</span>
+            <h3 class="card-title" style="margin-top: 10px; font-size: 33px;">Pazar ve dış refakat</h3>
+            <p class="card-body" style="margin-top: 6px;">Tamamlanan görev sayısı ve olumlu komşu değerlendirmesiyle kademeli olarak açılır.</p>
+          </div>
+          <div class="tier-chevron" aria-hidden="true">→</div>
+          <div class="tier-box step-3">
+            <span class="badge" style="background: #FFFFFF; color: var(--color-primary-dark);">3 · Evin Torunu</span>
+            <h3 class="card-title" style="margin-top: 10px; font-size: 33px;">Eğitim + mülakat</h3>
+            <p class="card-body" style="margin-top: 6px; color: var(--color-text);">Dijital yardım ve ev içi destek yalnızca özel eğitimi tamamlayanlara tanımlanır.</p>
+          </div>
+        </div>
+
+        <div class="measures-grid reveal d-4">
+          <div class="measure-card">
+            <div class="measure-icon">ID</div>
+            <div>
+              <h3 class="card-title" style="font-size: 32px;">NFC Kimlik + Selfie &amp; e-Devlet</h3>
+              <p class="card-body" style="margin-top: 4px;">Çipli kimlik okuma, canlı yüz eşleştirme, barkodlu adli sicil ve aynı mahalle ikametgah kontrolü.</p>
+            </div>
+          </div>
+
+          <div class="measure-card">
+            <div class="measure-icon">#</div>
+            <div>
+              <h3 class="card-title" style="font-size: 32px;">Kapıda fotoğraf ve 4 haneli kod teyidi</h3>
+              <p class="card-body" style="margin-top: 4px;">Yaşlı ekranda gencin fotoğrafını ve kapı kodunu görür; eşleşmezse tek tuşla hesabı askıya alır.</p>
+            </div>
+          </div>
+
+          <div class="measure-card">
+            <div class="measure-icon">✓</div>
+            <div>
+              <h3 class="card-title" style="font-size: 32px;">KVKK: Teslimatta otomatik veri silme</h3>
+              <p class="card-body" style="margin-top: 4px;">Açık adres ve reçete detayı yalnızca aktif görevde görünür; teslimat anında ekrandan temizlenir.</p>
+            </div>
+          </div>
+
+          <div class="measure-card">
+            <div class="measure-icon">₺0</div>
+            <div>
+              <h3 class="card-title" style="font-size: 32px;">Tek kullanımlık limitli sanal kart</h3>
+              <p class="card-body" style="margin-top: 4px;">Alışveriş görev limitli dijital kartla ödenir; yaşlı ile genç arasında nakit alışverişi yapılmaz.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- KONUŞMA NOTU — Slayt 5: Aldığımız Önlemler (Süre: 25 sn)
+           "Aldığımız tüm önlemleri tek bir sistemde birleştirdik: NFC kimlik çipi, canlı selfie ve e-Devlet adli sicil ile mahalle ikametgah doğrulaması yapıyoruz. Gençler 3 kademeli yetkiyle ilerliyor; başlangıçta yalnızca kapı önü teslimat yapabiliyorlar. Kapıda 4 haneli kod ve fotoğraf onayı var; KVKK gereği açık adres teslimat anında siliniyor ve tek kullanımlık sanal kartla nakit para tamamen ortadan kalkıyor."
+      -->
+
+      <!-- =========================================================
+           SLAYT 6 — İŞ MODELİ & ASKIDA DAYANIŞMA (15 sn)
+      ========================================================== -->
+      <section class="slide" data-slide="6" data-note="15 sn · İş modelimizde hizmet bedelinin yüzde 85'i doğrudan gence gider. Uzaktaki aileler 249 liralık Aile Bakım paketiyle rutinlerini kurar; 100 liralık Hediye Görev havuzuyla kurumsal ve bireysel bağışçılar dar gelirli yaşlılarımızın görevlerini üstlenir. Esnaf ise 3 yardıma bir kahveyle döngüye katılır." aria-label="6 / 9 İş Modeli">
+        <div class="eyebrow-row reveal d-1">
+          <div class="eyebrow">İş Modeli · Gümüş Ekonomi ve Sosyal Etki</div>
+          <span class="time-chip">Pilot fiyatlama, demo verisi</span>
+        </div>
+
+        <h2 class="reveal d-2">Gence gelir, aileye kolaylık, <span class="accent-italic">esnafa hareket.</span></h2>
+
+        <div class="economy-grid reveal d-3">
+          <article class="econ-card green">
+            <p class="econ-number">%85</p>
+            <h3 class="card-title" style="margin-top: 12px; font-size: 34px;">Hizmet bedeli gence</h3>
+            <p class="card-body" style="color: var(--color-text);">
+              Görev hizmet bedelinin %85’i yürüyen gencin cüzdanına geçer; ayrıca burs puanı birikir.
+            </p>
+          </article>
+
+          <article class="econ-card">
+            <p class="econ-number">₺249<span style="font-size: 32px;">/ay</span></p>
+            <h3 class="card-title" style="margin-top: 12px; font-size: 34px;">Aile Bakım aboneliği</h3>
+            <p class="card-body">
+              Aylık 4 rutin görev, canlı harita takibi ve sabit “Mahallemin Genci” eşleşmesi (Aile+ ₺449).
+            </p>
+          </article>
+
+          <article class="econ-card warm">
+            <p class="econ-number">₺100</p>
+            <h3 class="card-title" style="margin-top: 12px; font-size: 34px;">Hediye Görev &amp; KSS</h3>
+            <p class="card-body" style="color: var(--color-text);">
+              Komşular ve şirketler askıya görev bırakır; yaşlı ücret ödemez, genç emeğini tam alır.
+            </p>
+          </article>
+        </div>
+
+        <div class="merchant-ticket reveal d-4">
+          <div class="ticket-main">
+            <p style="font-size: 28px; opacity: 0.92; font-weight: 600;">Destekçi Mahalle Esnafı + Burs Puanı</p>
+            <p style="font-family: var(--font-serif); font-size: 36px; font-weight: 700; margin-top: 4px;">
+              Her 3 yardıma 1 kahve ikramı · 1.000 puanda Sosyal Sorumluluk Belgesi
+            </p>
+          </div>
+          <div class="ticket-stub">3 → 1 ☕</div>
+        </div>
+
+        <div class="pilot-disclaimer reveal d-4">
+          <span>* Pilot fiyatlama, demo verisi.</span>
+          <span>Alışveriş zincir depo yerine mahalle esnafında kalır.</span>
+        </div>
+      </section>
+      <!-- KONUŞMA NOTU — Slayt 6: İş Modeli (Süre: 15 sn)
+           "Ekonomik modelimiz çok kanallı: Hizmet bedelinin yüzde 85'i doğrudan gence gidiyor. Uzaktaki aileler 249 liralık Aile Bakım paketiyle abone oluyor; bireyler ve şirketler 100 liralık Hediye Görev havuzuyla ihtiyaç sahibi yaşlılara destek veriyor, mahalle esnafı da 3 yardıma bir kahveyle gençleri ödüllendiriyor."
+      -->
+
+      <!-- =========================================================
+           SLAYT 7 — PİLOT BÖLGELER & YOL HARİTASI (10 sn)
+      ========================================================== -->
+      <section class="slide" data-slide="7" data-note="10 sn · İlk saha pilotumuzu öğrenci ve yaşlı nüfusun iç içe geçtiği YTÜ Davutpaşa, Beşiktaş–Etiler ve Kadıköy–Moda bölgelerinde belediyeler ve üniversite kulüpleriyle başlatıyoruz." aria-label="7 / 9 Pilot Bölgeler">
+        <div class="eyebrow-row reveal d-1">
+          <div class="eyebrow">Yayılım Planı · Kampüs Komşuluğu Modeli</div>
+          <span class="enamel-plate">İSTANBUL PİLOTU</span>
+        </div>
+
+        <h2 class="reveal d-2">Üç kampüs mahallesinden <span class="accent-italic">tüm Türkiye’ye.</span></h2>
+
+        <div class="pilots-row reveal d-3">
+          <article class="pilot-card">
+            <span class="badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">Pilot 01</span>
+            <h3 class="card-title" style="margin-top: 16px;">YTÜ Davutpaşa</h3>
+            <p class="card-body">Esenler çevresi öğrenci yurtları ve mahalle esnafıyla ilk kapalı devre saha testi.</p>
+          </article>
+
+          <article class="pilot-card">
+            <span class="badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">Pilot 02</span>
+            <h3 class="card-title" style="margin-top: 16px;">Beşiktaş – Etiler</h3>
+            <p class="card-body">Boğaziçi Kuzey Kampüs komşuluğunda ileri yaş hanelerle yüksek eşleşme yoğunluğu.</p>
+          </article>
+
+          <article class="pilot-card">
+            <span class="badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">Pilot 03</span>
+            <h3 class="card-title" style="margin-top: 16px;">Kadıköy – Moda</h3>
+            <p class="card-body">Marmara Göztepe hattı, yalnız yaşayan 65+ nüfus ve güçlü yerel esnaf kültürü.</p>
+          </article>
+        </div>
+
+        <div class="next-step-box reveal d-4">
+          <span><strong>Sonraki adım:</strong> Belediye yaşlı destek birimleri ve üniversite öğrenci kulüpleriyle 30 günlük saha pilotunu başlatmak.</span>
+          <span class="badge" style="background: var(--color-primary); color: #FFFFFF; flex-shrink: 0;">Saha Hazır</span>
+        </div>
+      </section>
+      <!-- KONUŞMA NOTU — Slayt 7: Pilot Bölgeler (Süre: 10 sn)
+           "İlk pilotumuzu YTÜ Davutpaşa, Beşiktaş–Etiler ve Kadıköy–Moda mahallelerinde belediye yaşlı birimleri ve üniversite kulüpleriyle başlatıyoruz."
+      -->
+
+      <!-- =========================================================
+           SLAYT 8 — SPIDER-MAN -> ÜNİVERSİTELİ GENÇ (10 sn)
+      ========================================================== -->
+      <section class="slide slide-finale" id="finaleSlide" data-slide="8" data-note="10 sn · Çünkü bizim mahallelerimizin fantastik bir Spider-Man'e değil; aynı sokakta yaşayan, sırt çantalı, yardımsever üniversiteli gencine ihtiyacı var. Şimdi bu genci canlı demoda iş başında görelim!" aria-label="8 / 9 Mahallenizin Yardımsever Üniversiteli Genci">
+        <div class="finale-grid">
+          <div>
+            <div class="eyebrow reveal d-1">Her Sokağın Gerçek Kahramanı</div>
+
+            <p class="finale-title-lead reveal d-2">Mahallenizin dost canlısı</p>
+
+            <div class="spidey-word-wrap reveal d-2">
+              <span class="spidey-word-text">Spider-Man’i</span>
+              <span class="spidey-strike-line" aria-hidden="true"></span>
+            </div>
+
+            <span class="uni-reveal-line">yardımsever<br />üniversiteli genci.</span>
+
+            <p class="lead reveal d-3" style="margin-top: 26px;">
+              Pelerin ya da ağ atıcı yok; sırt çantası, öğrenci kimliği ve iki sokak ötedeki komşusuna uzattığı sıcak bir el var.
+            </p>
+
+            <footer class="finale-footer reveal d-4">
+              <div>
+                <span>Ekip: [Ekip adları]</span>
+                <span style="color: var(--color-muted); font-weight: 500; margin-left: 18px;">· Fountain Hackathon 2026</span>
+              </div>
+              <button type="button" class="replay-btn" id="replayHeroBtn" title="Kostüm animasyonunu tekrar oynat (R tuşu)">
+                ↻ Tekrar oynat
+              </button>
+            </footer>
+          </div>
+
+          <!-- Sağ: Spider-Man kostümü yukarı kalkınca altından sırt çantalı üniversiteli genç çıkan SVG sahnesi -->
+          <div class="hero-stage-card reveal d-2">
+            <svg viewBox="0 0 420 430" style="width: 100%; max-width: 520px; height: auto;" role="img" aria-label="Spider-Man kostümü yukarı sıyrılıyor ve altından sırt çantalı, elinde pazar ve ilaç çantası taşıyan yardımsever üniversiteli genç çıkıyor">
+              <defs>
+                <radialGradient id="finale-glow" cx="50%" cy="46%" r="50%">
+                  <stop offset="0%" stop-color="#E2F1E7" stop-opacity="0.95" />
+                  <stop offset="70%" stop-color="#F6F5F1" stop-opacity="0.5" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Arka plan mahalle silüeti -->
+              <rect x="0" y="0" width="420" height="430" rx="22" fill="#F9F8F4" />
+              <circle cx="210" cy="205" r="168" fill="url(#finale-glow)" />
+              <path d="M24 382 V304 H76 V282 H128 V318 H296 V290 L332 266 L368 290 V382 Z" fill="#EAE5DA" opacity="0.7" />
+              <line x1="28" y1="382" x2="392" y2="382" stroke="#1B1D22" stroke-width="2.5" stroke-linecap="round" />
+              <ellipse cx="210" cy="384" rx="64" ry="8" fill="#1B1D22" opacity="0.12" />
+
+              <!-- ALT KATMAN (KALICI): YARDIMSEVER ÜNİVERSİTELİ GENÇ -->
+              <g id="uni-student-base">
+                <rect x="150" y="156" width="118" height="106" rx="22" fill="#D9622B" stroke="#1B1D22" stroke-width="2.6" />
+                <rect x="156" y="182" width="16" height="48" rx="6" fill="#FBE8DE" stroke="#1B1D22" stroke-width="2" />
+
+                <path d="M176 266 L168 362 H198 L208 292 L220 362 H250 L242 266 Z" fill="#2B3B48" stroke="#1B1D22" stroke-width="2.6" stroke-linejoin="round" />
+
+                <path d="M152 378 C152 367 162 361 175 361 H200 V381 H152 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="2.5" stroke-linejoin="round" />
+                <line x1="154" y1="376" x2="199" y2="376" stroke="#1F7A4D" stroke-width="2.5" />
+                <path d="M218 361 H243 C256 361 266 367 266 378 V381 H218 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="2.5" stroke-linejoin="round" />
+                <line x1="219" y1="376" x2="264" y2="376" stroke="#1F7A4D" stroke-width="2.5" />
+
+                <path d="M164 156 C168 144 186 140 210 140 C234 140 252 144 256 156 L262 270 H158 Z" fill="#1F7A4D" stroke="#1B1D22" stroke-width="2.6" stroke-linejoin="round" />
+                <path d="M192 142 L210 186 L228 142 Z" fill="#FAF6EE" stroke="#1B1D22" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M177 146 C173 178 174 214 179 242" fill="none" stroke="#1B1D22" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M243 146 C247 178 246 214 241 242" fill="none" stroke="#1B1D22" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M198 152 L206 196 M222 152 L214 196" stroke="#FBE8DE" stroke-width="2.2" />
+                <rect x="198" y="196" width="24" height="30" rx="5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="2" />
+                <rect x="203" y="202" width="14" height="8" rx="2" fill="#1F7A4D" />
+
+                <path d="M164 162 L130 198 L112 168" fill="none" stroke="#1B1D22" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M164 162 L130 198 L112 168" fill="none" stroke="#1F7A4D" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="109" cy="161" r="11" fill="#F2CBB2" stroke="#1B1D22" stroke-width="2.4" />
+
+                <path d="M256 162 L286 214 L306 226" fill="none" stroke="#1B1D22" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M256 162 L286 214 L306 226" fill="none" stroke="#1F7A4D" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="310" cy="228" r="11" fill="#F2CBB2" stroke="#1B1D22" stroke-width="2.4" />
+
+                <g transform="translate(284, 232)">
+                  <path d="M14 28 L8 -2 C7 -10 21 -12 23 -3 L27 28" fill="#E3A44E" stroke="#1B1D22" stroke-width="2.2" />
+                  <path d="M38 28 C34 8 48 -4 54 10 C61 0 70 12 60 28" fill="#1F7A4D" stroke="#1B1D22" stroke-width="2.2" stroke-linejoin="round" />
+                  <rect x="23" y="8" width="22" height="19" rx="3" fill="#FFFFFF" stroke="#1B1D22" stroke-width="2" />
+                  <path d="M34 12 V23 M28.5 17.5 H39.5" stroke="#D9622B" stroke-width="2.4" stroke-linecap="round" />
+                  <path d="M18 28 C18 8 46 8 46 28" fill="none" stroke="#1B1D22" stroke-width="2.6" />
+                  <path d="M4 28 H62 L56 86 H10 Z" fill="#F9F2E6" stroke="#1B1D22" stroke-width="2.5" stroke-linejoin="round" />
+                  <line x1="10" y1="44" x2="56" y2="44" stroke="#1F7A4D" stroke-width="3.5" />
+                </g>
+
+                <rect x="199" y="124" width="22" height="22" rx="6" fill="#F2CBB2" stroke="#1B1D22" stroke-width="2.4" />
+                <ellipse cx="210" cy="96" rx="31" ry="35" fill="#F2CBB2" stroke="#1B1D22" stroke-width="2.6" />
+                <path d="M178 95 C175 68 192 54 214 55 C235 56 246 70 242 93 C237 81 227 75 212 75 C196 75 185 82 178 95 Z" fill="#20242A" stroke="#1B1D22" stroke-width="2.4" stroke-linejoin="round" />
+                <circle cx="198" cy="96" r="3.2" fill="#1B1D22" />
+                <circle cx="222" cy="96" r="3.2" fill="#1B1D22" />
+                <path d="M192 87 Q198 84 203 87 M217 87 Q222 84 228 87" fill="none" stroke="#1B1D22" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M198 110 Q210 120 222 110" fill="none" stroke="#1B1D22" stroke-width="2.6" stroke-linecap="round" />
+              </g>
+
+              <!-- ÜST KATMAN 1 (AYAKLARDAN OMUZLARA YUKARI SIYRILAN SPIDER-MAN KOSTÜMÜ) -->
+              <g class="spidey-suit-layer">
+                <rect x="144" y="148" width="132" height="122" rx="24" fill="#EBF4EE" />
+
+                <path d="M176 266 L168 362 H198 L208 292 L220 362 H250 L242 266 Z" fill="#1B4B9B" stroke="#1B1D22" stroke-width="2.6" stroke-linejoin="round" />
+                <path d="M171 324 L168 362 H198 L201 324 Z M217 324 L220 362 H250 L247 324 Z" fill="#D32F2F" stroke="#1B1D22" stroke-width="2.4" />
+                <path d="M152 378 C152 367 162 361 175 361 H200 V381 H152 Z" fill="#D32F2F" stroke="#1B1D22" stroke-width="2.5" stroke-linejoin="round" />
+                <path d="M218 361 H243 C256 361 266 367 266 378 V381 H218 Z" fill="#D32F2F" stroke="#1B1D22" stroke-width="2.5" stroke-linejoin="round" />
+
+                <path d="M164 156 C168 144 186 140 210 140 C234 140 252 144 256 156 L262 270 H158 Z" fill="#1B4B9B" stroke="#1B1D22" stroke-width="2.6" stroke-linejoin="round" />
+                <path d="M164 156 C168 144 186 140 210 140 C234 140 252 144 256 156 L242 204 L228 268 H192 L178 204 Z" fill="#D32F2F" stroke="#1B1D22" stroke-width="2.2" stroke-linejoin="round" />
+
+                <path d="M210 142 V266 M174 162 L246 162 M180 188 L240 188 M188 216 L232 216 M191 244 L229 244" stroke="#1B1D22" stroke-width="1.5" opacity="0.55" />
+                <ellipse cx="210" cy="182" rx="6" ry="8" fill="#1B1D22" />
+                <circle cx="210" cy="171" r="4" fill="#1B1D22" />
+                <path d="M204 177 L193 170 M204 182 L191 182 M204 187 L194 195 M216 177 L227 170 M216 182 L229 182 M216 187 L226 195" stroke="#1B1D22" stroke-width="2.2" stroke-linecap="round" />
+
+                <path d="M164 162 L130 198 L112 168" fill="none" stroke="#1B1D22" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M164 162 L130 198 L112 168" fill="none" stroke="#D32F2F" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="109" cy="161" r="11" fill="#D32F2F" stroke="#1B1D22" stroke-width="2.4" />
+
+                <path d="M256 162 L286 214 L306 226" fill="none" stroke="#1B1D22" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M256 162 L286 214 L306 226" fill="none" stroke="#D32F2F" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="310" cy="228" r="11" fill="#D32F2F" stroke="#1B1D22" stroke-width="2.4" />
+              </g>
+
+              <!-- ÜST KATMAN 2 (YUKARI ÇEKİLEN SPIDER-MAN MASKESİ) -->
+              <g class="spidey-mask-group">
+                <line x1="210" y1="-20" x2="210" y2="60" stroke="#CBD2D9" stroke-width="3" stroke-dasharray="6 4" />
+                <ellipse cx="210" cy="96" rx="33" ry="38" fill="#D32F2F" stroke="#1B1D22" stroke-width="2.6" />
+                <path d="M210 58 V134 M177 96 H243 M185 70 L235 122 M235 70 L185 122" stroke="#1B1D22" stroke-width="1.4" opacity="0.48" />
+                <ellipse cx="210" cy="96" rx="18" ry="22" fill="none" stroke="#1B1D22" stroke-width="1.3" opacity="0.45" />
+                <path d="M184 86 C188 79 201 84 205 95 C201 104 187 102 184 86 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="3.2" stroke-linejoin="round" />
+                <path d="M236 86 C232 79 219 84 215 95 C219 104 233 102 236 86 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="3.2" stroke-linejoin="round" />
+              </g>
+
+              <!-- Kostüm sıyrılırken yukarı çıkan ışıltı halkası -->
+              <g class="unmask-ring">
+                <ellipse cx="210" cy="368" rx="82" ry="10" fill="none" stroke="#D9622B" stroke-width="4" />
+                <ellipse cx="210" cy="368" rx="82" ry="10" fill="none" stroke="#FFFFFF" stroke-width="1.6" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+      <!-- KONUŞMA NOTU — Slayt 8: Mahallenin Gerçek Kahramanı (Süre: 10 sn)
+           "Çünkü bizim mahallelerimizin fantastik bir Spider-Man'e değil; aynı sokakta yaşayan, sırt çantalı, yardımsever üniversiteli gencine ihtiyacı var. Şimdi bu genci canlı demoda iş başında görelim!"
+      -->
+
+      <!-- =========================================================
+           SLAYT 9 — CANLI DEMO (EN SONDA · ~2 dk)
+      ========================================================== -->
+      <section class="slide slide-demo" data-slide="9" data-note="Canlı Demo (~2 dk) · Sunumu tamamladık; şimdi üç telefon ekranında Ayşe Hanım'ın sesli talebinden kapı koduna ve Selin'in ekranına düşen yazar kasa fişine kadar tüm akışı canlı olarak gösterelim." aria-label="9 / 9 Canlı Demo">
+        <div class="demo-inner">
+          <div class="enamel-plate reveal d-1">KAPI KODU · 4 8 2 9</div>
+          <h2 class="reveal d-2">Canlı demo</h2>
+          <p class="demo-lead reveal d-3">
+            Üç telefon yan yana: Ayşe Hanım sesle ister · Genç yürüyüş turunu tamamlar · Selin İzmir’den canlı izler ve fişi görür.
+          </p>
+          <div class="demo-flow-strip reveal d-4">
+            <span class="demo-step-pill">1 · Sesli talep</span>
+            <span class="demo-step-pill">2 · Yürüyüş turu &amp; sanal kart</span>
+            <span class="demo-step-pill">3 · Kapı kodu &amp; yazar kasa fişi</span>
+          </div>
+          <button type="button" class="demo-timer-btn reveal d-4" id="demoTimerBtn" title="2 dakikalık demo sayacını başlat/duraklat (D tuşu)">
+            <span class="live-dot"></span>
+            <span id="demoTimerLabel">Canlı Akış · ~2:00</span>
+          </button>
+        </div>
+      </section>
+      <!-- KONUŞMA NOTU — Slayt 9: Canlı Demo (Demo Süresi: ~2 dk / 120 sn)
+           "Şimdi sözü çalışan ürüne bırakalım; üç ekranı yan yana açıp sesli talepten kapıdaki teslimat fişine kadar tüm akışı canlı olarak görelim. Teşekkür ederiz!"
+      -->
+
+      <!-- Prova konuşmacı notu çekmecesi (N tuşu) -->
+      <aside class="speaker-drawer" id="speakerDrawer" aria-live="polite"></aside>
+
+      <!-- Sağ alt slayt sayacı -->
+      <div class="hud">
+        <button type="button" class="counter-pill" id="counterBtn" title="İleri (→ / Boşluk) · Geri (←) · Tam ekran (F)" aria-live="polite">
+          1/9
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var stage = document.getElementById("stage");
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var counterBtn = document.getElementById("counterBtn");
+      var progressBar = document.getElementById("progressBar");
+      var speakerDrawer = document.getElementById("speakerDrawer");
+      var demoTimerBtn = document.getElementById("demoTimerBtn");
+      var demoTimerLabel = document.getElementById("demoTimerLabel");
+      var finaleSlide = document.getElementById("finaleSlide");
+      var replayHeroBtn = document.getElementById("replayHeroBtn");
+      var total = slides.length;
+      var index = 0;
+
+      var demoRemaining = 120;
+      var demoInterval = null;
+
+      function fitStage() {
+        var pad = document.fullscreenElement ? 0 : 24;
+        var sx = Math.max(320, window.innerWidth - pad) / 1920;
+        var sy = Math.max(180, window.innerHeight - pad) / 1080;
+        var scale = Math.min(sx, sy);
+        stage.style.setProperty("--deck-scale", scale.toFixed(4));
+      }
+
+      function syncNote() {
+        var note = slides[index].getAttribute("data-note") || "";
+        speakerDrawer.textContent = note;
+      }
+
+      function replayFinale() {
+        finaleSlide.classList.remove("is-active");
+        void finaleSlide.offsetWidth;
+        finaleSlide.classList.add("is-active");
+      }
+
+      function goTo(next) {
+        var clamped = Math.max(0, Math.min(total - 1, next));
+        slides[index].classList.remove("is-active");
+        index = clamped;
+        void slides[index].offsetWidth;
+        slides[index].classList.add("is-active");
+        counterBtn.textContent = (index + 1) + "/" + total;
+        progressBar.style.transform = "scaleX(" + ((index + 1) / total).toFixed(4) + ")";
+        syncNote();
+        try {
+          window.history.replaceState(null, "", "#" + (index + 1));
+        } catch (e) {}
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+
+      function formatSec(s) {
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return m + ":" + (r < 10 ? "0" : "") + r;
+      }
+
+      function toggleDemoTimer() {
+        if (demoInterval) {
+          clearInterval(demoInterval);
+          demoInterval = null;
+          demoTimerLabel.textContent = "Duraklatıldı · " + formatSec(demoRemaining);
+          return;
+        }
+        if (demoRemaining <= 0) demoRemaining = 120;
+        demoTimerLabel.textContent = "Canlı Demo · " + formatSec(demoRemaining);
+        demoInterval = setInterval(function () {
+          demoRemaining -= 1;
+          if (demoRemaining <= 0) {
+            demoRemaining = 0;
+            clearInterval(demoInterval);
+            demoInterval = null;
+            demoTimerLabel.textContent = "Demo tamamlandı · 0:00";
+            return;
+          }
+          demoTimerLabel.textContent = "Canlı Demo · " + formatSec(demoRemaining);
+        }, 1000);
+      }
+
+      demoTimerBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleDemoTimer();
+      });
+
+      replayHeroBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        replayFinale();
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          goTo(index + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goTo(index - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          goTo(total - 1);
+        } else if (e.key === "f" || e.key === "F") {
+          e.preventDefault();
+          toggleFullscreen();
+        } else if (e.key === "n" || e.key === "N") {
+          e.preventDefault();
+          speakerDrawer.classList.toggle("is-open");
+        } else if ((e.key === "d" || e.key === "D") && index === total - 1) {
+          e.preventDefault();
+          toggleDemoTimer();
+        } else if ((e.key === "r" || e.key === "R") && index === total - 2) {
+          e.preventDefault();
+          replayFinale();
+        }
+      });
+
+      counterBtn.addEventListener("click", function () {
+        goTo((index + 1) % total);
+      });
+
+      window.addEventListener("resize", fitStage);
+      document.addEventListener("fullscreenchange", fitStage);
+
+      var hashSlide = parseInt((window.location.hash || "").replace("#", ""), 10);
+      if (hashSlide >= 1 && hashSlide <= total) {
+        slides[0].classList.remove("is-active");
+        index = hashSlide - 1;
+        slides[index].classList.add("is-active");
+        counterBtn.textContent = (index + 1) + "/" + total;
+        progressBar.style.transform = "scaleX(" + ((index + 1) / total).toFixed(4) + ")";
+      }
+
+      syncNote();
+      fitStage();
+    })();
+  </script>
+</body>
+</html>
