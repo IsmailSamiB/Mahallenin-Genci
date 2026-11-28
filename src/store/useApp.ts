@@ -12,6 +12,18 @@ interface Wallet {
   couponIds: string[];
 }
 
+export interface Prefs {
+  addresses: Record<string, string>; // elderId -> düzenlenmiş adres
+  emergency: Record<string, { name: string; phone: string }>; // elderId -> acil durum kişisi
+  cardId: string;
+  notify: Record<string, boolean>;
+}
+
+export const CARDS = [
+  { id: "visa-4821", brand: "Visa", last4: "4821" },
+  { id: "troy-1907", brand: "Troy", last4: "1907" },
+];
+
 interface State {
   neighborhoodId: string;
   tasks: Task[];
@@ -22,6 +34,7 @@ interface State {
   pool: { balance: number; served: number; donors: number };
   feed: FeedItem[];
   subscription: "temel" | "aile" | "aile-plus";
+  prefs: Prefs;
 
   setNeighborhood: (id: string) => void;
   createTask: (elderId: string, category: Category, opts?: { spoken?: string; detail?: string; byFamily?: boolean }) => Task;
@@ -40,6 +53,7 @@ interface State {
   cancelTask: (taskId: string) => void;
   requestCallback: (elderId: string) => void;
   redeemCoupon: (youthId: string, couponId: string) => void;
+  setPrefs: (fn: (p: Prefs) => Prefs) => void;
   reset: (verifiedDemo?: boolean) => void;
 }
 
@@ -78,6 +92,7 @@ const initial = (verifiedDemo = false) => ({
   pool: { balance: 128, served: 2140, donors: 312 },
   feed: [] as FeedItem[],
   subscription: "aile" as const,
+  prefs: { addresses: {}, emergency: {}, cardId: "visa-4821", notify: {} } as Prefs,
 });
 
 export const useApp = create<State>()(
@@ -214,6 +229,8 @@ export const useApp = create<State>()(
             if (!w) return s;
             return { wallets: { ...s.wallets, [youthId]: { ...w, couponIds: w.couponIds.filter((c) => c !== couponId) } } };
           }),
+
+        setPrefs: (fn) => set((s) => ({ prefs: fn(s.prefs) })),
 
         reset: (verifiedDemo = false) => set(initial(verifiedDemo)),
       };

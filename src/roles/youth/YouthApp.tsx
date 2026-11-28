@@ -495,6 +495,7 @@ function Tour({ me, mine, goJobs }: { me: Youth; mine: Task[]; goJobs: () => voi
   const [deliverId, setDeliverId] = useState<string | null>(null);
   const [askAbandon, setAskAbandon] = useState(false);
   const ordered = useMemo(() => orderTour(mine, me.coords), [mine, me.coords]);
+  const addresses = useApp((s) => s.prefs.addresses);
 
   const route: LatLng[] = [me.coords];
   const pins: Pin[] = [{ pos: me.coords, kind: "youth", label: "Sen" }];
@@ -533,6 +534,7 @@ function Tour({ me, mine, goJobs }: { me: Youth; mine: Task[]; goJobs: () => voi
           <ol className="mt-3 grid gap-3">
             {ordered.map((t, i) => {
               const elder = ELDERS.find((e) => e.id === t.elderId)!;
+              const addr = addresses[elder.id] ?? elder.address;
               const shop = MERCHANTS.find((m) => m.id === t.pickupId);
               const needsPick = shop && t.status === "accepted";
               return (
@@ -548,7 +550,7 @@ function Tour({ me, mine, goJobs }: { me: Youth; mine: Task[]; goJobs: () => voi
                   </div>
                   <div className="mt-3 grid gap-1.5 rounded-xl bg-sunken p-3 text-[14px]">
                     <p className="flex gap-2">
-                      <MapPin className="size-4 shrink-0 text-primary" /> {elder.address}
+                      <MapPin className="size-4 shrink-0 text-primary" /> {addr}
                     </p>
                     <p className="flex gap-2">
                       <Lock className="size-4 shrink-0 text-primary" /> {t.detail}
