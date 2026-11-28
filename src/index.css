@@ -270,3 +270,35 @@ html.embedded * {
 html.embedded ::-webkit-scrollbar {
   display: none;
 }
+
+/* Demo sahnesi: adım başlığı ve telefonlar arası senkron ışığı */
+.demo-caption { animation: demo-caption 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes demo-caption { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.beam-line {
+  position: absolute;
+  top: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+  opacity: 0;
+  animation: beam-fade 1.6s ease-out forwards;
+}
+.beam-dot {
+  position: absolute;
+  top: -5px;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 5px rgb(217 98 43 / 0.22), 0 0 22px rgb(217 98 43 / 0.7);
+  animation: beam-move 1.1s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+@keyframes beam-move {
+  0% { left: var(--from); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: var(--to); opacity: 0; }
+}
+@keyframes beam-fade { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }

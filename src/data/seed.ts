@@ -40,20 +40,21 @@ export const ELDERS: Elder[] = [
 
 export const YOUTHS: Youth[] = [
   { id: "y-emre", neighborhoodId: "moda", name: "Emre Aydın", age: 21, school: "Marmara Üni. · İşletme 3. sınıf", coords: [40.9881, 29.0303], rating: 4.9, completed: 37, verified: { ikametgah: false, adliSicil: false } },
-  { id: "y-can", neighborhoodId: "etiler", name: "Can Öztürk", age: 20, school: "Boğaziçi Üni. · Psikoloji 2. sınıf", coords: [41.0842, 29.0418], rating: 4.8, completed: 22, verified: { ikametgah: true, adliSicil: true } },
-  { id: "y-zeynep", neighborhoodId: "davutpasa", name: "Zeynep Arslan", age: 22, school: "YTÜ · Bilgisayar Müh. 4. sınıf", coords: [41.0243, 28.8862], rating: 5.0, completed: 51, verified: { ikametgah: true, adliSicil: true } },
+  { id: "y-can", neighborhoodId: "etiler", name: "Can Öztürk", age: 20, school: "Boğaziçi Üni. · Psikoloji 2. sınıf", coords: [41.0842, 29.0418], rating: 4.8, completed: 22, verified: { ikametgah: false, adliSicil: false } },
+  { id: "y-zeynep", neighborhoodId: "davutpasa", name: "Zeynep Arslan", age: 22, school: "YTÜ · Bilgisayar Müh. 4. sınıf", coords: [41.0243, 28.8862], rating: 5.0, completed: 51, verified: { ikametgah: false, adliSicil: false } },
 ];
 
 export const MERCHANTS: Merchant[] = [
   { id: "m-nergis", neighborhoodId: "moda", name: "Nergis Eczanesi", kind: "Eczane", coords: [40.9869, 29.0281], offer: "", supporter: true },
   { id: "m-manav", neighborhoodId: "moda", name: "Moda Manavı", kind: "Manav / pazar", coords: [40.9853, 29.0246], offer: "1 kg mevsim meyvesi", supporter: true },
-  { id: "m-kahve", neighborhoodId: "moda", name: "Köşe Kahve Durağı", kind: "Kahveci", coords: [40.9864, 29.0266], offer: "Ücretsiz filtre kahve", supporter: true },
+  { id: "m-kahve", neighborhoodId: "moda", name: "Moda Kahve Durağı", kind: "Kahveci", coords: [40.9864, 29.0266], offer: "Bir kahve", supporter: true },
   { id: "m-firin", neighborhoodId: "moda", name: "Fikret Usta Fırını", kind: "Fırın", coords: [40.9829, 29.0286], offer: "Simit + çay ikramı", supporter: true },
   { id: "m-kargo", neighborhoodId: "moda", name: "Mahalle Kargo Noktası", kind: "Kargo", coords: [40.9842, 29.0302], offer: "", supporter: false },
   { id: "m-lale", neighborhoodId: "etiler", name: "Lale Eczanesi", kind: "Eczane", coords: [41.0821, 29.0318], offer: "", supporter: true },
+  { id: "m-ekahve", neighborhoodId: "etiler", name: "Etiler Kahve Durağı", kind: "Kahveci", coords: [41.0815, 29.0362], offer: "Bir kahve", supporter: true },
   { id: "m-nisp", neighborhoodId: "etiler", name: "Nispetiye Manavı", kind: "Manav / pazar", coords: [41.0801, 29.0346], offer: "%15 meyve indirimi", supporter: true },
   { id: "m-papatya", neighborhoodId: "davutpasa", name: "Papatya Eczanesi", kind: "Eczane", coords: [41.0296, 28.8894], offer: "", supporter: true },
-  { id: "m-dkahve", neighborhoodId: "davutpasa", name: "Çınaraltı Kahvecisi", kind: "Kahveci", coords: [41.0279, 28.8908], offer: "Bir Türk kahvesi", supporter: true },
+  { id: "m-dkahve", neighborhoodId: "davutpasa", name: "Davutpaşa Kahve Durağı", kind: "Kahveci", coords: [41.0279, 28.8908], offer: "Bir kahve", supporter: true },
   { id: "m-dpazar", neighborhoodId: "davutpasa", name: "Davutpaşa Semt Pazarı", kind: "Semt pazarı", coords: [41.0268, 28.8932], offer: "Bir gözleme", supporter: true },
   { id: "m-yurt", neighborhoodId: "davutpasa", name: "Kampüs Kantini", kind: "Kafe", coords: [41.0251, 28.8874], offer: "Tost + ayran", supporter: true },
 ];
@@ -98,7 +99,7 @@ export function seedRoutines(): Routine[] {
 }
 
 export const COUPONS: Coupon[] = [
-  { id: "c1", from: "Köşe Kahve Durağı", text: "Ücretsiz filtre kahve", audience: "genc" },
+  { id: "c1", from: "Moda Kahve Durağı", text: "Bir kahve ikramı", audience: "genc" },
   { id: "c2", from: "Fikret Usta Fırını", text: "Simit + çay ikramı", audience: "genc" },
   { id: "c3", from: "Medikal marka (sponsor)", text: "Tansiyon aletinde %20 indirim", audience: "aile" },
   { id: "c4", from: "Gıda markası (sponsor)", text: "Diyabetik ürünlerde 2 al 1 öde", audience: "aile" },

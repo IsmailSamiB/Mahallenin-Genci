@@ -100,6 +100,32 @@ export type PhraseKey = keyof typeof PHRASES;
 
 let current: HTMLAudioElement | null = null;
 
+// Demo sahnesi: telefon öne çıkmadıkça sessiz kalır, söylenecek son cümle bekletilir
+type VoiceWin = Window & {
+  __mgMuted?: boolean;
+  __mgPending?: () => void;
+  __mgMute?: () => void;
+  __mgUnmute?: () => void;
+  __mgSay?: (k: PhraseKey) => void;
+};
+const vw = window as VoiceWin;
+if (window.self !== window.top) vw.__mgMuted = true;
+function stopAll() {
+  current?.pause();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+vw.__mgMute = () => {
+  vw.__mgMuted = true;
+  stopAll();
+};
+vw.__mgUnmute = () => {
+  vw.__mgMuted = false;
+  const p = vw.__mgPending;
+  vw.__mgPending = undefined;
+  p?.();
+};
+vw.__mgSay = (k) => say(k);
+
 function synth(text: string) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
@@ -112,6 +138,10 @@ function synth(text: string) {
 }
 
 export function say(key: PhraseKey, extra?: string) {
+  if (vw.__mgMuted) {
+    vw.__mgPending = () => say(key, extra);
+    return;
+  }
   current?.pause();
   const audio = new Audio(`${import.meta.env.BASE_URL}audio/${key}.mp3`);
   current = audio;
@@ -124,5 +154,9 @@ export function say(key: PhraseKey, extra?: string) {
 }
 
 export function sayText(text: string) {
+  if (vw.__mgMuted) {
+    vw.__mgPending = () => sayText(text);
+    return;
+  }
   synth(text);
 }

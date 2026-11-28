@@ -13,10 +13,10 @@ const ROLES = [
 ];
 
 export default function Landing() {
-  const nb = useApp((s) => s.neighborhoodId);
   const pool = useApp((s) => s.pool);
   const reset = useApp((s) => s.reset);
-  const supporterCount = MERCHANTS.filter((m) => m.neighborhoodId === nb && m.supporter).length;
+  // Ana sayfada tüm pilot bölgelerin toplamı; mahalle kırılımı Destekçi esnaf sayfasında
+  const supporterCount = MERCHANTS.filter((m) => m.supporter).length;
 
   return (
     <div className="min-h-dvh bg-sunken">
@@ -74,7 +74,7 @@ export default function Landing() {
               </div>
               <div>
                 <p className="text-[15px] font-bold leading-tight">Destekçi Esnaf</p>
-                <p className="mt-0.5 text-[13px] text-muted">{supporterCount} mahalle esnafı</p>
+                <p className="mt-0.5 text-[13px] text-muted">{supporterCount} esnaf, 3 pilot bölgede</p>
               </div>
             </Link>
           </div>

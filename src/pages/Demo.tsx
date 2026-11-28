@@ -1,101 +1,362 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, HandHeart, RotateCcw, Store } from "lucide-react";
-import { NEIGHBORHOODS } from "@/data/seed";
+import { ArrowLeft, ChevronLeft, ChevronRight, HandHeart, Maximize2, Minimize2, RotateCcw, Store } from "lucide-react";
+import { ELDERS, NEIGHBORHOODS } from "@/data/seed";
 import { useApp } from "@/store/useApp";
-import { cn } from "@/lib/utils";
+import { cn, samplePhoto, trGen } from "@/lib/utils";
 
-const FRAMES = [
-  { hash: "#/yasli", label: "1. Yaşlı birey · sesle iste" },
-  { hash: "#/genc?demo=1", label: "2. Mahalle genci · turu al ve teslim et" },
-  { hash: "#/aile", label: "3. Uzaktaki aile · canlı harita ve fiş" },
+type Who = 0 | 1 | 2; // 0 yaşlı · 1 genç · 2 aile
+
+const LABELS = ["Yaşlı birey", "Mahalle genci", "Uzaktaki aile"];
+
+type Act = "create" | "accept" | "pick" | "deliver";
+
+interface Step {
+  title: (n: { elder: string; youth: string; family: string }) => string;
+  sub: (n: { elder: string; youth: string; family: string }) => string;
+  active: Who | null;
+  act?: Act; // bu adımda verinin nasıl değiştiği
+  beam?: { from: Who; to: Who[] };
+  youthTab: "ana" | "gorev" | "tur" | "cuzdan";
+}
+
+// Sahne soldan sağa akar: yaşlı → genç → aile, sonra tekrar baştan
+const STEPS: Step[] = [
+  { title: () => "Üç ekran, tek mahalle", sub: () => "Yaşlı, mahalle genci ve uzaktaki aile aynı anda, canlı.", active: null, youthTab: "ana" },
+  { title: ({ elder }) => `${elder} sesle istiyor`, sub: () => "“Evladım, tansiyon ilacımı alabilir misin?” Form yok, tek dokunuş.", active: 0, act: "create", beam: { from: 0, to: [1, 2] }, youthTab: "ana" },
+  { title: ({ youth }) => `${trGen(youth)} telefonuna düştü`, sub: () => "Yürüme mesafesindeki işler tek turda birleşiyor.", active: 1, youthTab: "gorev" },
+  { title: ({ family }) => `${family} anında haberdar`, sub: () => "Uzaktaki aile talebi aynı saniyede görüyor.", active: 2, youthTab: "gorev" },
+  { title: ({ youth }) => `${youth} turu kabul ediyor`, sub: () => "Açık adres ve reçete ancak şimdi, sadece ona görünür.", active: 1, act: "accept", beam: { from: 1, to: [0, 2] }, youthTab: "tur" },
+  { title: ({ elder }) => `${elder} kimin geleceğini biliyor`, sub: () => "Doğrulanmış gencin yüzü ve kapı kodu ekranında.", active: 0, youthTab: "tur" },
+  { title: () => "Eczaneden alındı, yolda", sub: ({ family }) => `${family} gencin nerede olduğunu canlı haritada izliyor.`, active: 2, act: "pick", beam: { from: 1, to: [2] }, youthTab: "tur" },
+  { title: () => "Teslim edildi", sub: () => "Kapıda fotoğraf, aileye fiş. Nakit yok.", active: 2, act: "deliver", beam: { from: 1, to: [0, 2] }, youthTab: "tur" },
+  { title: ({ elder }) => `${elder} için iş tamam`, sub: () => "Adres ve reçete gencin telefonundan otomatik silindi.", active: 0, youthTab: "tur" },
+  { title: ({ youth }) => `${youth} kazandı`, sub: () => "Ödemesi anında hesabında, burs puanı ve esnaf kuponu cüzdanında.", active: 1, youthTab: "cuzdan" },
+  { title: () => "Herkes kazanır", sub: () => "Yaşlı yalnız değil, genç kazanıyor, aile içi rahat, esnaf görünür.", active: null, youthTab: "cuzdan" },
 ];
 
-/** Jüri için: üç rol aynı anda, canlı senkron (aynı localStorage) */
+const SPEECH = "Evladım eczaneden tansiyon ilacımı alabilir misin?";
+
+/** Jüri için: üç rol aynı anda, canlı senkron (aynı localStorage) + klavyeyle ilerleyen hikâye */
 export default function Demo() {
   const reset = useApp((s) => s.reset);
-  const verifyYouth = useApp((s) => s.verifyYouth);
-  const emre = useApp((s) => s.youths.find((y) => y.id === "y-emre"));
   const nb = useApp((s) => s.neighborhoodId);
-  const setNb = useApp((s) => s.setNeighborhood);
   const pool = useApp((s) => s.pool);
+  const youthName = useApp((s) => s.youths.find((y) => y.neighborhoodId === s.neighborhoodId)?.name.split(" ")[0] ?? "Genç");
+  const elder = ELDERS.find((e) => e.neighborhoodId === nb && e.familyName) ?? ELDERS[0];
+  const names = { elder: elder.short, youth: youthName, family: elder.familyName ?? "Aile" };
+
   const [seq, setSeq] = useState(0);
+  const [step, setStep] = useState(0);
+  const [beamKey, setBeamKey] = useState(0);
+  const [present, setPresent] = useState(true); // sayfa doğrudan sunum modunda açılır
+  const fsTried = useRef(false);
+  const taskId = useRef<string | null>(null);
   const base = window.location.href.split("#")[0];
 
-  useEffect(() => {
-    if (emre && (!emre.verified.ikametgah || !emre.verified.adliSicil)) {
-      verifyYouth("y-emre", "ikametgah");
-      verifyYouth("y-emre", "adliSicil");
+  /** Tek bir adımın veri değişikliği; iframe'ler storage olayıyla kendiliğinden güncellenir */
+  const apply = useCallback(
+    (k: number) => {
+      const act = STEPS[k].act;
+      if (!act) return;
+      const s = useApp.getState();
+      const youth = s.youths.find((y) => y.neighborhoodId === s.neighborhoodId);
+      if (act === "create") taskId.current = s.createTask(elder.id, "ilac", { spoken: SPEECH }).id;
+      const id = taskId.current;
+      if (!id || !youth) return;
+      if (act === "accept") s.acceptTour(youth.id, [id]);
+      if (act === "pick") s.markPicked(id);
+      if (act === "deliver") s.deliver(id, samplePhoto());
+    },
+    [elder.id],
+  );
+
+  const restart = useCallback((nbId?: string) => {
+    reset();
+    useApp.getState().setNeighborhood(nbId ?? nb);
+    taskId.current = null;
+    setSeq((n) => n + 1);
+  }, [reset, nb]);
+
+  const last = STEPS.length - 1;
+  const [endHint, setEndHint] = useState(false);
+
+  const goTo = useCallback(
+    (next: number) => {
+      if (next > last) {
+        setEndHint(true);
+        return;
+      }
+      next = Math.max(0, next);
+      setEndHint(false);
+      if (next === step) return;
+      if (next === step + 1) {
+        if (next === 1) restart();
+        apply(next);
+      } else {
+        // geri ya da atlama: temiz başla, adımları baştan oynat
+        restart();
+        for (let k = 1; k <= next; k++) apply(k);
+      }
+      setStep(next);
+      if (STEPS[next].beam && next > step) setBeamKey((n) => n + 1);
+    },
+    [step, apply, restart, last],
+  );
+
+  const togglePresent = useCallback(() => {
+    if (present) {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen?.().catch(() => {});
     }
-  }, [emre, verifyYouth]);
+    setPresent((p) => !p);
+  }, [present]);
+
+  // Tarayıcı tam ekranı ancak bir dokunuş/tuşla açar: ilk etkileşimde bir kez dene
+  const firstGesture = useCallback(() => {
+    if (fsTried.current || !present || document.fullscreenElement) return;
+    fsTried.current = true;
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  }, [present]);
+
+  // Klavye ve sunum kumandası (PageDown/PageUp) ile ilerleme
+  const onKey = useCallback(
+    (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.key !== "f" && e.key !== "F") firstGesture();
+      const nbKey = ["1", "2", "3"].indexOf(e.key);
+      if (nbKey >= 0 && NEIGHBORHOODS[nbKey]) {
+        restart(NEIGHBORHOODS[nbKey].id);
+        setStep(0);
+        return;
+      }
+      if (["ArrowRight", "PageDown", " "].includes(e.key)) {
+        e.preventDefault();
+        goTo(step + 1);
+      } else if (["ArrowLeft", "PageUp"].includes(e.key)) {
+        e.preventDefault();
+        goTo(step - 1);
+      } else if (e.key === "f" || e.key === "F") {
+        togglePresent();
+      } else if (e.key === "Home") {
+        goTo(0);
+      }
+    },
+    [goTo, step, togglePresent, firstGesture, restart],
+  );
+
+  const keyRef = useRef(onKey);
+  useEffect(() => {
+    keyRef.current = onKey;
+  }, [onKey]);
+
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => keyRef.current(e);
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, []);
+
+  // Odak bir telefondayken de tuşlar çalışsın
+  const hookFrame = (f: HTMLIFrameElement | null) => {
+    const w = f?.contentWindow as (Window & { __mgKeys?: boolean }) | null | undefined;
+    if (!w || w.__mgKeys) return;
+    w.__mgKeys = true;
+    w.addEventListener("keydown", (e) => keyRef.current(e));
+  };
 
   const handleReset = () => {
     if (!window.confirm("Tüm demo verileri sıfırlansın mı?")) return;
-    reset(true);
-    setSeq((n) => n + 1);
+    restart();
+    setStep(0);
   };
 
+  const cur = STEPS[step];
+
+  // Sesli yanıt sadece yaşlının telefonu öndeyken çalışır
+  const elderFrame = useRef<HTMLIFrameElement | null>(null);
+  const voiceState = useRef({ step, seq, said: "" });
+  voiceState.current.step = step;
+  voiceState.current.seq = seq;
+  const syncVoice = useCallback((fromLoad: boolean) => {
+    const w = elderFrame.current?.contentWindow as (Window & { __mgMute?: () => void; __mgUnmute?: () => void; __mgSay?: (k: string) => void }) | null;
+    if (!w?.__mgMute) return;
+    const { step: k, seq: q } = voiceState.current;
+    if (STEPS[k].active !== 0) return w.__mgMute();
+    w.__mgUnmute?.();
+    const tag = `${q}-${k}`;
+    if (fromLoad && STEPS[k].act === "create" && voiceState.current.said !== tag) {
+      voiceState.current.said = tag;
+      setTimeout(() => w.__mgSay?.("alindi"), 500);
+    }
+  }, []);
+  useEffect(() => {
+    syncVoice(false);
+  }, [step, syncVoice]);
+
+  const frames = [
+    { hash: "#/yasli", label: "1. Yaşlı birey · sesle iste" },
+    { hash: `#/genc?demo=1&tab=${cur.youthTab}`, label: "2. Mahalle genci · turu al ve teslim et" },
+    { hash: STEPS[step].act === "deliver" && taskId.current ? `#/aile?fis=${taskId.current}` : "#/aile", label: "3. Uzaktaki aile · canlı harita ve fiş" },
+  ];
+
   return (
-    <div className="min-h-dvh bg-sunken px-4 py-4 xl:px-6">
-      <header className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-3">
+    <div className={cn("min-h-dvh bg-sunken px-4 py-4 xl:px-6", present && "py-5")} onPointerDown={firstGesture}>
+      {!present && (
+        <header className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2.5">
           <Link to="/" className="inline-flex min-h-[40px] items-center gap-2 font-semibold hover:text-primary">
             <ArrowLeft className="size-4" /> Mahallenin Genci · Canlı Senkron Sahne
           </Link>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {NEIGHBORHOODS.map((n) => (
+              <button
+                key={n.id}
+                onClick={() => {
+                  restart(n.id);
+                  setStep(0);
+                }}
+                className={cn(
+                  "min-h-[38px] rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
+                  nb === n.id ? "bg-primary text-white" : "border border-line bg-surface text-text hover:bg-bg",
+                )}
+              >
+                {n.district} · {n.name.split(" ·")[0]}
+              </button>
+            ))}
+            <Link to="/havuz" className="ml-1 inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent-ink">
+              <HandHeart className="size-4" /> Hediye ({pool.balance})
+            </Link>
+            <Link to="/esnaf" className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-green-soft px-3 py-1.5 text-sm font-semibold text-green">
+              <Store className="size-4" /> Esnaf
+            </Link>
+            <button onClick={handleReset} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold hover:bg-bg">
+              <RotateCcw className="size-4" /> Demoyu sıfırla
+            </button>
+          </div>
+        </header>
+      )}
+
+      {/* Hikâye çubuğu: perdede okunacak başlık */}
+      <section className={cn("mx-auto flex max-w-[1280px] items-center gap-4", present ? "mt-0" : "mt-3")} aria-live="polite">
+        <button
+          onClick={() => goTo(step - 1)}
+          disabled={step === 0}
+          aria-label="Önceki adım"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-text disabled:opacity-30"
+        >
+          <ChevronLeft className="size-5" />
+        </button>
+
+        <div className="min-w-0 flex-1 text-center">
+          <div className="flex items-center justify-center gap-1.5" aria-hidden>
+            {STEPS.map((_, i) => (
+              <span key={i} className={cn("h-1.5 rounded-full transition-all duration-500", i === step ? "w-8 bg-primary" : i < step ? "w-3 bg-primary/50" : "w-3 bg-line")} />
+            ))}
+          </div>
+          <h1 key={`t${step}`} className={cn("demo-caption mt-2 font-bold leading-tight tracking-tight", present ? "text-[36px]" : "text-[24px]")}>
+            {cur.title(names)}
+          </h1>
+          <p key={`s${step}`} className={cn("demo-caption mx-auto mt-1 max-w-[760px] text-muted", present ? "text-[20px]" : "text-[15px]")}>
+            {endHint ? "Sunum bitti. Başa dönmek için ↻ düğmesine ya da Home tuşuna basın." : cur.sub(names)}
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {NEIGHBORHOODS.map((n) => (
-            <button
-              key={n.id}
-              onClick={() => setNb(n.id)}
-              className={cn(
-                "min-h-[38px] rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
-                nb === n.id ? "bg-primary text-white" : "border border-line bg-surface text-text hover:bg-bg",
-              )}
-            >
-              {n.district} · {n.name.split(" ·")[0]}
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="w-12 text-right text-[13px] font-semibold tabular-nums text-muted">
+            {step + 1}/{STEPS.length}
+          </span>
+          {step === last ? (
+            <button onClick={() => goTo(0)} aria-label="Başa dön" className="grid size-11 place-items-center rounded-full bg-primary text-white">
+              <RotateCcw className="size-5" />
             </button>
-          ))}
-
-          <Link
-            to="/havuz"
-            className="ml-1 inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent-ink"
-          >
-            <HandHeart className="size-4" /> Hediye ({pool.balance})
-          </Link>
-          <Link
-            to="/esnaf"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-green-soft px-3 py-1.5 text-sm font-semibold text-green"
-          >
-            <Store className="size-4" /> Esnaf
-          </Link>
-
-          <button
-            onClick={handleReset}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold hover:bg-bg"
-          >
-            <RotateCcw className="size-4" /> Demoyu sıfırla
+          ) : (
+            <button onClick={() => goTo(step + 1)} aria-label="Sonraki adım" className="grid size-11 place-items-center rounded-full bg-primary text-white">
+              <ChevronRight className="size-5" />
+            </button>
+          )}
+          <button onClick={togglePresent} aria-label={present ? "Sunum modundan çık" : "Sunum modu"} className="grid size-11 place-items-center rounded-full border border-line bg-surface text-text">
+            {present ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
           </button>
         </div>
-      </header>
+      </section>
 
-      <div className="mx-auto mt-3 grid max-w-[1280px] grid-cols-1 justify-items-center gap-4 lg:grid-cols-3 xl:gap-5">
-        {FRAMES.map((f) => (
-          <figure key={f.hash} className="flex w-full max-w-[380px] flex-col items-center gap-2">
-            <div className="h-[calc(100dvh-112px)] min-h-[600px] max-h-[780px] w-full overflow-hidden rounded-[40px] border-[8px] border-text bg-text shadow-float">
-              <iframe
-                key={`${nb}-${seq}`}
-                title={f.label}
-                src={base + f.hash}
-                className="h-full w-full rounded-[32px] bg-bg"
-                allow="microphone; camera"
-              />
-            </div>
-            <figcaption className="text-xs font-semibold text-muted">{f.label}</figcaption>
-          </figure>
-        ))}
+      <div className="relative mx-auto mt-10 max-w-[1280px]">
+        {/* Telefonlar arası senkron ışığı */}
+        {cur.beam && step > 0 && (
+          <div key={beamKey} className="pointer-events-none absolute inset-x-0 -top-3 z-10 hidden lg:block motion-reduce:hidden" aria-hidden>
+            {cur.beam.to.map((to) => {
+              const x = (w: Who) => `${(w * 2 + 1) * (100 / 6)}%`;
+              const a = Math.min(cur.beam!.from, to);
+              const b = Math.max(cur.beam!.from, to);
+              return (
+                <div key={to}>
+                  <span className="beam-line" style={{ left: x(a as Who), width: `${(b - a) * (100 / 3)}%` }} />
+                  <span className="beam-dot" style={{ ["--from" as string]: x(cur.beam!.from), ["--to" as string]: x(to) }} />
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {cur.active !== null && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 hidden w-1/3 transition-[left] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:block"
+            style={{ left: `${cur.active * (100 / 3)}%`, background: "radial-gradient(closest-side, rgb(31 122 77 / 0.18), transparent)" }}
+          />
+        )}
+        <div className="grid grid-cols-1 justify-items-center gap-4 lg:grid-cols-3 xl:gap-5">
+          {frames.map((f, i) => {
+            const on = cur.active === i;
+            const dim = cur.active !== null && !on;
+            return (
+              <figure
+                key={f.label}
+                className={cn(
+                  "flex w-full max-w-[380px] flex-col items-center gap-2 transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                  on && "relative z-10 -translate-y-2 scale-[1.06]",
+                  dim && "scale-[0.9] opacity-30 blur-[2px] grayscale",
+                )}
+              >
+                <div
+                  className={cn(
+                    "w-full overflow-hidden rounded-[40px] border-[8px] border-text bg-text shadow-float transition-shadow duration-500",
+                    present ? "h-[calc(100dvh-212px)]" : "h-[calc(100dvh-236px)]",
+                    "min-h-[560px] max-h-[780px]",
+                    on && "border-primary shadow-[0_0_0_6px_rgb(31_122_77/0.25),0_0_70px_10px_rgb(31_122_77/0.35),0_30px_60px_-20px_rgb(27_29_34/0.5)]",
+                  )}
+                >
+                  <iframe
+                    key={`${nb}-${seq}`}
+                    ref={(el) => {
+                      hookFrame(el);
+                      if (i === 0) elderFrame.current = el;
+                    }}
+                    onLoad={(e) => {
+                      hookFrame(e.currentTarget);
+                      if (i === 0) syncVoice(true);
+                    }}
+                    title={f.label}
+                    src={base + f.hash}
+                    className="h-full w-full rounded-[32px] bg-bg"
+                    allow="microphone; camera"
+                  />
+                </div>
+                <figcaption className={cn("font-semibold transition-colors", on ? "text-primary" : "text-muted", present ? "text-[15px]" : "text-xs")}>
+                  {present ? LABELS[i] : f.label}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
       </div>
+
+      <p className={cn("mx-auto mt-3 max-w-[1280px] text-center text-[12px] text-muted", present && "opacity-40")}>
+        → / boşluk: ileri · ←: geri · 1 2 3: mahalle · F: seçenekleri {present ? "göster" : "gizle"} · Sunum kumandası da çalışır
+      </p>
     </div>
   );
 }
+
