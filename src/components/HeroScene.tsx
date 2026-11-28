@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  */
 export function HeroScene({ className }: { className?: string }) {
   return (
-    <div className={cn("relative overflow-hidden rounded-2xl", className)}>
+    <div className={cn("hero-scene relative overflow-hidden rounded-2xl", className)}>
       <StreetArt className="block h-auto w-full" />
     </div>
   );
