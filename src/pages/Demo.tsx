@@ -18,6 +18,7 @@ interface Step {
   act?: Act; // bu adımda verinin nasıl değiştiği
   beam?: { from: Who; to: Who[] };
   youthTab: "ana" | "gorev" | "tur" | "cuzdan";
+  fis?: boolean; // ailede teslimat fişini aç
 }
 
 // Sahne soldan sağa akar: yaşlı → genç → aile, sonra tekrar baştan
@@ -28,11 +29,12 @@ const STEPS: Step[] = [
   { title: ({ family }) => `${family} anında haberdar`, sub: () => "Uzaktaki aile talebi aynı saniyede görüyor.", active: 2, youthTab: "gorev" },
   { title: ({ youth }) => `${youth} turu kabul ediyor`, sub: () => "Açık adres ve reçete ancak şimdi, sadece ona görünür.", active: 1, act: "accept", beam: { from: 1, to: [0, 2] }, youthTab: "tur" },
   { title: ({ elder }) => `${elder} kimin geleceğini biliyor`, sub: () => "Doğrulanmış gencin yüzü ve kapı kodu ekranında.", active: 0, youthTab: "tur" },
-  { title: () => "Eczaneden alındı, yolda", sub: ({ family }) => `${family} gencin nerede olduğunu canlı haritada izliyor.`, active: 2, act: "pick", beam: { from: 1, to: [2] }, youthTab: "tur" },
-  { title: () => "Teslim edildi", sub: () => "Kapıda fotoğraf, aileye fiş. Nakit yok.", active: 2, act: "deliver", beam: { from: 1, to: [0, 2] }, youthTab: "tur" },
-  { title: ({ elder }) => `${elder} için iş tamam`, sub: () => "Adres ve reçete gencin telefonundan otomatik silindi.", active: 0, youthTab: "tur" },
-  { title: ({ youth }) => `${youth} kazandı`, sub: () => "Ödemesi anında hesabında, burs puanı ve esnaf kuponu cüzdanında.", active: 1, youthTab: "cuzdan" },
-  { title: () => "Herkes kazanır", sub: () => "Yaşlı yalnız değil, genç kazanıyor, aile içi rahat, esnaf görünür.", active: null, youthTab: "cuzdan" },
+  { title: () => "Eczaneden alındı, yolda", sub: ({ family }) => `${family} rotanın aktığını ve gencin konumunu canlı haritada izliyor.`, active: 2, act: "pick", beam: { from: 1, to: [2] }, youthTab: "tur" },
+  { title: ({ youth }) => `${youth} kapıda teslim ediyor`, sub: () => "Fotoğraf çekilir; açık adres ve reçete gencin ekranından anında silinir.", active: 1, act: "deliver", beam: { from: 1, to: [0, 2] }, youthTab: "tur" },
+  { title: ({ family }) => `${family} fişi görüyor`, sub: () => "Eczane fişi yazar kasadan çıkar gibi düşer. Ödeme sanal kartla, nakit yok.", active: 2, youthTab: "tur", fis: true },
+  { title: ({ elder }) => `${elder} için iş tamam`, sub: () => "Adres ve reçete gencin telefonundan silindi; yaşlıya da bildirildi.", active: 0, youthTab: "tur", fis: true },
+  { title: ({ youth }) => `${youth} kazandı`, sub: () => "Kazancı ve burs puanı anında hesabına işlendi.", active: 1, youthTab: "ana", fis: true },
+  { title: () => "Herkes kazanır", sub: () => "Yaşlı yalnız değil, genç kazanıyor, aile içi rahat, esnaf görünür.", active: null, youthTab: "ana", fis: true },
 ];
 
 const SPEECH = "Evladım eczaneden tansiyon ilacımı alabilir misin?";
@@ -54,9 +56,44 @@ export default function Demo() {
   const taskId = useRef<string | null>(null);
   const base = window.location.href.split("#")[0];
 
+  const youthFrame = useRef<HTMLIFrameElement | null>(null);
+
+  /** Teslimatı gencin telefonunda gerçekten "dokunarak" yapar: KVKK silinme animasyonu jüriye görünsün.
+   *  Bir düğme bulunamazsa teslimatı doğrudan kaydeder. */
+  const driveDeliver = useCallback((id: string) => {
+    const find = (text: string) =>
+      [...(youthFrame.current?.contentDocument?.querySelectorAll("button") ?? [])].find((b) => b.textContent?.includes(text)) as HTMLButtonElement | undefined;
+    const waitClick = (text: string, ms: number) =>
+      new Promise<boolean>((done) => {
+        const until = performance.now() + ms;
+        const tick = () => {
+          const b = find(text);
+          if (b && !b.disabled) {
+            b.click();
+            return done(true);
+          }
+          if (performance.now() > until) return done(false);
+          setTimeout(tick, 120);
+        };
+        tick();
+      });
+    const fallback = () => {
+      const s = useApp.getState();
+      if (s.tasks.find((t) => t.id === id)?.status !== "delivered") s.deliver(id, samplePhoto());
+    };
+    (async () => {
+      await new Promise((r) => setTimeout(r, 700)); // telefon öne gelsin
+      if (!(await waitClick("Kapıdayım, teslim et", 2500))) return fallback();
+      if (!(await waitClick("Örnek fotoğraf kullan", 2000))) return fallback();
+      await new Promise((r) => setTimeout(r, 650));
+      if (!(await waitClick("Teslimatı tamamla", 2000))) return fallback();
+      setTimeout(fallback, 2500); // animasyon sonrası güvence
+    })();
+  }, []);
+
   /** Tek bir adımın veri değişikliği; iframe'ler storage olayıyla kendiliğinden güncellenir */
   const apply = useCallback(
-    (k: number) => {
+    (k: number, live = false) => {
       const act = STEPS[k].act;
       if (!act) return;
       const s = useApp.getState();
@@ -66,9 +103,12 @@ export default function Demo() {
       if (!id || !youth) return;
       if (act === "accept") s.acceptTour(youth.id, [id]);
       if (act === "pick") s.markPicked(id);
-      if (act === "deliver") s.deliver(id, samplePhoto());
+      if (act === "deliver") {
+        if (live) driveDeliver(id);
+        else s.deliver(id, samplePhoto());
+      }
     },
-    [elder.id],
+    [elder.id, driveDeliver],
   );
 
   const restart = useCallback((nbId?: string) => {
@@ -92,7 +132,7 @@ export default function Demo() {
       if (next === step) return;
       if (next === step + 1) {
         if (next === 1) restart();
-        apply(next);
+        apply(next, true);
       } else {
         // geri ya da atlama: temiz başla, adımları baştan oynat
         restart();
@@ -198,7 +238,7 @@ export default function Demo() {
   const frames = [
     { hash: "#/yasli", label: "1. Yaşlı birey · sesle iste" },
     { hash: `#/genc?demo=1&tab=${cur.youthTab}`, label: "2. Mahalle genci · turu al ve teslim et" },
-    { hash: STEPS[step].act === "deliver" && taskId.current ? `#/aile?fis=${taskId.current}` : "#/aile", label: "3. Uzaktaki aile · canlı harita ve fiş" },
+    { hash: cur.fis && taskId.current ? `#/aile?fis=${taskId.current}` : "#/aile", label: "3. Uzaktaki aile · canlı harita ve fiş" },
   ];
 
   return (
@@ -333,6 +373,7 @@ export default function Demo() {
                     ref={(el) => {
                       hookFrame(el);
                       if (i === 0) elderFrame.current = el;
+                      if (i === 1) youthFrame.current = el;
                     }}
                     onLoad={(e) => {
                       hookFrame(e.currentTarget);

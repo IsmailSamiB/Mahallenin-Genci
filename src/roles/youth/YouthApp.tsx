@@ -13,7 +13,7 @@ import { Plate } from "@/components/Plate";
 import { CATEGORY, COUPONS, ELDERS, MERCHANTS, NEIGHBORHOODS, SCHOLARSHIP_GOAL, YOUTH_SHARE } from "@/data/seed";
 import type { Coupon, LatLng, Task, Youth } from "@/data/types";
 import { useApp } from "@/store/useApp";
-import { cn, distKm, samplePhoto, shrinkImage, tl } from "@/lib/utils";
+import { cn, distKm, prefersReducedMotion, rememberCount, samplePhoto, shrinkImage, tl, useCountUp } from "@/lib/utils";
 import { orderTour } from "@/lib/route";
 import { areaNames, areaRings } from "@/data/areas";
 import { CATEGORY_TIER, TIERS, canTake, facePhoto, isVerified, sampleIdCard, tierOf } from "@/lib/trust";
@@ -29,6 +29,13 @@ export default function YouthApp() {
   const youths = useApp((s) => s.youths);
   const me = youths.find((y) => y.neighborhoodId === neighborhoodId) ?? youths[0];
   const tasks = useApp((s) => s.tasks);
+  const myWallet = useApp((s) => s.wallets[me.id]);
+  if (myWallet) {
+    rememberCount(`home-cash-${me.id}`, myWallet.cash);
+    rememberCount(`home-pts-${me.id}`, myWallet.points);
+    rememberCount(`wallet-cash-${me.id}`, myWallet.cash);
+    rememberCount(`wallet-pts-${me.id}`, myWallet.points);
+  }
   const mine = tasks.filter((t) => t.youthId === me.id && (t.status === "accepted" || t.status === "picked"));
   const paramTab = params.get("tab");
   const validParamTab: Tab | null =
@@ -447,6 +454,8 @@ function Ring({ value, max }: { value: number; max: number }) {
 
 function Home({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour: () => void }) {
   const wallet = useApp((s) => s.wallets[me.id]) ?? { cash: 0, points: 0, couponIds: [] };
+  const animCash = useCountUp(wallet.cash, 1400, `home-cash-${me.id}`);
+  const animPoints = useCountUp(wallet.points, 1400, `home-pts-${me.id}`);
   const [qr, setQr] = useState(false);
   const week = me.completed === 0 ? 0 : ((me.completed - 1) % 8) + 1;
   const stamp = me.completed % 3;
@@ -483,11 +492,11 @@ function Home({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour
           <div className="grid flex-1 grid-cols-2 gap-3">
             <div>
               <p className="text-[13px] text-white/80">Bu ay</p>
-              <p className="text-[26px] font-bold leading-tight">{tl(wallet.cash)}</p>
+              <p className="text-[26px] font-bold leading-tight">{tl(animCash)}</p>
             </div>
             <div>
               <p className="text-[13px] text-white/80">Burs puanı</p>
-              <p className="text-[26px] font-bold leading-tight">{wallet.points}</p>
+              <p className="text-[26px] font-bold leading-tight">{animPoints}</p>
             </div>
           </div>
         </div>
@@ -684,12 +693,41 @@ function Tour({ me, mine, goJobs }: { me: Youth; mine: Task[]; goJobs: () => voi
 function Deliver({ task, onDone }: { task: Task; onDone: () => void }) {
   const deliver = useApp((s) => s.deliver);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [wiping, setWiping] = useState(false);
   const elder = ELDERS.find((e) => e.id === task.elderId)!;
+  const finishDelivery = () => {
+    if (!photo || wiping) return;
+    if (prefersReducedMotion()) {
+      deliver(task.id, photo);
+      toast.success(`+${tl(Math.round(task.fee * YOUTH_SHARE))} kazandın`, { description: "Adres ve reçete bilgisi telefonundan silindi (KVKK)." });
+      onDone();
+      return;
+    }
+    setWiping(true);
+    window.setTimeout(() => {
+      deliver(task.id, photo);
+      toast.success(`+${tl(Math.round(task.fee * YOUTH_SHARE))} kazandın`, { description: "Adres ve reçete bilgisi telefonundan silindi (KVKK)." });
+      onDone();
+    }, 520);
+  };
   return (
     <div className="grid gap-4">
       <div className="flex flex-col items-center gap-3 rounded-2xl bg-sunken p-4 text-center">
         <p className="text-sm text-muted">{elder.short} kapıda bu kodu soracak</p>
         <Plate>{task.doorCode}</Plate>
+      </div>
+      <div className="relative overflow-hidden rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
+        <div className={cn(wiping && "kvkk-wipe-out")}>
+          <p className="text-[12px] font-semibold text-muted">Geçici teslimat bilgisi (teslimatta silinir)</p>
+          <p className="mt-0.5 font-medium text-text">{elder.address}</p>
+          {task.detail && <p className="mt-0.5 text-muted">{task.detail}</p>}
+        </div>
+        {wiping && (
+          <div className="kvkk-seal-in absolute inset-0 flex items-center gap-2.5 bg-primary-soft px-4 text-sm font-semibold text-primary-dark">
+            <ShieldCheck className="size-5 shrink-0" />
+            <span>KVKK: Açık adres ve reçete silindi</span>
+          </div>
+        )}
       </div>
       <label className="grid cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface text-muted">
         {photo ? (
@@ -704,6 +742,7 @@ function Deliver({ task, onDone }: { task: Task; onDone: () => void }) {
           accept="image/*"
           capture="environment"
           className="sr-only"
+          disabled={wiping}
           onChange={async (e) => {
             const f = e.target.files?.[0];
             if (f) setPhoto(await shrinkImage(f));
@@ -715,16 +754,8 @@ function Deliver({ task, onDone }: { task: Task; onDone: () => void }) {
           Kamera yok mu? Örnek fotoğraf kullan
         </button>
       )}
-      <Button
-        size="lg"
-        disabled={!photo}
-        onClick={() => {
-          deliver(task.id, photo!);
-          toast.success(`+${tl(Math.round(task.fee * YOUTH_SHARE))} kazandın`, { description: "Adres ve reçete bilgisi telefonundan silindi (KVKK)." });
-          onDone();
-        }}
-      >
-        <ShieldCheck className="size-5" /> Teslimatı tamamla
+      <Button size="lg" disabled={!photo || wiping} onClick={finishDelivery}>
+        <ShieldCheck className="size-5" /> {wiping ? "Bilgiler siliniyor…" : "Teslimatı tamamla"}
       </Button>
     </div>
   );
@@ -733,14 +764,17 @@ function Deliver({ task, onDone }: { task: Task; onDone: () => void }) {
 /* ---------------- Cüzdan ---------------- */
 function WalletView({ me }: { me: Youth }) {
   const wallet = useApp((s) => s.wallets[me.id]) ?? { cash: 0, points: 0, couponIds: [] };
+  const animCash = useCountUp(wallet.cash, 460, `wallet-cash-${me.id}`);
+  const animPoints = useCountUp(wallet.points, 460, `wallet-pts-${me.id}`);
   const shops = MERCHANTS.filter((m) => m.neighborhoodId === me.neighborhoodId && m.offer);
   const coupons = COUPONS.filter((c) => wallet.couponIds.includes(c.id));
   const [month] = useState(() => new Intl.DateTimeFormat("tr-TR", { month: "long" }).format(new Date()));
   const [open, setOpen] = useState<Coupon | null>(null);
+  const [tearingId, setTearingId] = useState<string | null>(null);
   const redeem = useApp((s) => s.redeemCoupon);
   // son 4 haftanın kazancı (demo: ay toplamına oranla dağıtılır, son hafta canlı)
-  const weeks = [0.22, 0.31, 0.19].map((r) => Math.round(wallet.cash * r));
-  weeks.push(Math.max(0, wallet.cash - weeks.reduce((a, b) => a + b, 0)));
+  const weeks = [0.22, 0.31, 0.19].map((r) => Math.round(animCash * r));
+  weeks.push(Math.max(0, animCash - weeks.reduce((a, b) => a + b, 0)));
   const peak = Math.max(...weeks, 1);
   const [statsOpen, setStatsOpen] = useState(false);
   const toGoal = Math.max(0, SCHOLARSHIP_GOAL - wallet.points);
@@ -754,7 +788,7 @@ function WalletView({ me }: { me: Youth }) {
       <section className="mt-4 rounded-2xl bg-[#2b6f52] px-4 pb-3 pt-4 text-white">
         <h1 className="text-[14px] text-white/80 first-letter:uppercase">{month} kazancın</h1>
         <div className="mt-1 flex items-center justify-between gap-2">
-          <p className="text-[32px] font-bold leading-none tracking-tight">{tl(wallet.cash)}</p>
+          <p className="text-[32px] font-bold leading-none tracking-tight">{tl(animCash)}</p>
           <p className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[13px]">
           <span className="size-1.5 rounded-full bg-[#f2b35b]" /> Bu hafta {tl(weeks[3])}
           </p>
@@ -788,10 +822,10 @@ function WalletView({ me }: { me: Youth }) {
         <div className="flex items-center gap-3">
           <GraduationCap className="size-5 shrink-0" />
           <p className="flex-1 text-[14px] font-medium">Burs puanı</p>
-          <p className="text-[18px] font-bold">{wallet.points}</p>
+          <p className="text-[18px] font-bold">{animPoints}</p>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/70">
-          <div className="h-full rounded-full bg-[#b07a12]" style={{ width: `${Math.min(100, (wallet.points / SCHOLARSHIP_GOAL) * 100)}%` }} />
+          <div className="h-full rounded-full bg-[#b07a12] transition-[width] duration-500 ease-out" style={{ width: `${Math.min(100, (animPoints / SCHOLARSHIP_GOAL) * 100)}%` }} />
         </div>
         <p className="mt-1.5 text-[12px]">{toGoal > 0 ? `Sosyal sorumluluk belgesine ${toGoal} puan kaldı` : "Sosyal sorumluluk belgen hazır"}</p>
       </section>
@@ -811,21 +845,32 @@ function WalletView({ me }: { me: Youth }) {
 
       <h2 className="mt-5 text-[19px] font-bold">Kuponların</h2>
       <div className="mt-3 grid gap-3">
-        {coupons.map((c) => (
-          <div key={c.id} className="ticket flex rounded-2xl bg-primary text-white" style={{ ["--stub" as string]: "calc(100% - 84px)" }}>
-            <div className="min-w-0 flex-1 px-4 py-3.5">
-              <p className="text-[12px] font-medium text-white/95">{c.from}</p>
-              <p className="mt-0.5 text-[18px] font-semibold leading-tight">{c.text}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpen(c)}
-              className="w-[84px] shrink-0 border-l-2 border-dashed border-white/50 text-[14px] font-semibold hover:bg-white/10"
+        {coupons.map((c) => {
+          const tearing = tearingId === c.id;
+          return (
+            <div
+              key={c.id}
+              className={cn("ticket flex rounded-2xl text-white", tearing ? "ticket-tearing" : "bg-primary")}
+              style={{ ["--stub" as string]: "calc(100% - 84px)" }}
             >
-              Kullan
-            </button>
-          </div>
-        ))}
+              <div className={cn("min-w-0 flex-1 px-4 py-3.5", tearing && "ticket-body-tear rounded-l-2xl bg-primary")}>
+                <p className="text-[12px] font-medium text-white/95">{c.from}</p>
+                <p className="mt-0.5 text-[18px] font-semibold leading-tight">{c.text}</p>
+              </div>
+              <button
+                type="button"
+                disabled={tearing}
+                onClick={() => setOpen(c)}
+                className={cn(
+                  "w-[84px] shrink-0 border-l-2 border-dashed border-white/50 text-[14px] font-semibold hover:bg-white/10",
+                  tearing && "ticket-stub-tear rounded-r-2xl bg-primary",
+                )}
+              >
+                Kullan
+              </button>
+            </div>
+          );
+        })}
         {!coupons.length && <p className="text-muted">Teslimat yaptıkça esnaf kuponları burada birikir.</p>}
       </div>
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)} title={open?.from ?? ""}>
@@ -839,9 +884,19 @@ function WalletView({ me }: { me: Youth }) {
               size="lg"
               className="w-full"
               onClick={() => {
-                redeem(me.id, open.id);
+                const couponId = open.id;
                 setOpen(null);
-                toast.success("Kupon kullanıldı. Afiyet olsun!");
+                if (prefersReducedMotion()) {
+                  redeem(me.id, couponId);
+                  toast.success("Kupon kullanıldı. Afiyet olsun!");
+                  return;
+                }
+                setTearingId(couponId);
+                window.setTimeout(() => {
+                  redeem(me.id, couponId);
+                  setTearingId((cur) => (cur === couponId ? null : cur));
+                  toast.success("Kupon kullanıldı. Afiyet olsun!");
+                }, 500);
               }}
             >
               Kasada okutuldu

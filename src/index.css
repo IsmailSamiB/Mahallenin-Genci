@@ -420,3 +420,147 @@ html.embedded ::-webkit-scrollbar {
     animation: none;
   }
 }
+
+/* 1. Yazar kasa fişinin makineden çıkar gibi uzaması */
+@keyframes receipt-unroll {
+  from {
+    opacity: 0.45;
+    transform: translate3d(0, -88%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes receipt-stamp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.receipt-print {
+  animation: receipt-unroll 0.54s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.receipt-stamp {
+  animation: receipt-stamp 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.38s both;
+}
+
+/* 2. Esnaf kuponu kullanılınca koçanın kopma hareketi */
+@keyframes ticket-body-exit {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  35% {
+    opacity: 1;
+    transform: translate3d(-3px, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-10px, 2px, 0) scale(0.97);
+  }
+}
+@keyframes ticket-stub-snap {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate3d(4px, 3px, 0) rotate(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(20px, 16px, 0) rotate(16deg);
+  }
+}
+.ticket.ticket-tearing {
+  mask: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.ticket-body-tear {
+  animation: ticket-body-exit 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+.ticket-stub-tear {
+  transform-origin: left bottom;
+  animation: ticket-stub-snap 0.38s cubic-bezier(0.25, 0.9, 0.3, 1) 0.1s forwards;
+}
+
+/* 3. Haritada yürüyüş rotası akışı ve genç pini canlı radar halkası */
+@keyframes route-flow {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.map-route-flow {
+  animation: route-flow 1.25s linear infinite;
+}
+.pin-youth {
+  position: relative;
+}
+@keyframes youth-radar {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.72;
+  }
+  75%, 100% {
+    transform: scale(1.58);
+    opacity: 0;
+  }
+}
+.pin-youth::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 12px;
+  border: 2px solid #b84a18;
+  opacity: 0;
+  pointer-events: none;
+  animation: youth-radar 2.2s cubic-bezier(0.2, 0.65, 0.35, 1) infinite;
+}
+
+/* 5. KVKK açık adres ve reçete silinme geçişi */
+@keyframes kvkk-wipe-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.98);
+  }
+}
+@keyframes kvkk-seal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.kvkk-wipe-out {
+  animation: kvkk-wipe-out 0.34s ease-out forwards;
+}
+.kvkk-seal-in {
+  animation: kvkk-seal-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .receipt-print,
+  .receipt-stamp,
+  .ticket-body-tear,
+  .ticket-stub-tear,
+  .map-route-flow,
+  .pin-youth::after,
+  .kvkk-wipe-out,
+  .kvkk-seal-in {
+    animation: none;
+  }
+}

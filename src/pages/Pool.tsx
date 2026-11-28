@@ -20,6 +20,7 @@ import { useApp } from "@/store/useApp";
 import { MERCHANTS, NEIGHBORHOODS } from "@/data/seed";
 import { Button } from "@/components/ui/button";
 import { Card, Badge, List, SectionTitle } from "@/components/ui/card";
+import { useCountUp } from "@/lib/utils";
 
 const DONATION_OPTIONS = [
   {
@@ -80,6 +81,9 @@ const CSR_PACKS = [
 export default function Pool() {
   const pool = useApp((s) => s.pool);
   const donate = useApp((s) => s.donate);
+  const animBalance = useCountUp(pool.balance, 480, "pool-balance");
+  const animServed = useCountUp(pool.served, 480, "pool-served");
+  const animDonors = useCountUp(pool.donors, 480, "pool-donors");
   const neighborhoodId = useApp((s) => s.neighborhoodId);
   const [lastDonated, setLastDonated] = useState<number | null>(null);
   const [csrOpen, setCsrOpen] = useState(false);
@@ -118,21 +122,21 @@ export default function Pool() {
               <dt className="text-muted">Bekleyen hediye görev</dt>
               <span className="leader" aria-hidden />
               <dd className="text-lg font-bold text-primary">
-                {pool.balance.toLocaleString("tr-TR")} görev
+                {animBalance.toLocaleString("tr-TR")} görev
               </dd>
             </div>
             <div className="flex items-baseline gap-2 py-3.5">
               <dt className="text-muted">Bugüne dek hediye edilen</dt>
               <span className="leader" aria-hidden />
               <dd className="text-lg font-bold text-text">
-                {pool.served.toLocaleString("tr-TR")}
+                {animServed.toLocaleString("tr-TR")}
               </dd>
             </div>
             <div className="flex items-baseline gap-2 py-3.5">
               <dt className="text-muted">Hediye eden</dt>
               <span className="leader" aria-hidden />
               <dd className="text-lg font-bold text-text">
-                {pool.donors.toLocaleString("tr-TR")} kişi ve kurum
+                {animDonors.toLocaleString("tr-TR")} kişi ve kurum
               </dd>
             </div>
           </dl>
