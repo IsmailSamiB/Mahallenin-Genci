@@ -40,7 +40,10 @@ export interface Youth {
   coords: LatLng;
   rating: number;
   completed: number;
-  verified: { ikametgah: boolean; adliSicil: boolean };
+  verified: { kimlik: boolean; selfie: boolean; ikametgah: boolean; adliSicil: boolean };
+  photo?: string; // yüzü net görünen profil fotoğrafı (selfie doğrulamasında çekilir)
+  trained?: boolean; // ev içi görev eğitimi + mülakat (Seviye 3 şartı)
+  banned?: { at: number; reason: string }; // kapıda farklı kişi şikâyeti → hesap kapatılır
   radiusKm?: number; // görev yarıçapı
 }
 
@@ -73,6 +76,7 @@ export interface Task {
   photo?: string; // dataURL
   receiptTotal?: number;
   piiCleared?: boolean;
+  faceOk?: boolean; // yaşlı kapıda "gelen kişi bu" dedi
 }
 
 export interface Routine {

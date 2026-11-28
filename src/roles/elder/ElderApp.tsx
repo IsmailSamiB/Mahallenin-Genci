@@ -11,7 +11,8 @@ import { listenSmart, say, sayText, stopSpeaking, usesWhisper, type ListenPhase 
 import { onWhisperProgress, preloadWhisper } from "@/lib/stt";
 import { PLACE_KINDS, intentFromPicks, understand, type Intent } from "@/lib/intent";
 import { DIGITAL, HEALTH, HEAVY, KIND_LABEL, MEDICINE, PICK_TITLE, SHOPPING, fmtQty, type HealthPlace, type Pick } from "@/data/elderPicks";
-import { distKm } from "@/lib/utils";
+import { distKm, trDat, trGen } from "@/lib/utils";
+import { facePhoto, tierOf } from "@/lib/trust";
 import { cn, greeting } from "@/lib/utils";
 
 const ELDER_LABEL: Record<Category, string> = {
@@ -539,10 +540,19 @@ function Home({
   );
 }
 
+const elderFamily = (id: string) => {
+  const e = ELDERS.find((x) => x.id === id);
+  return e?.familyName ? trDat(e.familyName) : "Ailenize";
+};
+
 function Status({ task, onDone, onHome }: { task: Task; onDone: () => void; onHome: () => void }) {
   const youths = useApp((s) => s.youths);
   const cancelTask = useApp((s) => s.cancelTask);
+  const confirmFace = useApp((s) => s.confirmFace);
+  const reportImpostor = useApp((s) => s.reportImpostor);
   const [asking, setAsking] = useState(false);
+  const [wrongAsk, setWrongAsk] = useState(false);
+  const [reported, setReported] = useState<string | null>(null);
   const canCancel = task.status === "open" || task.status === "accepted";
   const youth = youths.find((y) => y.id === task.youthId);
   const shop = MERCHANTS.find((m) => m.id === task.pickupId);
@@ -564,6 +574,29 @@ function Status({ task, onDone, onHome }: { task: Task; onDone: () => void; onHo
     { done: task.status === "delivered", text: "Kapınızda" },
   ];
   const current = steps.findIndex((s) => !s.done);
+
+  if (reported) {
+    return (
+      <main className="rise flex flex-1 flex-col items-center px-5 pb-8 pt-14 text-center">
+        <div className="grid size-28 place-items-center rounded-full bg-rose-soft text-rose">
+          <AlertTriangle className="size-16" strokeWidth={2.4} />
+        </div>
+        <h1 className="mt-6 text-[34px] font-bold leading-tight">Kapıyı açmayın</h1>
+        <p className="mt-3 text-[22px] leading-snug text-muted">
+          {trGen(reported)} hesabını kapattık. {elderFamily(task.elderId)} haber verdik.
+        </p>
+        <p className="mt-6 rounded-2xl border border-line bg-surface p-5 text-left text-[19px] leading-snug">
+          Talebiniz başka bir doğrulanmış gence açıldı. Yeni gelen kişinin fotoğrafını burada göreceksiniz.
+        </p>
+        <a href="tel:155" className="mt-4 flex h-16 w-full items-center justify-center gap-3 rounded-2xl bg-rose text-[21px] font-bold text-white">
+          <Phone className="size-7" /> Polisi ara (155)
+        </a>
+        <Button size="xl" variant="soft" className="mt-auto w-full" onClick={() => setReported(null)}>
+          Tamam
+        </Button>
+      </main>
+    );
+  }
 
   if (task.status === "delivered") {
     return (
@@ -610,16 +643,32 @@ function Status({ task, onDone, onHome }: { task: Task; onDone: () => void; onHo
       {youth && (
         <div className="mt-4 rounded-2xl border border-line bg-surface p-5 shadow-card">
           <div className="flex items-center gap-4">
-            <span className="grid size-[68px] shrink-0 place-items-center rounded-full bg-accent-soft text-[26px] font-bold text-accent-ink">
-              {youth.name.split(" ").map((p) => p[0]).join("")}
-            </span>
+            <img src={facePhoto(youth)} alt={`${first} fotoğrafı`} className="size-[104px] shrink-0 rounded-2xl object-cover" />
             <div>
               <p className="text-[26px] font-bold leading-tight">{first}</p>
               <p className="flex items-center gap-1.5 text-[17px] text-primary">
                 <BadgeCheck className="size-5" /> Kimliği doğrulandı
               </p>
+              <p className="text-[16px] text-muted">{tierOf(youth).name} · {youth.completed} yardım</p>
             </div>
           </div>
+          {task.faceOk ? (
+            <p className="mt-4 flex items-center gap-2 rounded-xl bg-primary-soft px-4 py-3 text-[19px] font-semibold text-primary-dark">
+              <Check className="size-6" /> Kapıdaki kişiyi doğruladınız
+            </p>
+          ) : (
+            <>
+              <p className="mt-4 text-[21px] font-bold">Kapıya gelen kişi bu mu?</p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Button size="lg" className="h-16 text-[20px]" onClick={() => confirmFace(task.id)}>
+                  <Check className="size-6" /> Evet, bu
+                </Button>
+                <Button size="lg" variant="soft" className="h-16 text-[20px] text-rose" onClick={() => setWrongAsk(true)}>
+                  <X className="size-6" /> Başkası
+                </Button>
+              </div>
+            </>
+          )}
         </div>
       )}
       {youth && (
@@ -651,6 +700,31 @@ function Status({ task, onDone, onHome }: { task: Task; onDone: () => void; onHo
           <p className="grid place-items-center text-center text-[16px] text-muted">Ürün alındı, artık iptal edilemez</p>
         )}
       </div>
+      {wrongAsk && youth && (
+        <div className="fixed inset-0 z-[1000] flex items-end bg-text/40" role="dialog" aria-modal="true" aria-label="Farklı kişi bildir">
+          <div className="rise mx-auto w-full max-w-[440px] rounded-t-3xl bg-surface p-6 pb-8">
+            <p className="text-[28px] font-bold leading-tight">Kapıdaki kişi fotoğraftaki {first} değil mi?</p>
+            <p className="mt-2 text-[19px] text-muted">Kapıyı açmayın. Bu hesabı hemen kapatıp ailenize haber vereceğiz.</p>
+            <div className="mt-6 grid gap-3">
+              <Button
+                size="xl"
+                className="bg-rose hover:bg-rose/90"
+                onClick={() => {
+                  setWrongAsk(false);
+                  setReported(first ?? "Genç");
+                  reportImpostor(task.id);
+                  sayText("Kapıyı açmayın. Ailenize haber verdik.");
+                }}
+              >
+                Evet, başkası geldi
+              </Button>
+              <Button size="xl" variant="soft" onClick={() => setWrongAsk(false)}>
+                Vazgeç
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       {asking && (
         <div className="fixed inset-0 z-[1000] flex items-end bg-text/40" role="dialog" aria-modal="true" aria-label="Talebi iptal et">
           <div className="rise mx-auto w-full max-w-[440px] rounded-t-3xl bg-surface p-6 pb-8">

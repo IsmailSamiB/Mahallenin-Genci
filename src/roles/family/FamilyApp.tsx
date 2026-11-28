@@ -12,6 +12,7 @@ import { CatIcon } from "@/components/category";
 import { CATEGORY, COUPONS, ELDERS, MERCHANTS, NEIGHBORHOODS } from "@/data/seed";
 import type { Category, Coupon, LatLng, Routine, Task } from "@/data/types";
 import { useApp } from "@/store/useApp";
+import { facePhoto, tierOf } from "@/lib/trust";
 import { ago, cn, tl } from "@/lib/utils";
 
 type Tab = "bugun" | "rutin" | "hesap";
@@ -131,7 +132,7 @@ function Today({ elderId }: { elderId: string }) {
   const items = feed
     .filter((f) => (f.neighborhoodId ? f.neighborhoodId === elder.neighborhoodId : !!f.taskId && ids.has(f.taskId)) && (!f.taskId || ids.has(f.taskId)))
     .slice(0, 6);
-  const fallbackYouth = youths.find((y) => y.id === pinnedId) ?? youths.find((y) => y.neighborhoodId === elder.neighborhoodId);
+  const fallbackYouth = youths.find((y) => y.id === pinnedId && !y.banned) ?? youths.find((y) => y.neighborhoodId === elder.neighborhoodId && !y.banned);
 
   const submitRequest = (c: Category, detail: string, second = false) => {
     createTask(elderId, c, { detail, byFamily: true });
@@ -515,7 +516,7 @@ function YouthStrip({ youthId, elderId }: { youthId: string; elderId: string }) 
   };
   return (
     <div className="flex items-center gap-3 p-4">
-      <span className="grid size-11 place-items-center rounded-full bg-accent-soft font-bold text-accent-ink">{initials(youth.name)}</span>
+      <img src={facePhoto(youth)} alt={`${first} fotoğrafı`} className="size-12 shrink-0 rounded-full object-cover" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{youth.name}</p>
         {pinned === youthId && (
@@ -525,7 +526,7 @@ function YouthStrip({ youthId, elderId }: { youthId: string; elderId: string }) 
         )}
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
           <span className="inline-flex items-center gap-1 whitespace-nowrap">
-            <BadgeCheck className="size-3.5 text-primary" /> Doğrulanmış
+            <BadgeCheck className="size-3.5 text-primary" /> Seviye {tierOf(youth).level} · {tierOf(youth).name}
           </span>
           <span className="inline-flex items-center gap-1 whitespace-nowrap">
             <Star className="size-3 fill-accent text-accent" /> {youth.rating} · {youth.completed} görev

@@ -39,9 +39,9 @@ export const ELDERS: Elder[] = [
 ];
 
 export const YOUTHS: Youth[] = [
-  { id: "y-emre", neighborhoodId: "moda", name: "Emre Aydın", age: 21, school: "Marmara Üni. · İşletme 3. sınıf", coords: [40.9881, 29.0303], rating: 4.9, completed: 37, verified: { ikametgah: false, adliSicil: false } },
-  { id: "y-can", neighborhoodId: "etiler", name: "Can Öztürk", age: 20, school: "Boğaziçi Üni. · Psikoloji 2. sınıf", coords: [41.0842, 29.0418], rating: 4.8, completed: 22, verified: { ikametgah: false, adliSicil: false } },
-  { id: "y-zeynep", neighborhoodId: "davutpasa", name: "Zeynep Arslan", age: 22, school: "YTÜ · Bilgisayar Müh. 4. sınıf", coords: [41.0243, 28.8862], rating: 5.0, completed: 51, verified: { ikametgah: false, adliSicil: false } },
+  { id: "y-emre", neighborhoodId: "moda", name: "Emre Aydın", age: 21, school: "Marmara Üni. · İşletme 3. sınıf", coords: [40.9881, 29.0303], rating: 4.9, completed: 37, trained: true, verified: { kimlik: false, selfie: false, ikametgah: false, adliSicil: false } },
+  { id: "y-can", neighborhoodId: "etiler", name: "Can Öztürk", age: 20, school: "Boğaziçi Üni. · Psikoloji 2. sınıf", coords: [41.0842, 29.0418], rating: 4.8, completed: 22, verified: { kimlik: false, selfie: false, ikametgah: false, adliSicil: false } },
+  { id: "y-zeynep", neighborhoodId: "davutpasa", name: "Zeynep Arslan", age: 22, school: "YTÜ · Bilgisayar Müh. 4. sınıf", coords: [41.0243, 28.8862], rating: 5.0, completed: 51, trained: true, verified: { kimlik: false, selfie: false, ikametgah: false, adliSicil: false } },
 ];
 
 export const MERCHANTS: Merchant[] = [

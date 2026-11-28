@@ -26,6 +26,12 @@ export function trAcc(word: string) {
   return `${word}'${endsWithVowel ? "y" : ""}${v}`;
 }
 
+/** Türkçe yönelme eki: Selin'e, Burak'a, Ayşe'ye */
+export function trDat(word: string) {
+  const { v, endsWithVowel } = trLastVowel(word);
+  return `${word}'${endsWithVowel ? "y" : ""}${v === "i" || v === "ü" ? "e" : "a"}`;
+}
+
 export const tl = (n: number) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
 
 export function ago(ts: number) {
