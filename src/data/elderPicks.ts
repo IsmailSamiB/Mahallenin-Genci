@@ -39,7 +39,6 @@ export const MEDICINE: Pick[] = [
 ];
 
 export const DIGITAL: Pick[] = [
-  { id: "mhrs", label: "Doktor randevusu (MHRS)", item: "MHRS randevusu" },
   { id: "edevlet", label: "e-Devlet şifresi", item: "e-Devlet şifresi" },
   { id: "goruntulu", label: "Görüntülü arama", item: "görüntülü arama" },
   { id: "ayar", label: "Telefon ayarı", item: "telefon ayarı" },

@@ -25,7 +25,7 @@ const ELDER_LABEL: Record<Category, string> = {
 const ELDER_SUB: Record<Category, string> = {
   ilac: "Eczaneden",
   pazar: "Ekmek, su, süt",
-  dijital: "MHRS, e-Devlet",
+  dijital: "Görüntülü arama, e-Devlet",
   refakat: "Sağlık ocağı, hastane",
   poset: "Koli, kargo, market poşeti",
 };
@@ -233,7 +233,7 @@ function Home({
                     key={o.id}
                     className={cn(
                       "flex min-h-[108px] flex-col justify-between rounded-2xl border-2 p-3.5 shadow-card transition-colors",
-                      on ? "border-primary bg-primary-soft text-primary-dark" : "border-line bg-surface",
+                      on ? "select-pop border-primary bg-primary-soft text-primary-dark" : "border-line bg-surface",
                     )}
                   >
                     <button
@@ -442,7 +442,7 @@ function Home({
           aria-label={listening ? "Dinlemeyi bitir" : "Konuşmak için dokunun"}
           className={cn(
             "press relative grid size-[208px] place-items-center rounded-full text-white shadow-float ring-[14px] transition-colors disabled:pointer-events-none disabled:opacity-45",
-            listening ? "bg-primary-dark ring-primary/25" : "bg-primary ring-primary-soft",
+            listening ? "bg-primary-dark ring-primary/25" : "mic-breathe bg-primary ring-primary-soft",
           )}
         >
           {listening && <span className="absolute inset-0 animate-ping rounded-full bg-primary/30 motion-reduce:hidden" />}
@@ -601,8 +601,8 @@ function Status({ task, onDone, onHome }: { task: Task; onDone: () => void; onHo
   if (task.status === "delivered") {
     return (
       <main className="rise flex flex-1 flex-col items-center px-5 pb-8 pt-14 text-center">
-        <div className="grid size-28 place-items-center rounded-full bg-primary-soft text-primary">
-          <Check className="size-16" strokeWidth={2.6} />
+        <div className="success-burst grid size-28 place-items-center rounded-full bg-primary-soft text-primary">
+          <Check className="pop size-16" strokeWidth={2.6} />
         </div>
         <h1 className="mt-6 text-[34px] font-bold">Teslim edildi</h1>
         <p className="mt-2 text-[22px] text-muted">Geçmiş olsun, iyi günler dileriz.</p>
@@ -633,7 +633,7 @@ function Status({ task, onDone, onHome }: { task: Task; onDone: () => void; onHo
                 s.done ? "bg-primary text-white" : i === current ? "bg-accent-soft text-accent-ink ring-4 ring-accent-soft/60" : "bg-sunken text-muted",
               )}
             >
-              {s.done ? <Check className="size-6" strokeWidth={2.6} /> : <span className="text-[18px] font-bold">{i + 1}</span>}
+              {s.done ? <Check className="pop size-6" strokeWidth={2.6} /> : <span className="text-[18px] font-bold">{i + 1}</span>}
             </span>
             <span className={cn("text-[22px]", s.done || i === current ? "font-bold" : "text-muted")}>{s.text}</span>
           </li>
@@ -654,7 +654,7 @@ function Status({ task, onDone, onHome }: { task: Task; onDone: () => void; onHo
           </div>
           {task.faceOk ? (
             <p className="mt-4 flex items-center gap-2 rounded-xl bg-primary-soft px-4 py-3 text-[19px] font-semibold text-primary-dark">
-              <Check className="size-6" /> Kapıdaki kişiyi doğruladınız
+              <Check className="pop size-6" /> Kapıdaki kişiyi doğruladınız
             </p>
           ) : (
             <>

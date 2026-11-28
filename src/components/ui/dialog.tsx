@@ -5,8 +5,8 @@ export function Sheet({ open, onOpenChange, title, children }: { open: boolean; 
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-[1000] bg-text/40" />
-        <D.Content className="fixed inset-x-0 bottom-0 z-[1001] mx-auto max-h-[88vh] max-w-[440px] overflow-y-auto rounded-t-3xl bg-surface p-5 pb-8 text-text shadow-float rise">
+        <D.Overlay className="sheet-overlay fixed inset-0 z-[1000] bg-text/40" />
+        <D.Content className="fixed inset-x-0 bottom-0 z-[1001] mx-auto max-h-[88vh] max-w-[440px] overflow-y-auto rounded-t-3xl bg-surface p-5 pb-8 text-text shadow-float sheet-content">
           <div className="mx-auto -mt-1 mb-3 h-1.5 w-10 rounded-full bg-line" />
           <div className="mb-4 flex items-center justify-between gap-4">
             <D.Title className="text-xl font-bold">{title}</D.Title>

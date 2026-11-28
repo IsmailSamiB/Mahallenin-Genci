@@ -150,7 +150,7 @@ export const SAMPLE_SPEECH: Record<Category, string> = {
   ilac: "Evladım eczaneden tansiyon ilacımı alabilir misin?",
   pazar: "Pazardan biraz domates, meyve, ekmek lazım.",
   poset: "Kargom gelmiş, çok ağır, getirebilir misin?",
-  dijital: "Telefonuma MHRS'den randevu alamıyorum, yardım eder misin?",
+  dijital: "Torunumla görüntülü konuşamıyorum, telefonuma yardım eder misin?",
   refakat: "Doktora gideceğim, bana eşlik edebilir misin?",
 };
 
