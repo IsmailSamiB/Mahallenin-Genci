@@ -354,7 +354,7 @@ function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Ta
   ];
   return (
     <main className="rise pb-6">
-      <section className="rounded-b-[28px] bg-primary-dark px-5 pb-5 pt-6 text-white">
+      <section className="rounded-b-[28px] bg-[#2b6f52] px-5 pb-5 pt-6 text-white">
         <div className="flex items-center gap-3">
           <Link to="/genc/profil" aria-label="Profil" className="grid size-11 place-items-center rounded-full bg-white/15 text-[15px] font-bold">
             {me.name.split(" ").map((p) => p[0]).join("")}
@@ -415,10 +415,10 @@ function Home({ me, hasActive, go }: { me: Youth; hasActive: boolean; go: (t: Ta
               <Footprints className="size-8" />
             </span>
           </button>
-          <button onClick={() => go("cuzdan")} className="press flex min-h-[124px] flex-col justify-between rounded-2xl bg-primary p-4 text-left text-white">
+          <button onClick={() => go("cuzdan")} className="press flex min-h-[124px] flex-col justify-between rounded-2xl bg-[#d9eee2] p-4 text-left text-[#164d35]">
             <span className="text-[20px] font-bold leading-tight">Ödüllerim</span>
             <span className="flex items-end justify-between">
-              <span className="text-[14px] text-white/90">{wallet.couponIds.length} kupon</span>
+              <span className="text-[14px] text-[#164d35]/85">{wallet.couponIds.length} kupon</span>
               <Gift className="size-8" />
             </span>
           </button>
@@ -678,7 +678,7 @@ function WalletView({ me }: { me: Youth }) {
         </Link>
       </div>
 
-      <section className="mt-4 rounded-2xl bg-primary-dark px-4 pb-3 pt-4 text-white">
+      <section className="mt-4 rounded-2xl bg-[#2b6f52] px-4 pb-3 pt-4 text-white">
         <h1 className="text-[14px] text-white/80 first-letter:uppercase">{month} kazancın</h1>
         <div className="mt-1 flex items-center justify-between gap-2">
           <p className="text-[32px] font-bold leading-none tracking-tight">{tl(wallet.cash)}</p>

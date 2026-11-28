@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, BadgeCheck, Check, ChevronRight, LogOut, Mic, Phone, ShieldCheck, Volume2, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BadgeCheck, Check, ChevronRight, LogOut, Mic, Minus, Phone, Plus, ShieldCheck, Volume2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CatIcon } from "@/components/category";
 import { Plate } from "@/components/Plate";
@@ -10,7 +10,7 @@ import { useApp } from "@/store/useApp";
 import { listenSmart, say, sayText, stopSpeaking, usesWhisper, type ListenPhase } from "@/lib/voice";
 import { onWhisperProgress, preloadWhisper } from "@/lib/stt";
 import { PLACE_KINDS, intentFromPicks, understand, type Intent } from "@/lib/intent";
-import { DIGITAL, HEALTH, HEAVY, KIND_LABEL, MEDICINE, PICK_TITLE, SHOPPING, type HealthPlace, type Pick } from "@/data/elderPicks";
+import { DIGITAL, HEALTH, HEAVY, KIND_LABEL, MEDICINE, PICK_TITLE, SHOPPING, fmtQty, type HealthPlace, type Pick } from "@/data/elderPicks";
 import { distKm } from "@/lib/utils";
 import { cn, greeting } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ const ELDER_SUB: Record<Category, string> = {
   pazar: "Ekmek, su, süt",
   dijital: "MHRS, e-Devlet",
   refakat: "Sağlık ocağı, hastane",
-  poset: "Su, koli, damacana",
+  poset: "Koli, kargo, market poşeti",
 };
 const CONFIRM_Q: Record<Category, string> = {
   ilac: "Eczaneden ilacınızı alalım mı?",
@@ -36,12 +36,15 @@ const CONFIRM_Q: Record<Category, string> = {
   refakat: "Size eşlik edecek bir genç gelsin mi?",
 };
 
+const ELDER_MAX_ACTIVE = 2;
+
 export default function ElderApp() {
   const neighborhoodId = useApp((s) => s.neighborhoodId);
   const elder = ELDERS.find((e) => e.neighborhoodId === neighborhoodId && e.familyName) ?? ELDERS[0];
   const tasks = useApp((s) => s.tasks);
   const [seen, setSeen] = useState<string[]>([]);
   const [browsing, setBrowsing] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -49,10 +52,17 @@ export default function ElderApp() {
     return () => clearInterval(id);
   }, []);
 
-  const active = useMemo(
-    () => tasks.find((t) => t.elderId === elder.id && (t.status !== "delivered" || (!seen.includes(t.id) && now - t.updatedAt < 1000 * 60 * 10))),
+  const pendingList = useMemo(
+    () => tasks.filter((t) => t.elderId === elder.id && t.status !== "delivered"),
+    [tasks, elder.id],
+  );
+
+  const deliveredRecent = useMemo(
+    () => tasks.find((t) => t.elderId === elder.id && t.status === "delivered" && !seen.includes(t.id) && now - t.updatedAt < 1000 * 60 * 10),
     [tasks, elder.id, seen, now],
   );
+
+  const active = deliveredRecent ?? pendingList.find((t) => t.id === selectedId) ?? pendingList[0];
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg font-legible text-[20px] leading-snug">
@@ -65,9 +75,15 @@ export default function ElderApp() {
           askida={elder.askida}
           family={elder.familyName}
           familyRelation={elder.familyRelation}
-          pending={active && active.status !== "delivered" ? active : undefined}
-          onPending={() => setBrowsing(false)}
-          onCreated={() => setBrowsing(false)}
+          pendingList={pendingList}
+          onSelectPending={(id) => {
+            setSelectedId(id);
+            setBrowsing(false);
+          }}
+          onCreated={(id) => {
+            setSelectedId(id);
+            setBrowsing(false);
+          }}
         />
       )}
     </div>
@@ -80,8 +96,8 @@ function Home({
   askida,
   family,
   familyRelation,
-  pending,
-  onPending,
+  pendingList,
+  onSelectPending,
   onCreated,
 }: {
   elderId: string;
@@ -89,15 +105,15 @@ function Home({
   askida: boolean;
   family?: string;
   familyRelation?: string;
-  pending?: Task;
-  onPending: () => void;
-  onCreated: () => void;
+  pendingList: Task[];
+  onSelectPending: (taskId: string) => void;
+  onCreated: (taskId: string) => void;
 }) {
   const createTask = useApp((s) => s.createTask);
   const requestCallback = useApp((s) => s.requestCallback);
   const [called, setCalled] = useState(false);
   const [mode, setMode] = useState<"idle" | "listening" | "pick" | "confirm">("idle");
-  const [picked, setPicked] = useState<string[]>([]);
+  const [pickedQty, setPickedQty] = useState<Record<string, number>>({});
   const [heard, setHeard] = useState("");
   const [cat, setCat] = useState<Category | null>(null);
   const [hint, setHint] = useState("");
@@ -114,19 +130,26 @@ function Home({
 
   const [intent, setIntent] = useState<Intent | null>(null);
 
+  const atLimit = pendingList.length >= ELDER_MAX_ACTIVE;
+
   const toConfirm = (c: Category, text: string, it: Intent | null = null) => {
     setCat(c);
     setHeard(text);
     setIntent(it);
     setMode("confirm");
-    // Söylenenden özel bir soru çıktıysa onu oku ("Fırından ekmek alalım mı?"), yoksa hazır ses kaydı
-    if (it && it.question !== CONFIRM_Q[c]) sayText(it.question);
-    else say(`onay_${c}` as const);
+    if (pendingList.some((t) => t.category === c)) {
+      sayText("Bu türde açık bir talebiniz zaten var. Yanlışlıkla dokunmadıysanız tekrar onaylayabilirsiniz.");
+    } else if (it && it.question !== CONFIRM_Q[c]) {
+      sayText(it.question);
+    } else {
+      say(`onay_${c}` as const);
+    }
   };
 
   const openPick = (c: Category) => {
+    if (atLimit) return;
     setCat(c);
-    setPicked([]);
+    setPickedQty({});
     setHint("");
     setMode("pick");
   };
@@ -199,30 +222,88 @@ function Home({
 
         {cat === "pazar" && (
           <>
-            <p className="mt-2 text-[19px] text-muted">Birden fazla seçebilirsiniz.</p>
+            <p className="mt-2 text-[19px] text-muted">Alınacakları seçin, miktarını ayarlayın.</p>
             <div className="mt-5 grid grid-cols-2 gap-3">
               {SHOPPING.map((o) => {
-                const on = picked.includes(o.item);
+                const qty = pickedQty[o.id];
+                const on = qty !== undefined;
                 return (
-                  <button
+                  <div
                     key={o.id}
-                    aria-pressed={on}
-                    onClick={() => setPicked((p) => (on ? p.filter((x) => x !== o.item) : [...p, o.item]))}
                     className={cn(
-                      "press flex min-h-[84px] items-center justify-between gap-2 rounded-2xl border-2 px-5 text-left text-[24px] font-bold shadow-card",
+                      "flex min-h-[108px] flex-col justify-between rounded-2xl border-2 p-3.5 shadow-card transition-colors",
                       on ? "border-primary bg-primary-soft text-primary-dark" : "border-line bg-surface",
                     )}
                   >
-                    {o.label}
-                    {on && <Check className="size-7 shrink-0" strokeWidth={3} />}
-                  </button>
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() =>
+                        setPickedQty((p) => {
+                          if (on) {
+                            const next = { ...p };
+                            delete next[o.id];
+                            return next;
+                          }
+                          return { ...p, [o.id]: o.defaultQty };
+                        })
+                      }
+                      className="press flex w-full items-center justify-between gap-2 text-left text-[22px] font-bold"
+                    >
+                      <span>{o.label}</span>
+                      {on && <Check className="size-6 shrink-0" strokeWidth={3} />}
+                    </button>
+                    {on ? (
+                      <div className="mt-2 flex items-center justify-between gap-1 rounded-xl bg-surface/90 p-1">
+                        <button
+                          type="button"
+                          aria-label={`${o.label} miktarını azalt`}
+                          onClick={() =>
+                            setPickedQty((p) => {
+                              const nextVal = Math.round((qty - o.step) * 10) / 10;
+                              if (nextVal <= 0) {
+                                const copy = { ...p };
+                                delete copy[o.id];
+                                return copy;
+                              }
+                              return { ...p, [o.id]: nextVal };
+                            })
+                          }
+                          className="press grid size-11 place-items-center rounded-lg bg-sunken text-text"
+                        >
+                          <Minus className="size-5" />
+                        </button>
+                        <span className="text-[17px] font-bold">{fmtQty(qty, o.unit)}</span>
+                        <button
+                          type="button"
+                          aria-label={`${o.label} miktarını artır`}
+                          onClick={() => setPickedQty((p) => ({ ...p, [o.id]: Math.round((qty + o.step) * 10) / 10 }))}
+                          className="press grid size-11 place-items-center rounded-lg bg-primary text-white"
+                        >
+                          <Plus className="size-5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="mt-1 text-[16px] text-muted">{fmtQty(o.defaultQty, o.unit)}</span>
+                    )}
+                  </div>
                 );
               })}
             </div>
             <div className="mt-auto pt-6">
-              <Button size="xl" className="h-[80px] w-full text-[26px]" disabled={!picked.length} onClick={() => choose("pazar", picked)}>
-                {picked.length ? `Devam (${picked.length})` : "Seçim yapın"}
-              </Button>
+              {(() => {
+                const selected = SHOPPING.filter((o) => pickedQty[o.id] !== undefined);
+                return (
+                  <Button
+                    size="xl"
+                    className="h-[80px] w-full text-[26px]"
+                    disabled={!selected.length}
+                    onClick={() => choose("pazar", selected.map((o) => `${fmtQty(pickedQty[o.id], o.unit)} ${o.item}`))}
+                  >
+                    {selected.length ? `Devam (${selected.length})` : "En az 1 ürün seçin"}
+                  </Button>
+                );
+              })()}
             </div>
           </>
         )}
@@ -259,11 +340,21 @@ function Home({
   }
 
   if (mode === "confirm" && cat) {
+    const isDuplicate = pendingList.some((t) => t.category === cat);
     return (
       <main className="rise flex flex-1 flex-col px-5 pb-8 pt-10">
         <CatIcon c={cat} size="xl" />
         {heard && !intent?.items.length && <p className="mt-6 text-[20px] italic text-muted">“{heard}”</p>}
         <h1 className="mt-3 text-[32px] font-bold leading-tight">{intent?.question ?? CONFIRM_Q[cat]}</h1>
+        {isDuplicate && (
+          <div role="alert" className="mt-5 flex items-start gap-3 rounded-2xl border border-accent/30 bg-accent-soft p-5 text-accent-ink">
+            <AlertTriangle className="mt-0.5 size-7 shrink-0" />
+            <p className="text-[19px]">
+              <strong>Bu türde açık bir talebiniz zaten var.</strong> Yanlışlıkla dokunmadıysanız ikinci bir{" "}
+              {ELDER_LABEL[cat].toLocaleLowerCase("tr-TR")} talebi daha açabilirsiniz.
+            </p>
+          </div>
+        )}
         <div className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card">
           <ShieldCheck className="mt-0.5 size-7 shrink-0 text-primary" />
           <p className="text-[19px]">
@@ -281,9 +372,9 @@ function Home({
         <div className="mt-auto grid gap-3 pt-8">
           <Button
             size="xl"
-            className="h-[84px] text-[28px]"
+            className="h-[84px] text-[26px]"
             onClick={() => {
-              createTask(elderId, cat, {
+              const created = createTask(elderId, cat, {
                 spoken: heard || undefined,
                 title: intent?.title,
                 detail: intent?.detail,
@@ -291,10 +382,10 @@ function Home({
               });
               say("alindi");
               setMode("idle");
-              onCreated();
+              onCreated(created.id);
             }}
           >
-            <Check className="size-9" strokeWidth={2.6} /> Evet, istiyorum
+            <Check className="size-9" strokeWidth={2.6} /> {isDuplicate ? "Evet, ikinci kez istiyorum" : "Evet, istiyorum"}
           </Button>
           <Button size="xl" variant="soft" onClick={() => setMode("idle")}>
             Vazgeç
@@ -305,15 +396,24 @@ function Home({
   }
 
   const listening = mode === "listening";
-  const pendingBanner = pending && (
-    <button onClick={onPending} className="press mt-4 flex w-full items-center gap-4 rounded-2xl bg-primary p-4 text-left text-white">
-      <CatIcon c={pending.category} size="md" className="bg-white/95" />
-      <span className="flex-1">
-        <span className="block text-[20px] font-bold leading-tight">{pending.title}</span>
-        <span className="text-[17px] text-white/90">Talebiniz sürüyor, durumu görün</span>
-      </span>
-      <ChevronRight className="size-7" />
-    </button>
+  const pendingBanner = pendingList.length > 0 && (
+    <div className="mt-4 grid gap-2.5">
+      {pendingList.map((p) => (
+        <button key={p.id} onClick={() => onSelectPending(p.id)} className="press flex w-full items-center gap-4 rounded-2xl bg-primary p-4 text-left text-white">
+          <CatIcon c={p.category} size="md" className="bg-white/95" />
+          <span className="flex-1">
+            <span className="block text-[20px] font-bold leading-tight">{p.title}</span>
+            <span className="text-[17px] text-white/90">Talebiniz sürüyor, durumu görün</span>
+          </span>
+          <ChevronRight className="size-7" />
+        </button>
+      ))}
+      {atLimit && (
+        <p role="status" className="rounded-2xl border border-accent/25 bg-accent-soft px-4 py-3 text-[18px] text-accent-ink">
+          <strong>En fazla {ELDER_MAX_ACTIVE} aktif talebiniz olabilir.</strong> Biri tamamlandığında veya iptal edildiğinde yenisini isteyebilirsiniz.
+        </p>
+      )}
+    </div>
   );
 
   return (
@@ -336,10 +436,11 @@ function Home({
 
       <div className="mt-6 flex flex-col items-center">
         <button
+          disabled={atLimit}
           onClick={() => (listening ? stopRef.current() : startMic())}
           aria-label={listening ? "Dinlemeyi bitir" : "Konuşmak için dokunun"}
           className={cn(
-            "press relative grid size-[208px] place-items-center rounded-full text-white shadow-float ring-[14px] transition-colors",
+            "press relative grid size-[208px] place-items-center rounded-full text-white shadow-float ring-[14px] transition-colors disabled:pointer-events-none disabled:opacity-45",
             listening ? "bg-primary-dark ring-primary/25" : "bg-primary ring-primary-soft",
           )}
         >
@@ -389,7 +490,12 @@ function Home({
       <p className="mb-3 mt-8 text-[18px] font-bold text-muted">Ya da seçin</p>
       <div className="grid grid-cols-2 gap-3">
         {(["ilac", "pazar", "dijital", "refakat"] as Category[]).map((c) => (
-          <button key={c} onClick={() => openPick(c)} className="press flex min-h-[150px] flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-card text-left">
+          <button
+            key={c}
+            disabled={atLimit}
+            onClick={() => openPick(c)}
+            className="press flex min-h-[150px] flex-col justify-between rounded-2xl border border-line bg-surface p-5 text-left shadow-card disabled:pointer-events-none disabled:opacity-45"
+          >
             <CatIcon c={c} size="lg" />
             <span>
               <span className="block text-[23px] font-bold leading-tight">{ELDER_LABEL[c]}</span>
@@ -397,7 +503,11 @@ function Home({
             </span>
           </button>
         ))}
-        <button onClick={() => openPick("poset")} className="press col-span-2 flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card text-left">
+        <button
+          disabled={atLimit}
+          onClick={() => openPick("poset")}
+          className="press col-span-2 flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 text-left shadow-card disabled:pointer-events-none disabled:opacity-45"
+        >
           <CatIcon c="poset" size="lg" />
           <span className="flex-1">
             <span className="block text-[23px] font-bold leading-tight">{ELDER_LABEL.poset}</span>
