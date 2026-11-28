@@ -22,12 +22,30 @@ function Phone({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Ekranın herhangi bir yerine dokununca bildirimler kapanır */
+/** Ekranın herhangi bir yerine dokununca bildirimler kapanır (kaydırınca kapanmaz) */
 function DismissOnTap() {
   useEffect(() => {
-    const close = () => toast.dismiss();
-    document.addEventListener("pointerdown", close, true);
-    return () => document.removeEventListener("pointerdown", close, true);
+    let down: { x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      down = { x: e.clientX, y: e.clientY };
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!down) return;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      down = null;
+      if (moved < 8) toast.dismiss();
+    };
+    const onCancel = () => {
+      down = null;
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("pointerup", onUp, true);
+    document.addEventListener("pointercancel", onCancel, true);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("pointerup", onUp, true);
+      document.removeEventListener("pointercancel", onCancel, true);
+    };
   }, []);
   return null;
 }
@@ -59,11 +77,12 @@ export default function App() {
       </Routes>
       <DismissOnTap />
       <Toaster
-        position="top-center"
-        style={{ ["--width" as string]: "min(412px, calc(100vw - 28px))" }}
+        position="top-right"
+        style={{ ["--width" as string]: "min(360px, calc(100vw - 28px))" }}
         duration={3000}
         gap={8}
-        offset={14}
+        offset={{ top: 64, right: 14 }}
+        mobileOffset={{ top: 64, right: 14 }}
         icons={{
           success: <CircleCheck className="size-5 text-primary" />,
           error: <CircleAlert className="size-5 text-rose" />,

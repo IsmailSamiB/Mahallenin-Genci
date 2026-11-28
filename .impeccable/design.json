@@ -4,23 +4,23 @@
   "title": "Design System: Mahallenin Genci",
   "extensions": {
     "colorMeta": {
-      "enamel-blue": {
+      "mahalle-green": {
         "role": "primary",
-        "displayName": "Calm Bosphorus Slate",
-        "canonical": "#2b5c8f",
-        "tonalRamp": ["#0d1f33", "#15304d", "#1e4369", "#2b5c8f", "#4b7eb3", "#84abd3", "#c3d8ee", "#e7f0f8"]
+        "displayName": "Mahalle Green",
+        "canonical": "#1f7a4d",
+        "tonalRamp": ["#0a2e1c", "#10462b", "#165c3a", "#1f7a4d", "#3c9a6c", "#74bd99", "#b5dec9", "#e2f1e7"]
       },
-      "soft-bosphorus": {
+      "terracotta-accent": {
         "role": "secondary",
-        "displayName": "Soft Sky Blue",
-        "canonical": "#3d76ab",
-        "tonalRamp": ["#102436", "#193854", "#234d75", "#3d76ab", "#6498c7", "#95bce0", "#c7dff4", "#e6f2fb"]
+        "displayName": "Terracotta Brick",
+        "canonical": "#b84a18",
+        "tonalRamp": ["#4a1c08", "#732c0d", "#9a4318", "#b84a18", "#d9622b", "#e89268", "#f4c2a8", "#fbe8de"]
       },
-      "metro-green": {
+      "enamel-plate": {
         "role": "tertiary",
-        "displayName": "Metro Market Green",
-        "canonical": "#0b6e3f",
-        "tonalRamp": ["#042b18", "#074728", "#0b6e3f", "#148f54", "#3cb078", "#7fd1a8", "#bce8d2", "#dff3e8"]
+        "displayName": "Istanbul Enamel Plate Blue",
+        "canonical": "#1d4a96",
+        "tonalRamp": ["#0b1e40", "#133266", "#1d4a96", "#3767b5", "#658fd1", "#9bb8e6", "#cdddf5", "#e8f0fc"]
       },
       "limestone-paper": {
         "role": "neutral",
@@ -52,20 +52,20 @@
   },
   "components": [
     {
-      "name": "Primary Enamel Button",
+      "name": "Primary Green Button",
       "kind": "button",
       "refersTo": "button-primary",
       "description": "Birincil görev kabul, onay ve kaydetme aksiyonu.",
       "html": "<button class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg><span>Turu kabul et · ₺280</span></button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: none; border-radius: 12px; background: var(--color-primary, #1f4fa0); color: #ffffff; font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color 0.12s ease, transform 0.12s ease; } .ds-btn-primary:hover { background: var(--color-primary-dark, #143670); } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-accent, #b93f1b); outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(1px); }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: none; border-radius: 12px; background: var(--color-primary, #1f7a4d); color: #ffffff; font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color 0.12s ease, transform 0.12s ease; } .ds-btn-primary:hover { background: var(--color-primary-dark, #165c3a); } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-accent, #b84a18); outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(1px); }"
     },
     {
-      "name": "Soft Bosphorus Accent Button",
+      "name": "Terracotta Accent Button",
       "kind": "button",
       "refersTo": "button-accent",
-      "description": "Yumuşak Boğaz mavisi Askıda Destek ve dayanışma çağrısı.",
-      "html": "<button class=\"ds-btn-accent\"><span>1 görev askıya bırak · ₺100</span></button>",
-      "css": ".ds-btn-accent { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: none; border-radius: 12px; background: var(--color-accent, #3a71a6); color: #ffffff; font-weight: 600; font-size: 15px; cursor: pointer; transition: filter 0.12s ease, transform 0.12s ease; } .ds-btn-accent:hover { filter: brightness(0.94); } .ds-btn-accent:focus-visible { outline: 3px solid var(--color-primary, #1f4fa0); outline-offset: 2px; } .ds-btn-accent:active { transform: translateY(1px); }"
+      "description": "Kiremit vurgulu Hediye Görev ve dayanışma çağrısı.",
+      "html": "<button class=\"ds-btn-accent\"><span>1 görev hediye et · ₺100</span></button>",
+      "css": ".ds-btn-accent { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: none; border-radius: 12px; background: var(--color-accent, #b84a18); color: #ffffff; font-weight: 600; font-size: 15px; cursor: pointer; transition: filter 0.12s ease, transform 0.12s ease; } .ds-btn-accent:hover { filter: brightness(0.94); } .ds-btn-accent:focus-visible { outline: 3px solid var(--color-primary, #1f7a4d); outline-offset: 2px; } .ds-btn-accent:active { transform: translateY(1px); }"
     },
     {
       "name": "Enamel Door Plate",
@@ -89,7 +89,7 @@
       "refersTo": "card-surface",
       "description": "e-Devlet belge doğrulama barkod alanı.",
       "html": "<input class=\"ds-input-code\" value=\"IKM-4F2A-91C7\" aria-label=\"Barkod numarası\" />",
-      "css": ".ds-input-code { height: 48px; padding: 0 16px; border: 1px solid #dedad0; border-radius: 12px; background: #eeece6; color: #1b1d22; font-family: ui-monospace, monospace; font-size: 14px; letter-spacing: 0.06em; outline: none; } .ds-input-code:focus { box-shadow: 0 0 0 2px #1f4fa0; background: #ffffff; }"
+      "css": ".ds-input-code { height: 48px; padding: 0 16px; border: 1px solid #dedad0; border-radius: 12px; background: #eeece6; color: #1b1d22; font-family: ui-monospace, monospace; font-size: 14px; letter-spacing: 0.06em; outline: none; } .ds-input-code:focus { box-shadow: 0 0 0 2px #1f7a4d; background: #ffffff; }"
     }
   ],
   "narrative": {

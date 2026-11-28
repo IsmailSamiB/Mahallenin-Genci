@@ -1,7 +1,7 @@
-import { Gift, Store } from "lucide-react";
+import { Gift, Package, Store } from "lucide-react";
 import { AppBar } from "@/components/AppBar";
 import { Map, type Pin } from "@/components/Map";
-import { Badge, List } from "@/components/ui/card";
+import { Badge, List, SectionTitle } from "@/components/ui/card";
 import { MERCHANTS, NEIGHBORHOODS } from "@/data/seed";
 import { useApp } from "@/store/useApp";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,9 @@ export default function Esnaf() {
   const setNb = useApp((s) => s.setNeighborhood);
   const n = NEIGHBORHOODS.find((x) => x.id === nb) ?? NEIGHBORHOODS[0];
   const shops = MERCHANTS.filter((m) => m.neighborhoodId === n.id);
-  const pins: Pin[] = shops.map((m) => ({ pos: m.coords, kind: "shop" }));
+  const supporters = shops.filter((m) => m.supporter);
+  const dropoffs = shops.filter((m) => !m.supporter);
+  const pins: Pin[] = supporters.map((m) => ({ pos: m.coords, kind: "shop", popup: m.name }));
 
   return (
     <div className="min-h-dvh bg-bg pb-10">
@@ -36,10 +38,10 @@ export default function Esnaf() {
         </div>
         <Map center={n.center} pins={pins} className="mt-4 h-44 overflow-hidden rounded-2xl border border-line" />
         <p className="mt-4 text-sm text-muted">
-          {n.loc} {shops.filter((s) => s.supporter).length} esnaf, yaşlılara yardım eden gençlere ödül veriyor; karşılığında mahallede "Destekçi Esnaf" görünürlüğü kazanıyor.
+          {n.loc} {supporters.length} esnaf, yaşlılara yardım eden gençlere ödül veriyor; karşılığında mahallede "Destekçi Esnaf" görünürlüğü kazanıyor.
         </p>
         <List className="mt-3">
-          {shops.map((m) => (
+          {supporters.map((m) => (
             <div key={m.id} className="flex items-start gap-3 px-4 py-3.5">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-green-soft text-green">
                 <Store className="size-5" />
@@ -47,7 +49,7 @@ export default function Esnaf() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <p className="truncate font-semibold">{m.name}</p>
-                  {m.supporter && <Badge tone="green">Destekçi</Badge>}
+                  <Badge tone="green">Destekçi</Badge>
                 </div>
                 <p className="text-[13px] text-muted">{m.kind}</p>
                 {m.offer ? (
@@ -55,12 +57,30 @@ export default function Esnaf() {
                     <Gift className="size-3.5 shrink-0" /> Gence: {m.offer}
                   </p>
                 ) : (
-                  m.supporter && <p className="mt-1 text-[13px] text-muted">Görünürlük ve teslim noktası ortağı</p>
+                  <p className="mt-1 text-[13px] text-muted">Görünürlük ve teslim noktası ortağı</p>
                 )}
               </div>
             </div>
           ))}
         </List>
+        {dropoffs.length > 0 && (
+          <div className="mt-6">
+            <SectionTitle>Teslim noktası</SectionTitle>
+            <List>
+              {dropoffs.map((m) => (
+                <div key={m.id} className="flex items-start gap-3 px-4 py-3.5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sunken text-muted">
+                    <Package className="size-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{m.name}</p>
+                    <p className="text-[13px] text-muted">{m.kind} · Koli ve ağır poşet teslim noktası</p>
+                  </div>
+                </div>
+              ))}
+            </List>
+          </div>
+        )}
       </div>
     </div>
   );

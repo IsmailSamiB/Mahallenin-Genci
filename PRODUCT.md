@@ -8,7 +8,7 @@ web
 
 ## Users
 
-1. **Yaşlı Birey (65+ yaş):** Yalnız yaşayan veya günlük dış işlerinde desteğe ihtiyaç duyan mahalle sakinleri. Karmaşık formlar yerine tek bir büyük sesli komut düğmesiyle veya dev kategori kartlarıyla ilaç, semt pazarı, ağır poşet/kargo, dijital yardım (MHRS, e-Devlet, telefon ayarı) ve kısa refakat talebi açar. Maddi durumu kısıtlı olanlar Askıda Destek Havuzu üzerinden ücretsiz hizmet alır; kapıda nakit para alışverişi yapmaz.
+1. **Yaşlı Birey (65+ yaş):** Yalnız yaşayan veya günlük dış işlerinde desteğe ihtiyaç duyan mahalle sakinleri. Karmaşık formlar yerine tek bir büyük sesli komut düğmesiyle veya dev kategori kartlarıyla ilaç, semt pazarı, ağır poşet/kargo, dijital yardım (MHRS, e-Devlet, telefon ayarı) ve kısa refakat talebi açar. Maddi durumu kısıtlı olanlar Hediye Görev Havuzu üzerinden ücretsiz hizmet alır; kapıda nakit para alışverişi yapmaz.
 2. **Uzaktaki Aile / Çocuk:** Farklı ilde veya ülkede yaşayan yetişkin çocuklar. Ebeveynleri adına haftalık rutin görevler ve tek kullanımlık sanal kart harcama limitleri tanımlar, canlı harita üzerinden gencin durumunu izler, teslimat fotoğrafını ve kasa fişini görür, memnun kaldığı genci "Mahallemin Genci" olarak sabitler.
 3. **Mahalle Genci (18–25 yaş):** Kampüs ve öğrenci yurtları çevresindeki mahallelerde yaşayan üniversite öğrencileri ve gençler. e-Devlet barkodlu yerleşim yeri ve adli sicil doğrulamasını tamamladıktan sonra ders/iş aralarında yürüme mesafesindeki birleştirilmiş mahalle turlarını kabul eder; nakit gelir, destekçi mahalle esnafından ürün/kupon ödülleri ve burs/sosyal sorumluluk puanı kazanır.
 
@@ -18,7 +18,7 @@ Mahallenin Genci, hızlı market kuryelerinin çözemediği reçeteli ilaç, sem
 
 ## Positioning
 
-Standart hızlı teslimat uygulamaları yalnızca depodan paketli market ürünü taşır; gönüllülük dernekleri ise süreklilik ve gelir modeli sunamaz. Mahallenin Genci, aynı mahalledeki 3–4 talebi tek yürüyüş turunda birleştiren operasyon modeli, e-Devlet barkodlu ikametgah + adli sicil doğrulaması, sıfır nakit (tek kullanımlık limitli sanal kart), teslimat anında otomatik KVKK veri silme mekanizması ve Gümüş Ekonomi odaklı çok kanallı gelir modeliyle (Aile Bakım aboneliği, Askıda Destek KSS havuzu, mahalle esnafı ödül ağı, hedefli marka kuponları) ayrışır.
+Standart hızlı teslimat uygulamaları yalnızca depodan paketli market ürünü taşır; gönüllülük dernekleri ise süreklilik ve gelir modeli sunamaz. Mahallenin Genci, aynı mahalledeki 3–4 talebi tek yürüyüş turunda birleştiren operasyon modeli, e-Devlet barkodlu ikametgah + adli sicil doğrulaması, sıfır nakit (tek kullanımlık limitli sanal kart), teslimat anında otomatik KVKK veri silme mekanizması ve Gümüş Ekonomi odaklı çok kanallı gelir modeliyle (Aile Bakım aboneliği, Hediye Görev KSS havuzu, mahalle esnafı ödül ağı, hedefli marka kuponları) ayrışır.
 
 ## Operating Context
 
@@ -51,7 +51,7 @@ Standart hızlı teslimat uygulamaları yalnızca depodan paketli market ürün�
 
 1. **Yaşlıya sıfır bilişsel ve finansal sürtünme:** Yaşlı birey form doldurmaz, fiyat hesaplamaz ve kapıda cüzdan çıkarmaz.
 2. **Güven sözle değil mekanizmayla kurulur:** e-Devlet ikametgah + adli sicil kontrolü, 4 haneli kapı kodu, sanal kart limiti ve teslimatta silinen açık adres arayüzün görünür parçalarıdır.
-3. **Hayır işi değil, adil yerel ekonomi:** İhtiyaç sahibi yaşlı ücretsiz destek alırken bile işi yapan genç ücretini Askıda Destek Havuzu'ndan eksiksiz alır; mahalle esnafı görünürlük karşılığında genci ödüllendirir.
+3. **Hayır işi değil, adil yerel ekonomi:** İhtiyaç sahibi yaşlı ücretsiz destek alırken bile işi yapan genç ücretini Hediye Görev Havuzu'ndan eksiksiz alır; mahalle esnafı görünürlük karşılığında genci ödüllendirir.
 4. **Tek yürüyüşte çoklu etki:** Dağınık tekil kurye çağrıları yerine aynı sokaktaki işler planlı mahalle turlarında birleştirilir.
 
 ## Accessibility & Inclusion

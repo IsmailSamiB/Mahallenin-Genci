@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { BadgeCheck, CalendarClock, Check, ChevronRight, Gift, HandHeart, Pin, Plus, ShieldCheck, Star } from "lucide-react";
+import { BadgeCheck, CalendarClock, Check, ChevronRight, Gift, HandHeart, Pin, Plus, ShieldCheck, Star, Trash2, X } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { Map, type Pin as MapPin } from "@/components/Map";
+import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, List, SectionTitle } from "@/components/ui/card";
 import { Sheet } from "@/components/ui/dialog";
 import { ConfirmSheet } from "@/components/ui/confirm";
 import { CatIcon } from "@/components/category";
 import { CATEGORY, COUPONS, ELDERS, MERCHANTS, NEIGHBORHOODS } from "@/data/seed";
-import type { Category, LatLng, Task } from "@/data/types";
+import type { Category, Coupon, LatLng, Routine, Task } from "@/data/types";
 import { useApp } from "@/store/useApp";
 import { ago, cn, tl } from "@/lib/utils";
 
@@ -18,16 +20,40 @@ type Tab = "bugun" | "rutin" | "hesap";
 const initials = (n: string) => n.split(" ").map((p) => p[0]).join("");
 
 export default function FamilyApp() {
+  const [params, setParams] = useSearchParams();
   const neighborhoodId = useApp((s) => s.neighborhoodId);
   const elder = ELDERS.find((e) => e.neighborhoodId === neighborhoodId && e.familyName) ?? ELDERS[0];
   const nb = NEIGHBORHOODS.find((n) => n.id === elder.neighborhoodId)!;
   const active = useApp((s) => s.tasks).find((t) => t.elderId === elder.id && t.status !== "delivered");
-  const [tab, setTab] = useState<Tab>("bugun");
+  const paramTab = params.get("tab");
+  const validParamTab: Tab | null = paramTab === "rutin" || paramTab === "hesap" || paramTab === "bugun" ? paramTab : null;
+  const [localTab, setLocalTab] = useState<Tab>("bugun");
+  const tab: Tab = validParamTab ?? localTab;
+  const focusYouth = params.get("focus") === "genc";
+
+  useEffect(() => {
+    if (focusYouth && tab === "bugun") {
+      requestAnimationFrame(() => {
+        document.getElementById("mahallemin-genci")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+  }, [focusYouth, tab]);
+
+  const selectTab = (next: Tab) => {
+    setLocalTab(next);
+    if (params.has("tab") || params.has("focus")) {
+      setParams({}, { replace: true });
+    }
+  };
 
   return (
     <div className="min-h-dvh bg-bg pb-10 text-[15px]">
       <header className="px-5 pt-5">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between">
+          <Logo />
+          <Link to="/aile/profil" aria-label="Profil" className="grid size-10 place-items-center rounded-full bg-text text-sm font-bold text-surface">{elder.familyName?.[0]}</Link>
+        </div>
+        <div className="mt-6 flex items-center gap-3">
           <span className="relative grid size-14 place-items-center rounded-full bg-accent-ink text-lg font-bold text-white">
             {initials(elder.name)}
             <span className={cn("absolute bottom-0 right-0 size-4 rounded-full border-[3px] border-bg", active ? "bg-accent" : "bg-primary")} />
@@ -38,7 +64,6 @@ export default function FamilyApp() {
               {active ? "Şu an bir destek sürüyor" : "Evde · her şey yolunda"} · {nb.name.split(" ·")[0]}
             </p>
           </div>
-          <Link to="/aile/profil" aria-label="Profil" className="ml-auto grid shrink-0 size-10 place-items-center rounded-full bg-text text-sm font-bold text-surface">{elder.familyName?.[0]}</Link>
         </div>
         <div role="tablist" className="mt-6 flex gap-1 rounded-full bg-sunken p-1">
           {(
@@ -52,8 +77,8 @@ export default function FamilyApp() {
               key={id}
               role="tab"
               aria-selected={tab === id}
-              onClick={() => setTab(id)}
-              className={cn("h-9 flex-1 rounded-full text-[14px] font-semibold transition-colors", tab === id ? "bg-surface text-text shadow-card" : "text-muted")}
+              onClick={() => selectTab(id)}
+              className={cn("min-h-[44px] flex-1 rounded-full text-[14px] font-semibold transition-colors", tab === id ? "bg-surface text-text shadow-card" : "text-muted")}
             >
               {label}
             </button>
@@ -63,7 +88,7 @@ export default function FamilyApp() {
       <main className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 px-5">
         {tab === "bugun" && <Today elderId={elder.id} />}
         {tab === "rutin" && <Routines elderId={elder.id} />}
-        {tab === "hesap" && <Plan />}
+        {tab === "hesap" && <Plan elderId={elder.id} />}
       </main>
     </div>
   );
@@ -85,14 +110,19 @@ function Today({ elderId }: { elderId: string }) {
   const now = useNow();
   const tasks = useApp((s) => s.tasks).filter((t) => t.elderId === elderId);
   const youths = useApp((s) => s.youths);
+  const pinnedId = useApp((s) => s.pinned[elderId]);
   const feed = useApp((s) => s.feed);
   const createTask = useApp((s) => s.createTask);
   const elder = ELDERS.find((e) => e.id === elderId)!;
   const active = tasks.find((t) => t.status !== "delivered");
   const delivered = tasks.filter((t) => t.status === "delivered");
   const [view, setView] = useState<Task | null>(null);
+  const [note, setNote] = useState("");
   const ids = new Set(tasks.map((t) => t.id));
-  const items = feed.filter((f) => !f.taskId || ids.has(f.taskId)).slice(0, 6);
+  const items = feed
+    .filter((f) => (f.neighborhoodId ? f.neighborhoodId === elder.neighborhoodId : !!f.taskId && ids.has(f.taskId)) && (!f.taskId || ids.has(f.taskId)))
+    .slice(0, 6);
+  const fallbackYouth = youths.find((y) => y.id === pinnedId) ?? youths.find((y) => y.neighborhoodId === elder.neighborhoodId);
 
   return (
     <>
@@ -112,18 +142,33 @@ function Today({ elderId }: { elderId: string }) {
         </Card>
       )}
 
+      {(!active || !active.youthId) && fallbackYouth && (
+        <Card id="mahallemin-genci" className="overflow-hidden">
+          <YouthStrip youthId={fallbackYouth.id} elderId={elder.id} />
+        </Card>
+      )}
+
       <div>
         <SectionTitle>{elder.short} adına iste</SectionTitle>
+        <input
+          value={note}
+          disabled={!!active}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder='İsteğe bağlı kısa not (ör. "Beloc 50 mg")'
+          aria-label="Talep için kısa not"
+          className="mb-2.5 h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-[14px] outline-none placeholder:text-muted/80 focus:ring-2 focus:ring-primary disabled:opacity-45"
+        />
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
           {(Object.keys(CATEGORY) as Category[]).map((c) => (
             <button
               key={c}
               disabled={!!active}
               onClick={() => {
-                createTask(elderId, c);
+                createTask(elderId, c, { detail: note.trim() || undefined, byFamily: true });
+                setNote("");
                 toast.success("Talep mahalle gençlerine iletildi");
               }}
-              className="press flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-4 text-[14px] font-semibold disabled:opacity-40"
+              className="press flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-4 text-[14px] font-semibold disabled:opacity-40"
             >
               <CatIcon c={c} size="sm" className="rounded-full" />
               {CATEGORY[c].short}
@@ -182,9 +227,12 @@ function Today({ elderId }: { elderId: string }) {
 
 function Live({ task, now }: { task: Task; now: number }) {
   const youths = useApp((s) => s.youths);
+  const cancelTask = useApp((s) => s.cancelTask);
+  const [askCancel, setAskCancel] = useState(false);
   const youth = youths.find((y) => y.id === task.youthId);
   const elder = ELDERS.find((e) => e.id === task.elderId)!;
   const shop = MERCHANTS.find((m) => m.id === task.pickupId);
+  const canCancel = task.status === "open" || task.status === "accepted";
 
   let pos: LatLng | null = null;
   if (youth) {
@@ -193,7 +241,7 @@ function Live({ task, now }: { task: Task; now: number }) {
     if (task.status === "picked") pos = lerp(shop?.coords ?? youth.coords, elder.coords, k);
   }
   const pins: MapPin[] = [{ pos: elder.coords, kind: "elder", label: "Ev" }];
-  if (shop) pins.push({ pos: shop.coords, kind: "shop" });
+  if (shop) pins.push({ pos: shop.coords, kind: "shop", popup: shop.name });
   if (pos) pins.push({ pos, kind: "youth", label: youth!.name[0] });
 
   const first = youth?.name.split(" ")[0];
@@ -218,7 +266,35 @@ function Live({ task, now }: { task: Task; now: number }) {
         ))}
       </div>
       <Map center={elder.coords} pins={pins} route={shop ? [shop.coords, elder.coords] : undefined} className="h-48" />
-      {youth && <YouthStrip youthId={youth.id} elderId={elder.id} />}
+      {youth && (
+        <div id="mahallemin-genci">
+          <YouthStrip youthId={youth.id} elderId={elder.id} />
+        </div>
+      )}
+      {canCancel && (
+        <div className="border-t border-line px-4 py-2">
+          <button
+            type="button"
+            onClick={() => setAskCancel(true)}
+            className="press flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl text-[14px] font-semibold text-rose hover:bg-rose-soft/50"
+          >
+            <X className="size-4" /> Talebi iptal et
+          </button>
+        </div>
+      )}
+      <ConfirmSheet
+        open={askCancel}
+        title="Talebi iptal edelim mi?"
+        confirmLabel="Evet, iptal et"
+        destructive
+        onConfirm={() => {
+          cancelTask(task.id);
+          toast("Talep iptal edildi");
+        }}
+        onClose={() => setAskCancel(false)}
+      >
+        <strong className="text-text">{task.title}</strong> talebi kaldırılacak. Ücret alınmaz.
+      </ConfirmSheet>
     </div>
   );
 }
@@ -241,7 +317,7 @@ function YouthStrip({ youthId, elderId }: { youthId: string; elderId: string }) 
           <Pin className="size-3" /> Mahallemin Genci
         </Badge>
       ) : (
-        <Button size="sm" variant="tint" onClick={() => pin(elderId, youthId)}>
+        <Button size="sm" variant="tint" className="min-h-[44px] px-4" onClick={() => pin(elderId, youthId)}>
           <Pin className="size-4" /> Sabitle
         </Button>
       )}
@@ -254,28 +330,30 @@ function DeliveryDetail({ task }: { task: Task }) {
   return (
     <div className="grid gap-3">
       {task.photo && <img src={task.photo} alt="Kapıdan teslimat fotoğrafı" className="w-full rounded-2xl" />}
-      <div className="receipt mx-auto w-full max-w-[300px] bg-white px-5 pt-4 font-mono text-[13px] text-text border border-line">
-        <p className="text-center font-bold uppercase">{shop?.name ?? "Mahallenin Genci"}</p>
-        <p className="text-center text-muted">
-          {new Date(task.updatedAt).toLocaleDateString("tr-TR")} {new Date(task.updatedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}
-        </p>
-        <div className="my-3 border-t border-dashed border-text/40" />
-        {task.receiptTotal && (
-          <p className="flex justify-between">
-            <span>{task.title}</span>
-            <span>{task.receiptTotal.toFixed(2)}</span>
+      <div className="mx-auto w-full max-w-[300px] drop-shadow-[0_2px_8px_rgb(27_29_34/0.12)]">
+        <div className="receipt w-full bg-white px-5 pt-4 font-mono text-[13px] text-text">
+          <p className="text-center font-bold uppercase">{shop?.name ?? "Mahallenin Genci"}</p>
+          <p className="text-center text-muted">
+            {new Date(task.updatedAt).toLocaleDateString("tr-TR")} {new Date(task.updatedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}
           </p>
-        )}
-        <p className="flex justify-between">
-          <span>Hizmet bedeli</span>
-          <span>{task.funding === "askida" ? "HEDİYE" : task.fee.toFixed(2)}</span>
-        </p>
-        <div className="my-3 border-t border-dashed border-text/40" />
-        <p className="flex justify-between font-bold">
-          <span>TOPLAM</span>
-          <span>{((task.receiptTotal ?? 0) + (task.funding === "askida" ? 0 : task.fee)).toFixed(2)} TL</span>
-        </p>
-        <p className="mt-1 text-muted">Sanal kart •••• 4821 · nakitsiz</p>
+          <div className="my-3 border-t border-dashed border-text/40" />
+          {task.receiptTotal && (
+            <p className="flex justify-between">
+              <span>{task.title}</span>
+              <span>{task.receiptTotal.toFixed(2)}</span>
+            </p>
+          )}
+          <p className="flex justify-between">
+            <span>Hizmet bedeli</span>
+            <span>{task.funding === "askida" ? "HEDİYE" : task.fee.toFixed(2)}</span>
+          </p>
+          <div className="my-3 border-t border-dashed border-text/40" />
+          <p className="flex justify-between font-bold">
+            <span>TOPLAM</span>
+            <span>{((task.receiptTotal ?? 0) + (task.funding === "askida" ? 0 : task.fee)).toFixed(2)} TL</span>
+          </p>
+          <p className="mt-1 text-muted">Sanal kart •••• 4821 · nakitsiz</p>
+        </div>
       </div>
       <p className="flex items-center gap-2 rounded-2xl bg-primary-soft p-3 text-sm text-primary-dark">
         <ShieldCheck className="size-5 shrink-0" /> KVKK: açık adres ve reçete bilgisi teslimat anında gencin ekranından silindi.
@@ -293,9 +371,12 @@ function DeliveryDetail({ task }: { task: Task }) {
 function Routines({ elderId }: { elderId: string }) {
   const routines = useApp((s) => s.routines).filter((r) => r.elderId === elderId);
   const add = useApp((s) => s.addRoutine);
+  const remove = useApp((s) => s.removeRoutine);
   const [open, setOpen] = useState(false);
+  const [del, setDel] = useState<Routine | null>(null);
   const [cat, setCat] = useState<Category>("pazar");
   const [day, setDay] = useState("Her cuma 11:00");
+  const [note, setNote] = useState("");
   const [limit, setLimit] = useState(300);
 
   return (
@@ -303,7 +384,7 @@ function Routines({ elderId }: { elderId: string }) {
       <p className="px-1 text-sm text-muted">Rutin görevler zamanı gelince kendiliğinden açılır ve mahalle turlarına eklenir.</p>
       <List>
         {routines.map((r) => (
-          <div key={r.id} className="flex items-center gap-3 px-4 py-3.5">
+          <div key={r.id} className="flex items-center gap-3 px-4 py-3">
             <CatIcon c={r.category} />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{r.note}</p>
@@ -312,6 +393,15 @@ function Routines({ elderId }: { elderId: string }) {
               </p>
             </div>
             {r.limit > 0 && <span className="text-sm font-semibold text-muted">≤ {tl(r.limit)}</span>}
+            <button
+              type="button"
+              onClick={() => setDel(r)}
+              aria-label={`${r.note} rutinini sil`}
+              title="Rutini sil"
+              className="press grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-rose-soft/60 hover:text-rose"
+            >
+              <Trash2 className="size-4" />
+            </button>
           </div>
         ))}
         {!routines.length && <p className="px-4 py-4 text-muted">Henüz rutin yok.</p>}
@@ -328,13 +418,22 @@ function Routines({ elderId }: { elderId: string }) {
                 <button
                   key={c}
                   onClick={() => setCat(c)}
-                  className={cn("rounded-full px-3.5 py-2 text-sm font-semibold transition-colors", cat === c ? "bg-primary text-white" : "bg-sunken text-text")}
+                  className={cn("min-h-[40px] rounded-full px-3.5 py-2 text-sm font-semibold transition-colors", cat === c ? "bg-primary text-white" : "bg-sunken text-text")}
                 >
                   {CATEGORY[c].short}
                 </button>
               ))}
             </div>
           </div>
+          <label className="grid gap-1.5 text-sm font-semibold">
+            Kısa not (isteğe bağlı)
+            <input
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder='Ör. "Beloc 50 mg" veya "Salı pazarı"'
+              className="h-12 rounded-2xl bg-sunken px-4 font-normal outline-none focus:ring-2 focus:ring-primary"
+            />
+          </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             Ne zaman?
             <input value={day} onChange={(e) => setDay(e.target.value)} className="h-12 rounded-2xl bg-sunken px-4 font-normal outline-none focus:ring-2 focus:ring-primary" />
@@ -350,7 +449,8 @@ function Routines({ elderId }: { elderId: string }) {
                 toast.error("Ne zaman yapılacağını yazın, örneğin: Her salı 10:00");
                 return;
               }
-              add({ elderId, category: cat, day: day.trim(), limit, note: CATEGORY[cat].label });
+              add({ elderId, category: cat, day: day.trim(), limit, note: note.trim() || CATEGORY[cat].label });
+              setNote("");
               setOpen(false);
               toast.success("Rutin eklendi");
             }}
@@ -359,17 +459,32 @@ function Routines({ elderId }: { elderId: string }) {
           </Button>
         </div>
       </Sheet>
+      <ConfirmSheet
+        open={!!del}
+        title="Rutin silinsin mi?"
+        confirmLabel="Evet, sil"
+        destructive
+        onConfirm={() => {
+          if (!del) return;
+          remove(del.id);
+          toast("Rutin silindi");
+        }}
+        onClose={() => setDel(null)}
+      >
+        <strong className="text-text">{del?.note}</strong> ({del?.day}) rutini kaldırılacak.
+      </ConfirmSheet>
     </>
   );
 }
 
 /* ---------------- Plan & destek ---------------- */
-function Plan() {
+function Plan({ elderId }: { elderId: string }) {
   const sub = useApp((s) => s.subscription);
   const setSub = useApp((s) => s.setSubscription);
   const pool = useApp((s) => s.pool);
   const donate = useApp((s) => s.donate);
   const [ask, setAsk] = useState<{ n: number; price: string } | null>(null);
+  const [coupon, setCoupon] = useState<Coupon | null>(null);
   const plans = [
     { id: "temel" as const, name: "Temel", price: "Ücretsiz", desc: "Görev başı ödeme, %15 hizmet bedeli" },
     { id: "aile" as const, name: "Aile Bakım", price: "₺249/ay", desc: "4 rutin görev, canlı takip, sabit genç" },
@@ -418,18 +533,37 @@ function Plan() {
         <SectionTitle>Size özel</SectionTitle>
         <List>
           {COUPONS.filter((c) => c.audience === "aile").map((c) => (
-            <div key={c.id} className="flex items-center gap-3 px-4 py-3">
-              <span className="grid size-10 place-items-center rounded-full bg-rose-soft text-rose">
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setCoupon(c)}
+              className="press flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-sunken/60"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-rose-soft text-rose">
                 <Gift className="size-5" />
               </span>
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold">{c.text}</p>
                 <p className="text-[13px] text-muted">{c.from}</p>
               </div>
-            </div>
+              <ChevronRight className="size-4 shrink-0 text-muted/60" />
+            </button>
           ))}
         </List>
       </div>
+      <Sheet open={!!coupon} onOpenChange={(o) => !o && setCoupon(null)} title={coupon?.from ?? ""}>
+        {coupon && (
+          <div className="grid justify-items-center gap-4 text-center">
+            <p className="text-[20px] font-semibold">{coupon.text}</p>
+            <QrCode seed={coupon.id + elderId} />
+            <p className="font-mono text-[22px] font-bold tracking-[0.2em]">MG-{coupon.id.toUpperCase()}-AILE</p>
+            <p className="text-sm text-muted">Kasada veya online ödeme ekranında bu kodu gösterin.</p>
+            <Button size="lg" className="w-full" onClick={() => setCoupon(null)}>
+              Tamam
+            </Button>
+          </div>
+        )}
+      </Sheet>
       <ConfirmSheet
         open={!!ask}
         title="Görev hediye et"

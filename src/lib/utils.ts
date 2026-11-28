@@ -3,6 +3,29 @@ import { twMerge } from "tailwind-merge";
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
+const TR_VOWELS = "aeıioöuü";
+
+function trLastVowel(word: string) {
+  const lower = word.trim().toLocaleLowerCase("tr-TR");
+  let last = "";
+  for (const ch of lower) if (TR_VOWELS.includes(ch)) last = ch;
+  const endsWithVowel = lower.length > 0 && TR_VOWELS.includes(lower[lower.length - 1]);
+  const v = last === "e" || last === "i" ? "i" : last === "o" || last === "u" ? "u" : last === "ö" || last === "ü" ? "ü" : "ı";
+  return { v, endsWithVowel };
+}
+
+/** Türkçe ilgi eki: Hüseyin Bey'in, Ayşe Hanım'ın, Emre'nin */
+export function trGen(word: string) {
+  const { v, endsWithVowel } = trLastVowel(word);
+  return `${word}'${endsWithVowel ? "n" : ""}${v}n`;
+}
+
+/** Türkçe belirtme eki: Emre'yi, Can'ı, Zeynep'i */
+export function trAcc(word: string) {
+  const { v, endsWithVowel } = trLastVowel(word);
+  return `${word}'${endsWithVowel ? "y" : ""}${v}`;
+}
+
 export const tl = (n: number) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
 
 export function ago(ts: number) {

@@ -51,7 +51,7 @@ const DONATION_OPTIONS = [
 const HOW_IT_WORKS = [
   {
     step: "1",
-    title: "Bağışçı öder",
+    title: "Hediye eden öder",
     description:
       "Bireysel veya kurumsal destekçiler havuza ön ödemeli görev bırakır.",
     Icon: HeartHandshake,
@@ -158,7 +158,7 @@ export default function Pool() {
                     <span>{opt.label}</span>
                     <Badge
                       tone={opt.variant === "primary" ? "neutral" : opt.tone}
-                      className={opt.variant === "primary" ? "bg-white/20 text-white" : undefined}
+                      className={opt.variant === "primary" ? "bg-white text-primary-dark" : undefined}
                     >
                       {opt.tag}
                     </Badge>
@@ -316,7 +316,7 @@ export default function Pool() {
       </Sheet>
       <ConfirmSheet
         open={!!ask}
-        title="Bağışı onaylayın"
+        title="Hediyeyi onaylayın"
         confirmLabel={`${ask?.price ?? ""} öde ve hediye et`}
         onConfirm={() => ask && handleDonate(ask.tasks)}
         onClose={() => setAsk(null)}
