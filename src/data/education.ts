@@ -38,7 +38,7 @@ export const UNIVERSITY_CATEGORIES: OptionCategory[] = [
     ],
   },
   {
-    category: "Açıköğretim & Diğer",
+    category: "Açıköğretim ve Diğer",
     items: [
       "Anadolu Üniversitesi (AÖF)",
       "İstanbul Üniversitesi (AUZEF)",
@@ -52,7 +52,7 @@ export const UNIVERSITY_CATEGORIES: OptionCategory[] = [
 
 export const DEPARTMENT_CATEGORIES: OptionCategory[] = [
   {
-    category: "Mühendislik & Teknoloji",
+    category: "Mühendislik ve Teknoloji",
     items: [
       "Bilgisayar Mühendisliği",
       "Yazılım Mühendisliği",
@@ -64,7 +64,7 @@ export const DEPARTMENT_CATEGORIES: OptionCategory[] = [
     ],
   },
   {
-    category: "İktisadi & İdari Bilimler",
+    category: "İktisadi ve İdari Bilimler",
     items: [
       "İşletme",
       "İktisat",
@@ -85,7 +85,7 @@ export const DEPARTMENT_CATEGORIES: OptionCategory[] = [
     ],
   },
   {
-    category: "İnsan & Toplum Bilimleri",
+    category: "İnsan ve Toplum Bilimleri",
     items: [
       "Psikoloji",
       "Hukuk",
@@ -96,7 +96,7 @@ export const DEPARTMENT_CATEGORIES: OptionCategory[] = [
     ],
   },
   {
-    category: "Eğitim, İletişim & Tasarım",
+    category: "Eğitim, İletişim ve Tasarım",
     items: [
       "Sınıf Öğretmenliği",
       "Rehberlik ve Psikolojik Danışmanlık",
@@ -114,7 +114,7 @@ export const GRADE_CATEGORIES: OptionCategory[] = [
     items: ["Hazırlık", "1. sınıf", "2. sınıf", "3. sınıf", "4. sınıf", "5. sınıf", "6. sınıf"],
   },
   {
-    category: "Lisansüstü & Diğer",
+    category: "Lisansüstü ve Diğer",
     items: ["Yüksek Lisans", "Doktora", "Yeni Mezun"],
   },
 ];

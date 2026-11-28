@@ -67,7 +67,7 @@ export default function FamilyApp() {
             [
               ["bugun", "Bugün"],
               ["rutin", "Rutinler"],
-              ["hesap", "Plan & destek"],
+              ["hesap", "Plan ve destek"],
             ] as const
           ).map(([id, label]) => (
             <button

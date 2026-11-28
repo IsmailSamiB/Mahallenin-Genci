@@ -132,7 +132,7 @@ export default function Pool() {
               <dt className="text-muted">Hediye eden</dt>
               <span className="leader" aria-hidden />
               <dd className="text-lg font-bold text-text">
-                {pool.donors.toLocaleString("tr-TR")} kişi & kurum
+                {pool.donors.toLocaleString("tr-TR")} kişi ve kurum
               </dd>
             </div>
           </dl>
