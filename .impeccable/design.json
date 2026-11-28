@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T15:55:00+03:00",
+  "title": "Design System: Mahallenin Genci",
+  "extensions": {
+    "colorMeta": {
+      "enamel-blue": {
+        "role": "primary",
+        "displayName": "Calm Bosphorus Slate",
+        "canonical": "#2b5c8f",
+        "tonalRamp": ["#0d1f33", "#15304d", "#1e4369", "#2b5c8f", "#4b7eb3", "#84abd3", "#c3d8ee", "#e7f0f8"]
+      },
+      "soft-bosphorus": {
+        "role": "secondary",
+        "displayName": "Soft Sky Blue",
+        "canonical": "#3d76ab",
+        "tonalRamp": ["#102436", "#193854", "#234d75", "#3d76ab", "#6498c7", "#95bce0", "#c7dff4", "#e6f2fb"]
+      },
+      "metro-green": {
+        "role": "tertiary",
+        "displayName": "Metro Market Green",
+        "canonical": "#0b6e3f",
+        "tonalRamp": ["#042b18", "#074728", "#0b6e3f", "#148f54", "#3cb078", "#7fd1a8", "#bce8d2", "#dff3e8"]
+      },
+      "limestone-paper": {
+        "role": "neutral",
+        "displayName": "Limestone Paper",
+        "canonical": "#f6f5f1",
+        "tonalRamp": ["#1b1d22", "#38393e", "#595750", "#8c8980", "#bdb9ae", "#dedad0", "#eeece6", "#f6f5f1"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Serif", "purpose": "Karşılama ekranı ana değer önerisi." },
+      "headline": { "displayName": "Screen Headline", "purpose": "Sayfa başlıkları ve onay soruları." },
+      "title": { "displayName": "Section Title", "purpose": "Bölüm başlıkları ve tur kartı başlıkları." },
+      "body": { "displayName": "UI Body", "purpose": "Standart arayüz metinleri ve açıklamalar." },
+      "elder-body": { "displayName": "Elder Hyperlegible", "purpose": "65+ yaş ekranında yüksek harf ayrımlı okuma metni." },
+      "label": { "displayName": "Compact Label", "purpose": "Durum rozetleri, mesafe ve sekme etiketleri." }
+    },
+    "shadows": [
+      { "name": "shadow-card", "value": "0 1px 2px rgb(27 29 34 / 0.05)", "purpose": "Beyaz kartların kağıt zemin üzerindeki hafif ayrımı." },
+      { "name": "shadow-float", "value": "0 4px 16px -6px rgb(27 29 34 / 0.25)", "purpose": "Harita üstü kontroller, yaşlı mikrofonu ve alt çekmeceler." }
+    ],
+    "motion": [
+      { "name": "rise", "value": "0.28s cubic-bezier(0.2, 0.7, 0.2, 1)", "purpose": "Yeni durum ekranlarının yumuşak dikey yerleşimi." },
+      { "name": "press", "value": "0.12s ease", "purpose": "Dokunmatik butonlarda 1px fiziksel basılma hissi." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "440px" },
+      { "name": "demo-stage", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Enamel Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Birincil görev kabul, onay ve kaydetme aksiyonu.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg><span>Turu kabul et · ₺280</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: none; border-radius: 12px; background: var(--color-primary, #1f4fa0); color: #ffffff; font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color 0.12s ease, transform 0.12s ease; } .ds-btn-primary:hover { background: var(--color-primary-dark, #143670); } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-accent, #b93f1b); outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Soft Bosphorus Accent Button",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "Yumuşak Boğaz mavisi Askıda Destek ve dayanışma çağrısı.",
+      "html": "<button class=\"ds-btn-accent\"><span>1 görev askıya bırak · ₺100</span></button>",
+      "css": ".ds-btn-accent { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: none; border-radius: 12px; background: var(--color-accent, #3a71a6); color: #ffffff; font-weight: 600; font-size: 15px; cursor: pointer; transition: filter 0.12s ease, transform 0.12s ease; } .ds-btn-accent:hover { filter: brightness(0.94); } .ds-btn-accent:focus-visible { outline: 3px solid var(--color-primary, #1f4fa0); outline-offset: 2px; } .ds-btn-accent:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Enamel Door Plate",
+      "kind": "custom",
+      "refersTo": "card-surface",
+      "description": "İstanbul mavi emaye kapı numarası ve 4 haneli güvenlik kodu levhası.",
+      "html": "<span class=\"ds-plate\"><span class=\"ds-plate-inner\">4829</span></span>",
+      "css": ".ds-plate { display: inline-flex; padding: 3px; border-radius: 7px; background: #1d4a96; color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); } .ds-plate-inner { padding: 8px 18px; border-radius: 5px; border: 2px solid rgba(255,255,255,0.95); font-weight: 700; font-size: 36px; line-height: 1; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Metro Category Badge",
+      "kind": "chip",
+      "refersTo": "card-surface",
+      "description": "Esnaf destekçi ve teslimat durumu etiketi.",
+      "html": "<span class=\"ds-badge-green\">Destekçi Esnaf</span>",
+      "css": ".ds-badge-green { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; background: #dff3e8; color: #0b6e3f; font-size: 12px; font-weight: 600; }"
+    },
+    {
+      "name": "Barcode Verification Input",
+      "kind": "input",
+      "refersTo": "card-surface",
+      "description": "e-Devlet belge doğrulama barkod alanı.",
+      "html": "<input class=\"ds-input-code\" value=\"IKM-4F2A-91C7\" aria-label=\"Barkod numarası\" />",
+      "css": ".ds-input-code { height: 48px; padding: 0 16px; border: 1px solid #dedad0; border-radius: 12px; background: #eeece6; color: #1b1d22; font-family: ui-monospace, monospace; font-size: 14px; letter-spacing: 0.06em; outline: none; } .ds-input-code:focus { box-shadow: 0 0 0 2px #1f4fa0; background: #ffffff; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "İstanbul Emaye Kapı Tabelası ve Mahalle Defteri",
+    "overview": "Mahallenin Genci'nin görsel sistemi, İstanbul'un apartman girişlerindeki mavi emaye kapı numarası plakalarından, metro ve vapur hatlarının renkli yönlendirme dilinden, bakkal/manav yazar kasa fişlerinden ve koçanlı esnaf kuponlarından beslenir. Tasarım ne soğuk bir hızlı-kurye uygulaması gibi davranır ne de jenerik krem-bej yapay zeka şablonlarına sığınır; kamusal güven ile mahalle sıcaklığını net, okunaklı ve dokunsal yüzeylerde birleştirir.",
+    "keyCharacteristics": [
+      "Kamusal güven veren emaye kapı mavisi ana aksiyon dili ve çift çerçeveli kapı kodu plakası (Plate)",
+      "Beş hizmet kategorisini (İlaç, Pazar, Poşet, Dijital, Refakat) tek bakışta ayıran İstanbul metro hattı renk kodlaması",
+      "Teslimat kanıtı için tırtıklı yazar kasa fişi (.receipt) ve esnaf ödülleri için çentikli bilet koçanı (.ticket)",
+      "65+ yaş ekranlarında Atkinson Hyperlegible ve en az 72px–208px dokunma hedefleri"
+    ],
+    "rules": [
+      { "name": "The Enamel Authority Rule", "body": "Emaye mavisi bir ekranda yalnızca birincil eylemi, doğrulanmış güven işaretini veya resmi kapı plakasını temsil eder; dekoratif arka plan dolgusu olarak harcanmaz.", "section": "colors" },
+      { "name": "The Metro Wayfinding Rule", "body": "Görev kategorisi ikonları asla tek tip renge boyanmaz; her kategori her rolde aynı hat rengini, ikonu ve Türkçe etiketi birlikte taşır.", "section": "colors" },
+      { "name": "The Elder Legibility Rule", "body": "/yasli rotasındaki hiçbir metin 16px altına inmez; kapı kodu ve konuşma durumu gibi kritik bilgiler Atkinson Hyperlegible ile yüksek kontrastta sunulur.", "section": "typography" },
+      { "name": "The No-Kicker Rule", "body": "Başlıkların üstüne küçük büyük-harf süs etiketleri (eyebrow/kicker) konulmaz; başlık kendi ağırlığıyla konuşur.", "section": "typography" },
+      { "name": "The Tactile Press Rule", "body": "Etkileşimli her buton ve kart basılma anında 1px aşağı iner (.press:active); sahte kabartma veya sıfır bulanıklıklı karikatür gölgeler kullanılmaz.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do tüm etkileşimli hedefleri mobil kullanımda en az 44px, yaşlı ekranında en az 72px yüksekliğinde tut.",
+      "Do sayısal verilerde, saatlerde, fiyatlarda ve kapı kodlarında tabular-nums ve tr-TR yerel biçimlendirmesini kullan.",
+      "Do renkli zeminlerin (accent-soft, primary-soft) üzerindeki ikincil metinleri gri yerine o yüzeyin mürekkep tonundan (accent-ink, primary-dark) türet.",
+      "Do /havuz ve /esnaf gibi gelir ve dayanışma ekranlarını hem karşılama sayfasından hem jüri demosundan tek tıkla erişilebilir kıl."
+    ],
+    "donts": [
+      "Don't kart içine kart (Card içinde gölgeli Card) yerleştirme; iç gruplamayı bg-sunken kutular veya ince ayraç çizgileriyle çöz.",
+      "Don't başlıkların üstüne dekoratif küçük etiket (kicker/eyebrow) veya anlamsız bölüm numaraları (01 / 02) ekleme.",
+      "Don't ikon sistemi yerine emoji kullanma; tüm ikonları lucide-react veya tutarlı kontur kalınlığına sahip özel SVG olarak çiz.",
+      "Don't işlevsiz (tıklandığında hiçbir geri bildirim vermeyen) buton bırakma."
+    ]
+  }
+}
