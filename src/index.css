@@ -261,3 +261,12 @@ html {
 .radius-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 9999px; background: #fff; border: 3px solid var(--color-primary); }
 .radius-range:focus-visible { outline: none; }
 .radius-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--color-primary-soft); }
+
+/* Demo çerçeveleri: kaydırma çalışır, çubuk görünmez */
+html.embedded,
+html.embedded * {
+  scrollbar-width: none;
+}
+html.embedded ::-webkit-scrollbar {
+  display: none;
+}

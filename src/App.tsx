@@ -17,7 +17,7 @@ import YouthApp from "@/roles/youth/YouthApp";
 function Phone({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-sunken">
-      <div className="relative mx-auto min-h-dvh max-w-[440px] border-x border-line bg-bg">{children}</div>
+      <div className="relative mx-auto min-h-dvh max-w-[440px] border-line bg-bg min-[442px]:border-x">{children}</div>
     </div>
   );
 }

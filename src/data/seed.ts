@@ -53,7 +53,8 @@ export const MERCHANTS: Merchant[] = [
   { id: "m-lale", neighborhoodId: "etiler", name: "Lale Eczanesi", kind: "Eczane", coords: [41.0821, 29.0318], offer: "", supporter: true },
   { id: "m-nisp", neighborhoodId: "etiler", name: "Nispetiye Manavı", kind: "Manav / pazar", coords: [41.0801, 29.0346], offer: "%15 meyve indirimi", supporter: true },
   { id: "m-papatya", neighborhoodId: "davutpasa", name: "Papatya Eczanesi", kind: "Eczane", coords: [41.0296, 28.8894], offer: "", supporter: true },
-  { id: "m-dpazar", neighborhoodId: "davutpasa", name: "Davutpaşa Semt Pazarı", kind: "Semt pazarı", coords: [41.0268, 28.8932], offer: "Gözlemeci: 1 gözleme", supporter: true },
+  { id: "m-dkahve", neighborhoodId: "davutpasa", name: "Çınaraltı Kahvecisi", kind: "Kahveci", coords: [41.0279, 28.8908], offer: "Bir Türk kahvesi", supporter: true },
+  { id: "m-dpazar", neighborhoodId: "davutpasa", name: "Davutpaşa Semt Pazarı", kind: "Semt pazarı", coords: [41.0268, 28.8932], offer: "Bir gözleme", supporter: true },
   { id: "m-yurt", neighborhoodId: "davutpasa", name: "Kampüs Kantini", kind: "Kafe", coords: [41.0251, 28.8874], offer: "Tost + ayran", supporter: true },
 ];
 
