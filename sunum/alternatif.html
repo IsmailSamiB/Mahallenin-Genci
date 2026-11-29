@@ -327,7 +327,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 30px;
+      gap: 26px;
     }
 
     .cover-copy {
@@ -363,7 +363,194 @@
     }
 
     /* =========================================================
-       SLAYT 2 — SORUN
+       SLAYT 2 — YARIŞMA TEMASI (FOUNTAIN OF LIFE)
+    ========================================================== */
+    .theme-slide-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 36px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .fountain-quad {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 22px;
+      min-height: 0;
+    }
+
+    .fountain-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 26px;
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .fountain-card.is-selected {
+      border-width: 2.5px;
+      border-color: var(--line);
+    }
+
+    .fountain-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .theme-picked-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 24px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+      opacity: 0;
+      transform: scale(0.92);
+    }
+
+    .fountain-name {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .fountain-card.is-selected .fountain-name {
+      font-size: 34px;
+      color: var(--green-dark);
+    }
+
+    .fountain-desc {
+      margin-top: 8px;
+      font-size: 24px;
+      line-height: 1.36;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .fountain-card.is-selected .fountain-desc {
+      font-size: 25px;
+      line-height: 1.35;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .fol-horizon,
+    .fol-reflect {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+
+    .fol-sun-group {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      transform: translateY(10px) scale(0.86);
+    }
+
+    .fol-ray {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+    }
+
+    .fol-rays-pulse {
+      transform-box: fill-box;
+      transform-origin: 50% 90%;
+    }
+
+    .slide.is-active .fountain-card.is-selected {
+      animation: theme-pick-card 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+    }
+
+    .slide.is-active .fountain-card.is-other {
+      animation: theme-dim-other 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+    }
+
+    .slide.is-active .theme-picked-badge {
+      animation: theme-badge-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+    }
+
+    .slide.is-active .fol-horizon {
+      animation: draw-route-line 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+    }
+
+    .slide.is-active .fol-reflect {
+      animation: draw-route-line 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+    }
+
+    .slide.is-active .fol-sun-group {
+      animation: fol-sun-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+
+    .slide.is-active .fol-ray {
+      animation: fol-ray-draw 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide.is-active .fol-ray.r1 { animation-delay: 0.45s; }
+    .slide.is-active .fol-ray.r2 { animation-delay: 0.52s; }
+    .slide.is-active .fol-ray.r3 { animation-delay: 0.60s; }
+    .slide.is-active .fol-ray.r4 { animation-delay: 0.68s; }
+    .slide.is-active .fol-ray.r5 { animation-delay: 0.75s; }
+
+    .slide.is-active .fol-rays-pulse {
+      animation: fol-rays-pulse 2.8s ease-in-out 1.15s infinite;
+    }
+
+    @keyframes theme-pick-card {
+      from {
+        border-color: var(--line);
+        background: var(--card);
+        box-shadow: none;
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        border-color: var(--green);
+        background: #F2FAF5;
+        box-shadow: 0 18px 42px -18px rgb(31 122 77 / 0.32);
+        transform: translate3d(0, -4px, 0);
+      }
+    }
+
+    @keyframes theme-dim-other {
+      from { opacity: 1; }
+      to   { opacity: 0.48; }
+    }
+
+    @keyframes theme-badge-in {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fol-sun-rise {
+      from { opacity: 0; transform: translateY(10px) scale(0.86); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fol-ray-draw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes fol-rays-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.78; transform: scale(1.05); }
+    }
+
+    /* =========================================================
+       SLAYT 3 — SORUN
     ========================================================== */
     .three-cards {
       display: grid;
@@ -624,6 +811,7 @@
     }
 
     .role-badge.orange { background: var(--orange); }
+    .role-badge.mid    { background: var(--green-mid); }
     .role-badge.navy   { background: var(--navy); }
 
     /* Rota çizilerek gelsin + bir nokta rotayı yürüsün */
@@ -1107,7 +1295,7 @@
 
     .peer-meta {
       margin-top: 6px;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 600;
       color: var(--muted);
     }
@@ -1177,107 +1365,295 @@
       margin-top: 22px;
     }
 
-    .qa-kicker {
+    .qa-head-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .qa-question-txt {
       font-family: var(--font-sans);
       font-size: 26px;
-      font-weight: 700;
-      color: var(--green);
-      line-height: 1.25;
-      letter-spacing: 0.01em;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.3;
     }
 
     .qa-title {
-      font-size: 56px;
+      font-size: 58px;
       margin-top: 12px;
     }
 
-    .qa-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 22px 28px;
-      align-content: start;
+    .qa-title.compact {
+      font-size: 54px;
     }
 
-    .qa-grid-3 {
+    .qa-three-cols {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
+      gap: 32px;
       align-items: stretch;
+      flex: 1;
     }
 
-    .qa-item {
-      background: var(--card);
+    .qa-mini-art {
+      border-radius: 18px;
+      overflow: hidden;
       border: 1.5px solid var(--line);
-      border-left: 6px solid var(--green);
-      border-radius: 22px;
-      padding: 24px 30px;
+      background: var(--bg);
+      margin-bottom: 18px;
+    }
+
+    .qa-mini-art svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .qa-split-items {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      border-top: 1.5px solid var(--line);
+      flex: 1;
+      justify-content: space-around;
+    }
+
+    .qa-split-item {
+      padding: 15px 0;
+      border-bottom: 1.5px solid #EAE6DC;
       font-size: 26px;
       line-height: 1.4;
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    .qa-item.lg {
-      padding: 30px 34px;
-      font-size: 28px;
-      line-height: 1.44;
-    }
-
-    .qa-callout {
-      background: #FFFDFB;
-      border: 2px solid var(--orange);
-      border-radius: 22px;
-      padding: 22px 32px;
-      margin-right: 160px;
-      font-size: 28px;
-      font-weight: 700;
-      line-height: 1.36;
-      color: var(--text);
-    }
-
-    .qa-table-card {
-      background: var(--card);
-      border: 1.5px solid var(--line);
-      border-radius: 26px;
-      padding: 20px 34px;
-    }
-
-    .qa-table-row {
-      display: grid;
-      grid-template-columns: 230px 1fr 1.38fr;
-      gap: 28px;
-      align-items: baseline;
-      padding: 13px 0;
-      border-bottom: 1px solid #EAE6DC;
-      font-size: 25px;
-      line-height: 1.34;
-    }
-
-    .qa-table-row:last-child {
-      border-bottom: none;
-      padding-bottom: 4px;
-    }
-
-    .qa-table-head {
-      padding-top: 2px;
-      padding-bottom: 14px;
-      border-bottom: 1.5px solid var(--line);
-      font-size: 25px;
-      font-weight: 700;
-    }
-
-    .qa-col-topic {
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .qa-col-other {
       color: var(--muted);
     }
 
-    .qa-col-us {
-      font-weight: 600;
+    .qa-split-item strong {
       color: var(--text);
+      font-weight: 700;
+    }
+
+    .qa-split-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .qa-split-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 34px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .qa-stack-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .qa-list-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 24px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .qa-list-card .role-badge.mid {
+      background: var(--green-mid);
+    }
+
+    .qa-list-copy {
+      font-size: 26px;
+      line-height: 1.4;
+      color: var(--muted);
+      align-self: center;
+    }
+
+    .qa-list-copy strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .qa-visual-panel {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 28px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .qa-visual-panel svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 18px;
+    }
+
+    .qa-visual-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 10px 2px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .qa-foot-note {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--green-dark);
+      line-height: 1.34;
+      margin-right: 180px;
+    }
+
+    /* Gizli slaytlardaki ufak SVG hareketleri */
+    .qa-draw-check {
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+    }
+
+    .slide.is-active .qa-draw-check {
+      animation: qa-check-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+    }
+
+    @keyframes qa-check-in {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .qa-shield-draw {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+
+    .slide.is-active .qa-shield-draw {
+      animation: draw-route-line 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+    }
+
+    .slide.is-active .qa-flow-line {
+      animation: qa-dash-move 2.8s linear infinite;
+    }
+
+    @keyframes qa-dash-move {
+      from { stroke-dashoffset: 28; }
+      to   { stroke-dashoffset: 0; }
+    }
+
+    .slide.is-active .qa-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: qa-pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes qa-pulse {
+      0%, 100% { transform: scale(0.94); opacity: 0.26; }
+      50%      { transform: scale(1.12); opacity: 0.52; }
+    }
+
+    .slide.is-active .qa-nfc-wave {
+      animation: qa-wave-blink 2s ease-in-out infinite;
+    }
+
+    .slide.is-active .qa-nfc-wave.w2 {
+      animation-delay: 0.35s;
+    }
+
+    @keyframes qa-wave-blink {
+      0%, 100% { opacity: 0.3; }
+      50%      { opacity: 1; }
+    }
+
+    .slide.qa-compare-slide {
+      padding: 72px 112px 64px;
+    }
+
+    .qa-compare-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 28px;
+      padding: 28px 46px;
+      min-height: 0;
+    }
+
+    .qa-compare-row {
+      display: grid;
+      grid-template-columns: 265px 0.94fr 1.44fr;
+      column-gap: 40px;
+      align-items: baseline;
+      padding: 15px 0;
+      border-bottom: 1px solid #EAE6DC;
+    }
+
+    .qa-compare-rows {
+      flex: 1;
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      min-height: 0;
+    }
+
+    .qa-compare-rows .qa-compare-row {
+      grid-template-columns: 265px 0.94fr 1.44fr;
+      column-gap: 40px;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .qa-compare-row:last-child,
+    .qa-compare-rows .qa-compare-row:last-child {
+      border-bottom: none;
+    }
+
+    .qa-compare-head {
+      flex-shrink: 0;
+      padding-top: 0;
+      padding-bottom: 18px;
+      border-bottom: 1.5px solid var(--line);
+      font-size: 30px;
+      font-weight: 700;
+      align-items: center;
+    }
+
+    .qa-head-col {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qa-topic {
+      font-family: var(--font-serif);
+      font-size: 33px;
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--text);
+    }
+
+    .qa-other {
+      font-size: 30px;
+      line-height: 1.32;
+      color: var(--muted);
+    }
+
+    .qa-us {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--green-dark);
+    }
+
+    .qa-compare-slide .qa-foot-note {
+      flex-shrink: 0;
+      font-size: 30px;
     }
 
     /* S tuşu gizli soru-cevap menüsü */
@@ -1511,6 +1887,25 @@
         opacity: 1 !important;
         transform: none !important;
       }
+      .fountain-card.is-selected {
+        animation: none !important;
+        border-color: var(--green) !important;
+        background: #F2FAF5 !important;
+        transform: none !important;
+      }
+      .fountain-card.is-other {
+        animation: none !important;
+        opacity: 0.48 !important;
+      }
+      .theme-picked-badge, .fol-sun-group, .fol-rays-pulse {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .fol-horizon, .fol-reflect, .fol-ray {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+      }
     }
   </style>
 </head>
@@ -1518,16 +1913,17 @@
   <div class="viewport">
     <main class="stage" id="stage" aria-roledescription="carousel" aria-label="Mahallenin Genci Jüri Sunumu">
       <div class="progress-track" aria-hidden="true">
-        <div class="progress-bar" id="progressBar" style="transform: scaleX(0.0909);"></div>
+        <div class="progress-bar" id="progressBar" style="transform: scaleX(0.0833);"></div>
       </div>
 
       <!-- =========================================================
            1. KAPAK (15 sn)
       ========================================================== -->
-      <section class="slide is-active" data-slide="1" data-note="15 sn · Merhaba, biz Mahallenin Genci ekibiyiz. Fountain Hackathon 2026 kapsamında, yalnız yaşayan büyüklerimizin günlük ihtiyaçlarını aynı sokaktaki üniversiteli gençlerle buluşturan mahalle ağını sunuyoruz." aria-label="1 / 11 Kapak">
+      <section class="slide is-active" data-slide="1" data-note="15 sn · Merhaba, biz Mahallenin Genci ekibiyiz. Fountain Hackathon 2026 kapsamında, yalnız yaşayan büyüklerimizin günlük ihtiyaçlarını aynı sokaktaki üniversiteli gençlerle buluşturan mahalle ağını sunuyoruz." aria-label="1 / 12 Kapak">
         <div class="cover-wrap">
           <div class="cover-copy">
-            <h1 class="reveal d-1">Mahallenin genci kapınızda.</h1>
+            <p class="kicker reveal d-1">FOUNTAIN HACKATHON 2026 · FOUNTAIN OF LIFE</p>
+            <h1 class="reveal d-2">Mahallenin genci kapınızda.</h1>
           </div>
 
           <!-- Ortada uygulama açılış ekranındaki (index.html #splash) buluşma animasyonu -->
@@ -1682,9 +2078,144 @@
       -->
 
       <!-- =========================================================
-           2. SORUN (20 sn)
+           2. YARIŞMA TEMASI — FOUNTAIN OF LIFE (10 sn)
       ========================================================== -->
-      <section class="slide" data-slide="2" data-note="20 sn · Sorunu tek bir apartmandan anlatalım: Ayşe Hanım 74 yaşında, yalnız yaşıyor; ilacı bitti ama merdiven ve poşet gözünde büyüyor. Kızı Selin İzmir'de, market uygulaması reçeteli ilacı ve semt pazarını çözmüyor. Oysa hemen yan binada üniversiteli bir genç her gün o eczanenin önünden geçiyor." aria-label="2 / 11 Sorun">
+      <section class="slide" data-slide="2" data-note="10 sn · Fountain Hackathon'un dört teması arasından Fountain of Life'ı seçtik: sağlık, erişilebilirlik ve eğitim ekseninde yalnız yaşayan büyüklerimiz ile aynı sokaktaki üniversiteli gençlerin gündelik hayatını birlikte iyileştiriyoruz." aria-label="2 / 12 Yarışma Teması: Fountain of Life">
+        <header class="slide-head">
+          <p class="kicker reveal d-1">YARIŞMA TEMASI · DÖRT TEMA ARASINDAN SEÇİMİMİZ</p>
+          <h2 class="reveal d-2">Fountain of Life: Gündelik hayatı iyileştirmek</h2>
+        </header>
+
+        <div class="slide-body" style="margin-top: 38px;">
+          <div class="theme-slide-grid">
+            <!-- Sol: Fountain Hackathon 4 tema panosu (Fountain of Life seçili ve animasyonlu) -->
+            <div class="fountain-quad reveal d-2">
+              <!-- 1. Sol-Üst: SEÇİLEN TEMA — Fountain of Life -->
+              <article class="fountain-card is-selected">
+                <div class="fountain-card-top">
+                  <svg width="68" height="54" viewBox="0 0 68 54" role="img" aria-label="Fountain of Life yükselen güneş amblemi">
+                    <g class="fol-rays-pulse">
+                      <line class="fol-ray r1" x1="22.3" y1="20.2" x2="14.2" y2="15.5" stroke="#1F7A4D" stroke-width="3" stroke-linecap="round" />
+                      <line class="fol-ray r2" x1="27.2" y1="15.3" x2="22.6" y2="7.2" stroke="#1F7A4D" stroke-width="3" stroke-linecap="round" />
+                      <line class="fol-ray r3" x1="34" y1="13.5" x2="34" y2="4.2" stroke="#1F7A4D" stroke-width="3" stroke-linecap="round" />
+                      <line class="fol-ray r4" x1="40.8" y1="15.3" x2="45.4" y2="7.2" stroke="#1F7A4D" stroke-width="3" stroke-linecap="round" />
+                      <line class="fol-ray r5" x1="45.7" y1="20.2" x2="53.8" y2="15.5" stroke="#1F7A4D" stroke-width="3" stroke-linecap="round" />
+                    </g>
+                    <g class="fol-sun-group">
+                      <circle cx="34" cy="27" r="8.5" fill="#E2F1E7" stroke="#1F7A4D" stroke-width="3" />
+                    </g>
+                    <line class="fol-horizon" pathLength="100" x1="6" y1="39" x2="62" y2="39" stroke="#1F7A4D" stroke-width="3.2" stroke-linecap="round" />
+                    <line class="fol-reflect" pathLength="100" x1="21" y1="47" x2="47" y2="47" stroke="#4D9A73" stroke-width="2.8" stroke-linecap="round" />
+                  </svg>
+                  <span class="theme-picked-badge">SEÇİLEN TEMA</span>
+                </div>
+
+                <div>
+                  <h3 class="fountain-name">Fountain of Life</h3>
+                  <p class="fountain-desc">
+                    Sağlık, erişilebilirlik, eğitim.
+                    <span style="display: block; margin-top: 4px; font-weight: 500; color: var(--muted);">Gündelik hayatı iyileştiren projeler.</span>
+                  </p>
+                </div>
+              </article>
+
+              <!-- 2. Sağ-Üst: Fountain of Mind -->
+              <article class="fountain-card is-other">
+                <div class="fountain-card-top">
+                  <svg width="64" height="50" viewBox="0 0 64 50" role="img" aria-label="Fountain of Mind nokta matrisi amblemi">
+                    <circle cx="16" cy="10" r="3.4" fill="#8C887E" />
+                    <circle cx="48" cy="25" r="3.4" fill="#8C887E" />
+                    <circle cx="32" cy="40" r="3.4" fill="#8C887E" />
+                    <circle cx="48" cy="40" r="3.4" fill="#8C887E" />
+                    <path d="M16 40 V25 H32 V10 H48" fill="none" stroke="#1B1D22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="16" cy="40" r="4.1" fill="#1B1D22" />
+                    <circle cx="16" cy="25" r="4.1" fill="#1B1D22" />
+                    <circle cx="32" cy="25" r="4.1" fill="#1B1D22" />
+                    <circle cx="32" cy="10" r="4.1" fill="#1B1D22" />
+                    <circle cx="48" cy="10" r="4.1" fill="#1B1D22" />
+                  </svg>
+                </div>
+
+                <div>
+                  <h3 class="fountain-name">Fountain of Mind</h3>
+                  <p class="fountain-desc">Yapay zeka, yazılım, veri, otomasyon.</p>
+                </div>
+              </article>
+
+              <!-- 3. Sol-Alt: Fountain of Balance -->
+              <article class="fountain-card is-other">
+                <div class="fountain-card-top">
+                  <svg width="64" height="50" viewBox="0 0 64 50" role="img" aria-label="Fountain of Balance yaprak amblemi">
+                    <line x1="12" y1="43" x2="52" y2="43" stroke="#1B1D22" stroke-width="3" stroke-linecap="round" />
+                    <path d="M32 6 C44 15 45 30 32 39 C19 30 20 15 32 6 Z" fill="none" stroke="#1B1D22" stroke-width="3" stroke-linejoin="round" />
+                    <line x1="32" y1="13" x2="32" y2="43" stroke="#1B1D22" stroke-width="2.8" stroke-linecap="round" />
+                    <path d="M32 23 L38 18 M32 29 L26 24" fill="none" stroke="#1B1D22" stroke-width="2.2" stroke-linecap="round" />
+                  </svg>
+                </div>
+
+                <div>
+                  <h3 class="fountain-name">Fountain of Balance</h3>
+                  <p class="fountain-desc">Kaynaklar, çevre, yaşam alanları.</p>
+                </div>
+              </article>
+
+              <!-- 4. Sağ-Alt: Fountain of Growth -->
+              <article class="fountain-card is-other">
+                <div class="fountain-card-top">
+                  <svg width="64" height="50" viewBox="0 0 64 50" role="img" aria-label="Fountain of Growth yükselen grafik amblemi">
+                    <rect x="12" y="34" width="7" height="10" rx="1.8" fill="#1B1D22" />
+                    <rect x="23" y="28" width="7" height="16" rx="1.8" fill="#1B1D22" />
+                    <rect x="34" y="21" width="7" height="23" rx="1.8" fill="#1B1D22" />
+                    <rect x="45" y="14" width="7" height="30" rx="1.8" fill="#1B1D22" />
+                    <path d="M13 25 L48 6" fill="none" stroke="#1B1D22" stroke-width="3" stroke-linecap="round" />
+                    <path d="M39 5 H49 V15" fill="none" stroke="#1B1D22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+
+                <div>
+                  <h3 class="fountain-name">Fountain of Growth</h3>
+                  <p class="fountain-desc">Finans, ticaret, lojistik, piyasa.</p>
+                </div>
+              </article>
+            </div>
+
+            <!-- Sağ: Mahallenin Genci'nin Fountain of Life'ın 3 ayağına birebir karşılığı -->
+            <div class="roles-col">
+              <article class="role-item reveal col-1" style="align-items: center;">
+                <div class="role-badge">1</div>
+                <div>
+                  <h3 class="card-title" style="font-size: 33px; margin-top: 0;">Sağlık</h3>
+                  <p class="card-text" style="font-size: 26px; margin-top: 6px;">Reçeteli ilaç temini, taze pazar-fırın alışverişi ve sağlık ocağına güvenli yürüyüş refakati.</p>
+                </div>
+              </article>
+
+              <article class="role-item reveal col-2" style="align-items: center;">
+                <div class="role-badge mid">2</div>
+                <div>
+                  <h3 class="card-title" style="font-size: 33px; margin-top: 0;">Erişilebilirlik</h3>
+                  <p class="card-text" style="font-size: 26px; margin-top: 6px;">Küçük yazısız, sesle ya da tek dokunuşla talep; tuşlu telefon kullanan büyükler için uzaktan aile ekranı.</p>
+                </div>
+              </article>
+
+              <article class="role-item reveal col-3" style="align-items: center;">
+                <div class="role-badge navy">3</div>
+                <div>
+                  <h3 class="card-title" style="font-size: 33px; margin-top: 0;">Eğitim &amp; Gündelik Hayat</h3>
+                  <p class="card-text" style="font-size: 26px; margin-top: 6px;">Aynı sokaktaki doğrulanmış üniversiteli gence ders saatlerine uyumlu gelir, yalnız yaşayan yaşlıya komşu desteği.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- KONUŞMA NOTU — Slayt 2: Yarışma Teması (10 sn)
+           "Fountain Hackathon'un dört teması arasından Fountain of Life'ı seçtik; sağlık, erişilebilirlik ve eğitim ekseninde büyüklerimiz ile üniversiteli gençlerin gündelik hayatını aynı sokakta iyileştiriyoruz."
+      -->
+
+      <!-- =========================================================
+           3. SORUN (20 sn)
+      ========================================================== -->
+      <section class="slide" data-slide="3" data-note="20 sn · Sorunu tek bir apartmandan anlatalım: Ayşe Hanım 74 yaşında, yalnız yaşıyor; ilacı bitti ama merdiven ve poşet gözünde büyüyor. Kızı Selin İzmir'de, market uygulaması reçeteli ilacı ve semt pazarını çözmüyor. Oysa hemen yan binada üniversiteli bir genç her gün o eczanenin önünden geçiyor." aria-label="3 / 12 Sorun">
         <header class="slide-head">
           <p class="kicker reveal d-1">SORUN</p>
           <h2 class="reveal d-2">Ayşe Hanım 74 yaşında, kızı Selin İzmir’de</h2>
@@ -1877,14 +2408,14 @@
           </div>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 2: Sorun (20 sn)
+      <!-- KONUŞMA NOTU — Slayt 3: Sorun (20 sn)
            "Ayşe Hanım 74 yaşında ve yalnız yaşıyor; ilacı bitti ama üç kat merdiven inmek zor. Kızı Selin İzmir'de çalışıyor, hızlı market uygulamaları reçeteli ilacı veya pazarı çözemiyor. Oysa hemen yan sokakta üniversiteli bir genç her gün o eczanenin önünden yürüyor."
       -->
 
       <!-- =========================================================
-           3. BUGÜN (15 sn)
+           4. BUGÜN (15 sn)
       ========================================================== -->
-      <section class="slide" data-slide="3" data-note="15 sn · TÜİK 2025 verilerine göre 65 yaş üstü nüfus 9,58 milyona ulaştı. Bugün 1,84 milyon yaşlımız evde tek başına yaşıyor; yani her 5 yaşlıdan 1'i yalnız. Üstelik yalnız yaşayanların yüzde 14,3'ünün aynı ilde tek bir çocuğu bile yok." aria-label="3 / 11 Bugün">
+      <section class="slide" data-slide="4" data-note="15 sn · TÜİK 2025 verilerine göre 65 yaş üstü nüfus 9,58 milyona ulaştı. Bugün 1,84 milyon yaşlımız evde tek başına yaşıyor; yani her 5 yaşlıdan 1'i yalnız. Üstelik yalnız yaşayanların yüzde 14,3'ünün aynı ilde tek bir çocuğu bile yok." aria-label="4 / 12 Bugün">
         <header class="slide-head">
           <p class="kicker reveal d-1">BUGÜN</p>
           <h2 class="reveal d-2">1,8 milyon yaşlı evde tek başına</h2>
@@ -1929,14 +2460,14 @@
           <p class="source-line reveal d-4">Kaynak: TÜİK, İstatistiklerle Yaşlılar 2025</p>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 3: Bugün (15 sn)
+      <!-- KONUŞMA NOTU — Slayt 4: Bugün (15 sn)
            "Bu sadece Ayşe Hanım'ın hikayesi değil. TÜİK 2025 verilerine göre 9,58 milyon yaşlımız var ve 1,84 milyonu evde tek başına yaşıyor. Üstelik yalnız yaşayanların yüzde 14,3'ünün aynı şehirde çocuğu yok."
       -->
 
       <!-- =========================================================
-           4. İHTİYAÇ (15 sn)
+           5. İHTİYAÇ (15 sn)
       ========================================================== -->
-      <section class="slide" data-slide="4" data-note="15 sn · Yaşlı Profili Araştırması'na göre 65 yaş üstünde her 2 kişiden 1'i, yüzde 44,9'u alışverişini kendi başına yapamıyor; kadınlarda bu oran yüzde 58,3. Düşen yaşlıların yüzde 32,2'si ise sokakta yürürken veya karşıdan karşıya geçerken düşüyor." aria-label="4 / 11 İhtiyaç">
+      <section class="slide" data-slide="5" data-note="15 sn · Yaşlı Profili Araştırması'na göre 65 yaş üstünde her 2 kişiden 1'i, yüzde 44,9'u alışverişini kendi başına yapamıyor; kadınlarda bu oran yüzde 58,3. Düşen yaşlıların yüzde 32,2'si ise sokakta yürürken veya karşıdan karşıya geçerken düşüyor." aria-label="5 / 12 İhtiyaç">
         <header class="slide-head">
           <p class="kicker reveal d-1">İHTİYAÇ</p>
           <h2 class="reveal d-2">Her 2 yaşlıdan 1’i alışverişini kendi yapamıyor</h2>
@@ -1999,14 +2530,14 @@
           <p class="source-line reveal d-4">Kaynak: TÜİK, Türkiye Yaşlı Profili Araştırması 2023</p>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 4: İhtiyaç (15 sn)
+      <!-- KONUŞMA NOTU — Slayt 5: İhtiyaç (15 sn)
            "TÜİK Yaşlı Profili verisine göre yaşlıların yüzde 44,9'u alışverişini kendi yapamıyor; kadınlarda bu oran yüzde 58,3'e çıkıyor. Üstelik düşme vakalarının yüzde 32,2'si sokakta yürürken ya da karşıdan karşıya geçerken yaşanıyor."
       -->
 
       <!-- =========================================================
-           5. YARIN (15 sn)
+           6. YARIN (15 sn)
       ========================================================== -->
-      <section class="slide" data-slide="5" data-note="15 sn · Üstelik tablo hızla büyüyor: TÜİK projeksiyonuna göre 2060'ta her 4 kişiden 1'i, yüzde 27'si yaşlı olacak. Çalışma çağındaki her 100 kişiye düşen yaşlı sayısı ise 16'dan 62'ye çıkacak." aria-label="5 / 11 Yarın">
+      <section class="slide" data-slide="6" data-note="15 sn · Üstelik tablo hızla büyüyor: TÜİK projeksiyonuna göre 2060'ta her 4 kişiden 1'i, yüzde 27'si yaşlı olacak. Çalışma çağındaki her 100 kişiye düşen yaşlı sayısı ise 16'dan 62'ye çıkacak." aria-label="6 / 12 Yarın">
         <header class="slide-head">
           <p class="kicker reveal d-1">YARIN</p>
           <h2 class="reveal d-2">2060’ta her 4 kişiden 1’i yaşlı</h2>
@@ -2117,14 +2648,14 @@
           <p class="source-line reveal d-4">Kaynak: TÜİK, İstatistiklerle Yaşlılar 2025</p>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 5: Yarın (15 sn)
+      <!-- KONUŞMA NOTU — Slayt 6: Yarın (15 sn)
            "Yarın bu ihtiyaç çok daha büyük olacak: 2060'ta Türkiye'de her 4 kişiden 1'i yaşlı olacak. Çalışma çağındaki her 100 kişiye düşen yaşlı sayısı 16'dan 62'ye çıkacak; yani mahalle tabanlı bir destek modeli kaçınılmaz."
       -->
 
       <!-- =========================================================
-           6. ÇÖZÜM (20 sn)
+           7. ÇÖZÜM (20 sn)
       ========================================================== -->
-      <section class="slide" data-slide="6" data-note="20 sn · Çözümümüz üç rolü tek yürüyüş rotasında buluşturuyor: Yaşlı komşu tek dokunuşla ya da sesle ister; mahallenin genci yakındaki eczane ve fırın işlerini tek yürüyüş turunda birleştirir; uzaktaki aile ise rotayı ve yazar kasa fişini canlı izler." aria-label="6 / 11 Çözüm">
+      <section class="slide" data-slide="7" data-note="20 sn · Çözümümüz üç rolü tek yürüyüş rotasında buluşturuyor: Yaşlı komşu tek dokunuşla ya da sesle ister; mahallenin genci yakındaki eczane ve fırın işlerini tek yürüyüş turunda birleştirir; uzaktaki aile ise rotayı ve yazar kasa fişini canlı izler." aria-label="7 / 12 Çözüm">
         <header class="slide-head">
           <p class="kicker reveal d-1">ÇÖZÜM</p>
           <h2 class="reveal d-2">Üç ayrı arayüz, tek yürüyüş rotası</h2>
@@ -2213,14 +2744,14 @@
           </div>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 6: Çözüm (20 sn)
+      <!-- KONUŞMA NOTU — Slayt 7: Çözüm (20 sn)
            "Çözümümüz üç ayrı ekranı tek yürüyüş rotasında birleştiriyor: Yaşlımız sesle söylüyor, genç aynı sokaktaki eczane ve fırın işlerini tek yürüyüş turunda toplayıp sanal kartla ödüyor, uzaktaki aile ise canlı haritayı ve fişi izliyor."
       -->
 
       <!-- =========================================================
-           7. GÜVENLİK ÖNLEMLERİ (20 sn)
+           8. GÜVENLİK ÖNLEMLERİ (20 sn)
       ========================================================== -->
-      <section class="slide" data-slide="7" data-note="20 sn · Kayıttan teslimat sonrasına her adımda somut bir kilit var: Kayıtta NFC kimlik çipi, canlı selfie ve e-Devlet adli sicil ile ikametgah eşleşir. Görevde açık adres yalnızca tur kabul edilince görünür. Kapıda yaşlımız fotoğrafı ve 4 haneli kodu teyit eder; 'başkası' derse hesap anında kapanır. Sonrasında ise adres KVKK gereği silinir, ödeme sanal karttan geçer ve fiş aileye düşer." aria-label="7 / 11 Güvenlik Önlemleri">
+      <section class="slide" data-slide="8" data-note="20 sn · Kayıttan teslimat sonrasına her adımda somut bir kilit var: Kayıtta NFC kimlik çipi, canlı selfie ve e-Devlet adli sicil ile ikametgah eşleşir. Görevde açık adres yalnızca tur kabul edilince görünür. Kapıda yaşlımız fotoğrafı ve 4 haneli kodu teyit eder; 'başkası' derse hesap anında kapanır. Sonrasında ise adres KVKK gereği silinir, ödeme sanal karttan geçer ve fiş aileye düşer." aria-label="8 / 12 Güvenlik Önlemleri">
         <header class="slide-head">
           <p class="kicker reveal d-1">GÜVENLİK ÖNLEMLERİ</p>
           <h2 class="reveal d-2">Kayıttan kapıya, her adımda bir kilit</h2>
@@ -2275,14 +2806,14 @@
           </div>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 7: Güvenlik Önlemleri (20 sn)
+      <!-- KONUŞMA NOTU — Slayt 8: Güvenlik Önlemleri (20 sn)
            "Kayıttan kapıya her adımda ayrı bir kilit çalışıyor: Kayıtta NFC kimlik çipi, canlı selfie ve e-Devlet kontrolü; görevde canlı harita ve yetki sınırı; kapıda fotoğraf onayı, 4 haneli kod ve 'başkası' dendiği an otomatik hesap kapatma; teslimat sonrasında ise KVKK kapsamında adresin silinmesi ve sanal kart fişi."
       -->
 
       <!-- =========================================================
-           8. GÜVEN (25 sn)
+           9. GÜVEN (25 sn)
       ========================================================== -->
-      <section class="slide" data-slide="8" data-note="25 sn · Akışın arkasında katı bir kural var: Kimse ilk gün eve girmez. Gençler kimlik çipi, selfie, adli sicil ve ikametgahla Kapı Komşusu başlar; Mahalle Eli'nden sonra ancak 30 görev, eğitim ve mülakatla Evin Torunu seviyesine geçer. Kapıda fotoğraf ve kod kontrolü çalışır, adres teslimatta silinir ve nakit hiç dönmez." aria-label="8 / 11 Güven">
+      <section class="slide" data-slide="9" data-note="25 sn · Akışın arkasında katı bir kural var: Kimse ilk gün eve girmez. Gençler kimlik çipi, selfie, adli sicil ve ikametgahla Kapı Komşusu başlar; Mahalle Eli'nden sonra ancak 30 görev, eğitim ve mülakatla Evin Torunu seviyesine geçer. Kapıda fotoğraf ve kod kontrolü çalışır, adres teslimatta silinir ve nakit hiç dönmez." aria-label="9 / 12 Güven">
         <header class="slide-head">
           <p class="kicker reveal d-1">GÜVEN</p>
           <h2 class="reveal d-2">Kimse ilk gün eve girmez</h2>
@@ -2345,14 +2876,14 @@
           </p>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 8: Güven (25 sn)
+      <!-- KONUŞMA NOTU — Slayt 9: Güven (25 sn)
            "Güven kuralımız çok net: Kimse ilk gün eve girmez. Gençler kimlik çipi, selfie, adli sicil ve ikametgah doğrulamasıyla Kapı Komşusu olarak başlar; görev yaptıkça Mahalle Eli ve eğitimle Evin Torunu olur. Kapıda yaşlımız fotoğrafa bakar, 'başkası' derse hesap anında kapanır. KVKK gereği adres teslimatta silinir ve nakit hiç kullanılmaz."
       -->
 
       <!-- =========================================================
-           9. İŞ MODELİ (15 sn)
+           10. İŞ MODELİ (15 sn)
       ========================================================== -->
-      <section class="slide" data-slide="9" data-note="15 sn · Görev başı ücret 150–300 lira; bunun yüzde 70–85'i doğrudan gence gider: turun ilk işinde yüzde 85, aynı turdaki ek işlerde yüzde 70. Aylık paketler: Komşu 3 görev 550 lira, Aile Bakım 5 görev 900 lira, Gözün Arkada Kalmasın 8 görev 1.400 lira. Hediye Görev ise 200 liradır." aria-label="9 / 11 İş Modeli">
+      <section class="slide" data-slide="10" data-note="15 sn · Görev başı ücret 150–300 lira; bunun yüzde 70–85'i doğrudan gence gider: turun ilk işinde yüzde 85, aynı turdaki ek işlerde yüzde 70. Aylık paketler: Komşu 3 görev 550 lira, Aile Bakım 5 görev 900 lira, Gözün Arkada Kalmasın 8 görev 1.400 lira. Hediye Görev ise 200 liradır." aria-label="10 / 12 İş Modeli">
         <header class="slide-head">
           <p class="kicker reveal d-1">İŞ MODELİ</p>
           <h2 class="reveal d-2">Herkes kazanır, para mahallede kalır</h2>
@@ -2382,14 +2913,14 @@
           <p class="source-line reveal d-4">Not: Pilot fiyatlama, demo verisi.</p>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 9: İş Modeli (15 sn)
+      <!-- KONUŞMA NOTU — Slayt 10: İş Modeli (15 sn)
            "Modelimiz adil ve sürdürülebilir: Görev başı 150–300 lira ücretin yüzde 70–85'i gence gidiyor; turun ilk işinde yüzde 85, aynı turdaki ek işlerde yüzde 70. Aylık paketlerimiz Komşu 3 görev 550 lira, Aile Bakım 5 görev 900 lira ve Gözün Arkada Kalmasın 8 görev 1.400 lira; Hediye Görev ise 200 liradır."
       -->
 
       <!-- =========================================================
-           10. PİLOT BÖLGELER (10 sn · Yeşil Zemin)
+           11. PİLOT BÖLGELER (10 sn · Yeşil Zemin)
       ========================================================== -->
-      <section class="slide slide-closing" data-slide="10" data-note="10 sn · YTÜ Davutpaşa, Beşiktaş–Etiler ve Kadıköy–Moda pilot bölgelerinde başlamaya hazırız." aria-label="10 / 11 Pilot Bölgeler">
+      <section class="slide slide-closing" data-slide="11" data-note="10 sn · YTÜ Davutpaşa, Beşiktaş–Etiler ve Kadıköy–Moda pilot bölgelerinde başlamaya hazırız." aria-label="11 / 12 Pilot Bölgeler">
         <header class="slide-head">
           <p class="kicker reveal d-1">PİLOT BÖLGELER</p>
           <h2 class="reveal d-2">Mahallenin genci kapınızda.</h2>
@@ -2503,14 +3034,14 @@
           </div>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 10: Pilot Bölgeler (10 sn)
+      <!-- KONUŞMA NOTU — Slayt 11: Pilot Bölgeler (10 sn)
            "YTÜ Davutpaşa, Beşiktaş–Etiler ve Kadıköy–Moda pilot bölgelerinde saha testine hazırız."
       -->
 
       <!-- =========================================================
-           11. KAHRAMAN — SPIDER-MAN -> ÜNİVERSİTELİ GENÇ (Son Ana Slayt + Canlı Demo)
+           12. KAHRAMAN — SPIDER-MAN -> ÜNİVERSİTELİ GENÇ (Son Ana Slayt + Canlı Demo)
       ========================================================== -->
-      <section class="slide slide-hero" id="heroSlide" data-slide="11" data-note="15 sn (+ ~2 dk Canlı Demo) · Çünkü mahallelerimizin fantastik bir Spider-Man'e değil, kapı komşusu olan üniversiteli gencine ihtiyacı var. Şimdi onu üç ekranlı canlı demoda iş başında görelim." aria-label="11 / 11 Kahraman ve Canlı Demoya Geçiş">
+      <section class="slide slide-hero" id="heroSlide" data-slide="12" data-note="15 sn (+ ~2 dk Canlı Demo) · Çünkü mahallelerimizin fantastik bir Spider-Man'e değil, kapı komşusu olan üniversiteli gencine ihtiyacı var. Şimdi onu üç ekranlı canlı demoda iş başında görelim." aria-label="12 / 12 Kahraman ve Canlı Demoya Geçiş">
         <header class="slide-head">
           <p class="kicker reveal d-1">KAHRAMAN</p>
         </header>
@@ -2635,7 +3166,7 @@
           </div>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 11: Kahraman ve Canlı Demoya Geçiş (15 sn + ~2 dk Canlı Demo)
+      <!-- KONUŞMA NOTU — Slayt 12: Kahraman ve Canlı Demoya Geçiş (15 sn + ~2 dk Canlı Demo)
            "Çünkü bizim mahallelerimizin fantastik bir Spider-Man'e değil, kapı komşusu olan yardımsever üniversiteli gencine ihtiyacı var. Şimdi onu üç ekranlı canlı demomuzda iş başında görelim."
       -->
 
@@ -2646,18 +3177,81 @@
       <!-- SORU 1 — Yasal dayanak -->
       <section class="slide" data-qa="1" data-counter="Soru 1" data-note="Soru 1 (Yasal dayanak) · KVKK 6698 kapsamında kimlik ve iletişim verisi sözleşmenin ifası (md. 5), adli sicil ve reçete ise açık rıza (md. 6) ile işlenir. Sicil belgesi saklanmaz, yalnızca barkod doğrulama sonucu tutulur; reçete numarası teslimattan sonra silinir." aria-label="Soru 1 Yasal Dayanak">
         <header class="slide-head">
-          <p class="qa-kicker reveal d-1">SORU 1 · “Kimlik, sicil ve reçete verisini almanın yasal dayanağı ne?”</p>
+          <div class="qa-head-row reveal d-1">
+            <span class="kicker">SORU 1</span>
+            <span class="qa-question-txt">· “Kimlik, sicil ve reçete verisini almanın yasal dayanağı ne?”</span>
+          </div>
           <h2 class="qa-title reveal d-2">Az veri, kısa süre, açık rıza</h2>
         </header>
 
-        <div class="slide-body" style="margin-top: 32px;">
-          <div class="qa-grid-2 reveal d-3">
-            <article class="qa-item">Dayanak KVKK (6698). Kimlik ve iletişim verisi sözleşmenin kurulması ve ifası için işlenir (md. 5).</article>
-            <article class="qa-item">Kimlik çipi gencin rızasıyla NFC ile okunur; tam sistemde e-Devlet ile giriş ya da lisanslı kimlik doğrulama sağlayıcısı.</article>
-            <article class="qa-item">Adli sicil ve reçete özel nitelikli veridir (md. 6): ayrı ve açık rıza alınır.</article>
-            <article class="qa-item">Reçetede yalnızca numara taşınır, teslimattan sonra silinir.</article>
-            <article class="qa-item">Sicil belgesi saklanmaz: genç kendi kaydını e-Devlet'ten alır (Adli Sicil Kanunu 5352), barkodu doğrulanır, yalnızca "doğrulandı, tarih" sonucu tutulur.</article>
-            <article class="qa-item">Süreç: VERBİS kaydı, aydınlatma metni, saklama ve imha politikası, Türkiye'deki sunucular.</article>
+        <div class="slide-body" style="margin-top: 28px; gap: 20px;">
+          <div class="qa-three-cols">
+            <article class="lock-col reveal col-1" style="padding: 26px 32px;">
+              <div class="qa-mini-art">
+                <svg viewBox="0 0 420 110" role="img" aria-label="KVKK 6698 sözleşme ve açık rıza kalkanı">
+                  <rect width="420" height="110" fill="#EEF5F0" />
+                  <rect x="38" y="20" width="96" height="70" rx="10" fill="#FBFBF8" stroke="#1B1D22" stroke-width="2" />
+                  <line x1="54" y1="40" x2="116" y2="40" stroke="#1F7A4D" stroke-width="3" stroke-linecap="round" />
+                  <line x1="54" y1="55" x2="104" y2="55" stroke="#DEDAD0" stroke-width="3" stroke-linecap="round" />
+                  <line x1="54" y1="70" x2="92" y2="70" stroke="#DEDAD0" stroke-width="3" stroke-linecap="round" />
+                  <path d="M196 22 L232 34 V58 C232 76 216 88 196 94 C176 88 160 76 160 58 V34 Z" fill="#1F7A4D" stroke="#1B1D22" stroke-width="2" />
+                  <path class="qa-draw-check" d="M181 56 L192 67 L213 45" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="262" y="34" width="124" height="42" rx="12" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="1.8" />
+                  <text x="324" y="61" text-anchor="middle" font-family="Archivo, sans-serif" font-size="18" font-weight="700" fill="#165C3A">md. 5 · md. 6</text>
+                </svg>
+              </div>
+              <p class="card-label">1 · Hukuki Zemin</p>
+              <h3 class="card-title" style="font-size: 35px;">KVKK Dayanağı</h3>
+              <div class="qa-split-items">
+                <p class="qa-split-item"><strong>Dayanak KVKK (6698).</strong> Kimlik ve iletişim verisi sözleşmenin kurulması ve ifası için işlenir (md. 5).</p>
+                <p class="qa-split-item"><strong>Adli sicil ve reçete</strong> özel nitelikli veridir (md. 6): ayrı ve açık rıza alınır.</p>
+              </div>
+            </article>
+
+            <article class="lock-col reveal col-2" style="padding: 26px 32px; border-color: var(--green);">
+              <div class="qa-mini-art">
+                <svg viewBox="0 0 420 110" role="img" aria-label="Barkod doğrulama ve teslimat sonrası otomatik silinme">
+                  <rect width="420" height="110" fill="#EEF5F0" />
+                  <rect x="34" y="22" width="84" height="66" rx="10" fill="#FBFBF8" stroke="#595750" stroke-width="1.8" stroke-dasharray="5 4" />
+                  <path d="M50 38 V72 M59 38 V72 M66 38 V72 M76 38 V72 M84 38 V72 M95 38 V72" stroke="#1B1D22" stroke-width="2.4" />
+                  <path class="qa-flow-line" d="M132 55 H192" fill="none" stroke="#1F7A4D" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round" />
+                  <circle class="qa-pulse-ring" cx="238" cy="55" r="29" fill="#1F7A4D" opacity="0.22" />
+                  <circle cx="238" cy="55" r="22" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="3" />
+                  <path class="qa-draw-check" d="M227 55 L235 63 L250 47" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="284" y="34" width="108" height="42" rx="12" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="1.8" />
+                  <text x="338" y="60" text-anchor="middle" font-family="Archivo, sans-serif" font-size="16.5" font-weight="700" fill="#165C3A">Belge Tutulmaz</text>
+                </svg>
+              </div>
+              <p class="card-label">2 · Veri Azaltma</p>
+              <h3 class="card-title" style="font-size: 35px; color: var(--green-dark);">Belge Saklanmaz</h3>
+              <div class="qa-split-items">
+                <p class="qa-split-item"><strong>Sicil belgesi saklanmaz:</strong> genç kendi kaydını e-Devlet'ten alır (Adli Sicil Kanunu 5352), barkodu doğrulanır, yalnızca "doğrulandı, tarih" sonucu tutulur.</p>
+                <p class="qa-split-item"><strong>Reçetede yalnızca numara</strong> taşınır, teslimattan sonra silinir.</p>
+              </div>
+            </article>
+
+            <article class="lock-col reveal col-3" style="padding: 26px 32px;">
+              <div class="qa-mini-art">
+                <svg viewBox="0 0 420 110" role="img" aria-label="NFC kimlik çipi okuma ve Türkiye sunucuları">
+                  <rect width="420" height="110" fill="#EEF5F0" />
+                  <rect x="36" y="26" width="104" height="58" rx="10" fill="#FBFBF8" stroke="#1B1D22" stroke-width="2" />
+                  <rect x="52" y="42" width="24" height="20" rx="4" fill="#DCEEE2" stroke="#1F7A4D" stroke-width="1.8" />
+                  <line x1="88" y1="45" x2="124" y2="45" stroke="#1B1D22" stroke-width="2.5" stroke-linecap="round" />
+                  <line x1="88" y1="59" x2="116" y2="59" stroke="#DEDAD0" stroke-width="2.5" stroke-linecap="round" />
+                  <path class="qa-nfc-wave" d="M158 42 C168 49 168 61 158 68" fill="none" stroke="#1F7A4D" stroke-width="3.2" stroke-linecap="round" />
+                  <path class="qa-nfc-wave w2" d="M172 34 C188 46 188 64 172 76" fill="none" stroke="#1F7A4D" stroke-width="3.2" stroke-linecap="round" />
+                  <rect x="218" y="24" width="166" height="62" rx="12" fill="#214B75" />
+                  <text x="301" y="51" text-anchor="middle" font-family="Archivo, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">VERBİS · TR Sunucu</text>
+                  <text x="301" y="72" text-anchor="middle" font-family="Archivo, sans-serif" font-size="14" font-weight="600" fill="#DCEEE2">NFC &amp; e-Devlet</text>
+                </svg>
+              </div>
+              <p class="card-label">3 · Teknik ve İdari Uyum</p>
+              <h3 class="card-title" style="font-size: 35px;">Doğrulama &amp; Süreç</h3>
+              <div class="qa-split-items">
+                <p class="qa-split-item"><strong>Kimlik çipi</strong> gencin rızasıyla NFC ile okunur; tam sistemde e-Devlet ile giriş ya da lisanslı kimlik doğrulama sağlayıcısı.</p>
+                <p class="qa-split-item"><strong>Süreç:</strong> VERBİS kaydı, aydınlatma metni, saklama ve imha politikası, Türkiye'deki sunucular.</p>
+              </div>
+            </article>
           </div>
 
           <p class="source-line reveal d-4">Pilot öncesi KVKK uyumu hukuk danışmanıyla netleştirilecek.</p>
@@ -2667,16 +3261,86 @@
       <!-- SORU 2 — SaaS -->
       <section class="slide" data-qa="2" data-counter="Soru 2" data-note="Soru 2 (SaaS) · Biz yazılım satmıyoruz, güvenilir bir mahalle ağı kuruyoruz. Gelirimiz işlem başına pazaryeri modelidir; kopyalanamayan şey doğrulanmış gençler, kazanılmış güven seviyeleri ve mahalle bağıdır." aria-label="Soru 2 SaaS ve Mahalle Ağı">
         <header class="slide-head">
-          <p class="qa-kicker reveal d-1">SORU 2 · “SaaS bitiyor, neden hâlâ SaaS yapıyorsunuz?”</p>
-          <h2 class="qa-title reveal d-2">Biz yazılım satmıyoruz, güvenilir bir mahalle ağı kuruyoruz</h2>
+          <div class="qa-head-row reveal d-1">
+            <span class="kicker">SORU 2</span>
+            <span class="qa-question-txt">· “SaaS bitiyor, neden hâlâ SaaS yapıyorsunuz?”</span>
+          </div>
+          <h2 class="qa-title compact reveal d-2">Biz yazılım satmıyoruz, güvenilir bir mahalle ağı kuruyoruz</h2>
         </header>
 
-        <div class="slide-body" style="margin-top: 36px; justify-content: flex-start;">
-          <div class="qa-grid-2 reveal d-3">
-            <article class="qa-item lg">Gelir işlem başına (pazaryeri modeli). Aile paketi sadece kolaylık.</article>
-            <article class="qa-item lg">Yapay zekâ rakip değil motor: sesle talep, otomatik kategori, rota birleştirme.</article>
-            <article class="qa-item lg">Yapay zekâ sayesinde artık herkes yazılım yazabiliyor; kopyalanamayan şey ağ: doğrulanmış gençler, kazanılmış güven seviyeleri, "Mahallemin Genci" bağı, esnaf ortaklıkları.</article>
-            <article class="qa-item lg">Gelir kanalları: aileler · belediyeler (sosyal destek bütçeleri) · şirketler (kurumsal Hediye Görev paketleri).</article>
+        <div class="slide-body" style="margin-top: 32px;">
+          <div class="qa-split-layout">
+            <div class="qa-stack-list">
+              <article class="qa-list-card reveal col-1">
+                <div class="role-badge">1</div>
+                <p class="qa-list-copy"><strong>Gelir işlem başına (pazaryeri modeli).</strong> Aile paketi sadece kolaylık.</p>
+              </article>
+
+              <article class="qa-list-card reveal col-2">
+                <div class="role-badge mid">2</div>
+                <p class="qa-list-copy">Yapay zekâ sayesinde artık herkes yazılım yazabiliyor; <strong>kopyalanamayan şey ağ:</strong> doğrulanmış gençler, kazanılmış güven seviyeleri, "Mahallemin Genci" bağı, esnaf ortaklıkları.</p>
+              </article>
+
+              <article class="qa-list-card reveal col-3">
+                <div class="role-badge navy">3</div>
+                <p class="qa-list-copy"><strong>Yapay zekâ rakip değil motor:</strong> sesle talep, otomatik kategori, rota birleştirme.</p>
+              </article>
+
+              <article class="qa-list-card reveal col-4">
+                <div class="role-badge">4</div>
+                <p class="qa-list-copy"><strong>Gelir kanalları:</strong> aileler · belediyeler (sosyal destek bütçeleri) · şirketler (kurumsal Hediye Görev paketleri).</p>
+              </article>
+            </div>
+
+            <aside class="qa-visual-panel reveal d-3">
+              <svg viewBox="0 0 560 440" role="img" aria-label="Kopyalanamayan yerel mahalle güven ağı şeması: Gençler, büyükler, esnaf ve belediye bağlantıları">
+                <rect width="560" height="440" rx="18" fill="#F2F0E8" />
+                <path d="M0 110 H560 M0 330 H560 M140 0 V440 M420 0 V440" stroke="#E4E0D4" stroke-width="18" />
+                <rect x="166" y="136" width="228" height="168" rx="22" fill="#DCEEE2" />
+
+                <!-- Merkezden düğümlere hareketli ağ hatları -->
+                <line class="qa-flow-line" x1="280" y1="220" x2="118" y2="96" stroke="#1F7A4D" stroke-width="4" stroke-dasharray="8 6" />
+                <line class="qa-flow-line" x1="280" y1="220" x2="442" y2="96" stroke="#1F7A4D" stroke-width="4" stroke-dasharray="8 6" />
+                <line class="qa-flow-line" x1="280" y1="220" x2="118" y2="344" stroke="#214B75" stroke-width="4" stroke-dasharray="8 6" />
+                <line class="qa-flow-line" x1="280" y1="220" x2="442" y2="344" stroke="#214B75" stroke-width="4" stroke-dasharray="8 6" />
+
+                <!-- Çevre düğümler -->
+                <g transform="translate(118, 96)">
+                  <rect x="-92" y="-34" width="184" height="68" rx="18" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="2.2" />
+                  <text x="0" y="-4" text-anchor="middle" font-family="Archivo, sans-serif" font-size="18" font-weight="700" fill="#165C3A">Doğrulanmış</text>
+                  <text x="0" y="20" text-anchor="middle" font-family="Archivo, sans-serif" font-size="18" font-weight="700" fill="#165C3A">Gençler</text>
+                </g>
+
+                <g transform="translate(442, 96)">
+                  <rect x="-92" y="-34" width="184" height="68" rx="18" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="2.2" />
+                  <text x="0" y="-4" text-anchor="middle" font-family="Archivo, sans-serif" font-size="18" font-weight="700" fill="#165C3A">Kazanılmış</text>
+                  <text x="0" y="20" text-anchor="middle" font-family="Archivo, sans-serif" font-size="18" font-weight="700" fill="#165C3A">Güven Seviyesi</text>
+                </g>
+
+                <g transform="translate(118, 344)">
+                  <rect x="-92" y="-34" width="184" height="68" rx="18" fill="#FBFBF8" stroke="#214B75" stroke-width="2.2" />
+                  <text x="0" y="-4" text-anchor="middle" font-family="Archivo, sans-serif" font-size="18" font-weight="700" fill="#214B75">Esnaf</text>
+                  <text x="0" y="20" text-anchor="middle" font-family="Archivo, sans-serif" font-size="18" font-weight="700" fill="#214B75">Ortaklıkları</text>
+                </g>
+
+                <g transform="translate(442, 344)">
+                  <rect x="-92" y="-34" width="184" height="68" rx="18" fill="#FBFBF8" stroke="#214B75" stroke-width="2.2" />
+                  <text x="0" y="-4" text-anchor="middle" font-family="Archivo, sans-serif" font-size="18" font-weight="700" fill="#214B75">Aile · Belediye</text>
+                  <text x="0" y="20" text-anchor="middle" font-family="Archivo, sans-serif" font-size="18" font-weight="700" fill="#214B75">Kurumlar</text>
+                </g>
+
+                <!-- Merkez düğüm -->
+                <circle class="qa-pulse-ring" cx="280" cy="220" r="78" fill="#1F7A4D" opacity="0.24" />
+                <circle cx="280" cy="220" r="62" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="5" />
+                <text x="280" y="214" text-anchor="middle" font-family="Lora, serif" font-size="21" font-weight="700" fill="#FFFFFF">Mahalle</text>
+                <text x="280" y="239" text-anchor="middle" font-family="Lora, serif" font-size="21" font-weight="700" fill="#FFFFFF">Ağı</text>
+              </svg>
+
+              <div class="qa-visual-caption">
+                <span>AI destekli pazaryeri</span>
+                <span>Kopyalanamayan yerel bağ</span>
+              </div>
+            </aside>
           </div>
         </div>
       </section>
@@ -2684,16 +3348,78 @@
       <!-- SORU 3 — Sorumluluk ve sigorta -->
       <section class="slide" data-qa="3" data-counter="Soru 3" data-note="Soru 3 (Sorumluluk ve sigorta) · Platform aracı konumdadır, kurallar sözleşmede yazılıdır ve pilotta her görev için ferdi kaza ile mesuliyet sigortası yapılır." aria-label="Soru 3 Sorumluluk ve Sigorta">
         <header class="slide-head">
-          <p class="qa-kicker reveal d-1">SORU 3 · “Bir şey olursa sorumluluk kimde? Gençler sigortalı mı?”</p>
+          <div class="qa-head-row reveal d-1">
+            <span class="kicker">SORU 3</span>
+            <span class="qa-question-txt">· “Bir şey olursa sorumluluk kimde? Gençler sigortalı mı?”</span>
+          </div>
           <h2 class="qa-title reveal d-2">Aracı platform, her görev sigortalı</h2>
         </header>
 
-        <div class="slide-body" style="margin-top: 38px; justify-content: flex-start;">
-          <div class="qa-grid-2 reveal d-3">
-            <article class="qa-item lg">Platform aracı konumda; kurallar sözleşmede yazılı.</article>
-            <article class="qa-item lg">Pilotta her görev için ferdi kaza ve mesuliyet sigortası yapılacak.</article>
-            <article class="qa-item lg">Pilotta kazanç üniversite kulübü ve belediye iş birliğiyle kurgulanacak; ölçeklenmede vergi statüsü mali müşavirle netleştirilecek (kısmi süreli çalışma ya da serbest meslek).</article>
-            <article class="qa-item lg">Kayıtlar şikâyet ve inceleme için 30 gün saklanır.</article>
+        <div class="slide-body" style="margin-top: 32px;">
+          <div class="qa-split-layout">
+            <div class="qa-stack-list">
+              <article class="qa-list-card reveal col-1">
+                <div class="role-badge">1</div>
+                <p class="qa-list-copy" style="font-size: 28px;"><strong>Platform aracı konumda;</strong> kurallar sözleşmede yazılı.</p>
+              </article>
+
+              <article class="qa-list-card reveal col-2">
+                <div class="role-badge mid">2</div>
+                <p class="qa-list-copy" style="font-size: 28px;">Pilotta her görev için <strong>ferdi kaza ve mesuliyet sigortası</strong> yapılacak.</p>
+              </article>
+
+              <article class="qa-list-card reveal col-3">
+                <div class="role-badge navy">3</div>
+                <p class="qa-list-copy">Pilotta kazanç <strong>üniversite kulübü ve belediye iş birliğiyle</strong> kurgulanacak; ölçeklenmede vergi statüsü mali müşavirle netleştirilecek (kısmi süreli çalışma ya da serbest meslek).</p>
+              </article>
+
+              <article class="qa-list-card reveal col-4">
+                <div class="role-badge">4</div>
+                <p class="qa-list-copy" style="font-size: 28px;">Kayıtlar şikâyet ve inceleme için <strong>30 gün saklanır.</strong></p>
+              </article>
+            </div>
+
+            <aside class="qa-visual-panel reveal d-3">
+              <svg viewBox="0 0 560 440" role="img" aria-label="Görev başı ferdi kaza ve mesuliyet sigortası güvence kalkanı">
+                <rect width="560" height="440" rx="18" fill="#EEF5F0" />
+                <circle class="qa-pulse-ring" cx="280" cy="196" r="126" fill="#1F7A4D" opacity="0.16" />
+
+                <!-- Çizilerek gelen güvence kalkanı -->
+                <path
+                  d="M280 54 L404 98 V204 C404 286 348 342 280 368 C212 342 156 286 156 204 V98 Z"
+                  fill="#FBFBF8"
+                  stroke="#C8DDD0"
+                  stroke-width="6"
+                  stroke-linejoin="round"
+                />
+                <path
+                  class="qa-shield-draw"
+                  pathLength="100"
+                  d="M280 54 L404 98 V204 C404 286 348 342 280 368 C212 342 156 286 156 204 V98 Z"
+                  fill="none"
+                  stroke="#1F7A4D"
+                  stroke-width="6"
+                  stroke-linejoin="round"
+                />
+
+                <circle cx="280" cy="168" r="46" fill="#1F7A4D" />
+                <path class="qa-draw-check" d="M259 168 L274 183 L303 153" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+
+                <text x="280" y="252" text-anchor="middle" font-family="Lora, serif" font-size="26" font-weight="700" fill="#1B1D22">Görev Başı Sigorta</text>
+                <text x="280" y="284" text-anchor="middle" font-family="Archivo, sans-serif" font-size="19" font-weight="600" fill="#595750">Ferdi Kaza + Mesuliyet</text>
+
+                <rect x="64" y="380" width="196" height="42" rx="12" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="2" />
+                <text x="162" y="407" text-anchor="middle" font-family="Archivo, sans-serif" font-size="17" font-weight="700" fill="#165C3A">Yazılı Sözleşme</text>
+
+                <rect x="300" y="380" width="196" height="42" rx="12" fill="#214B75" />
+                <text x="398" y="407" text-anchor="middle" font-family="Archivo, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">30 Gün Kayıt</text>
+              </svg>
+
+              <div class="qa-visual-caption">
+                <span>Aracı platform güvencesi</span>
+                <span>Kulüp &amp; belediye pilotu</span>
+              </div>
+            </aside>
           </div>
         </div>
       </section>
@@ -2701,85 +3427,155 @@
       <!-- SORU 4 — Belediye -->
       <section class="slide" data-qa="4" data-counter="Soru 4" data-note="Soru 4 (Belediye) · Belediye rakibimiz değil ortağımızdır; sosyal destek bütçesiyle Hediye Görev havuzunu doldurabilir. Ailesi ödeyebilene aile öder, ödeyemeyene belediye ya da bağışçı." aria-label="Soru 4 Belediye İş Birliği">
         <header class="slide-head">
-          <p class="qa-kicker reveal d-1">SORU 4 · “Belediyeler bunu neden ücretsiz yapmıyor?”</p>
+          <div class="qa-head-row reveal d-1">
+            <span class="kicker">SORU 4</span>
+            <span class="qa-question-txt">· “Belediyeler bunu neden ücretsiz yapmıyor?”</span>
+          </div>
           <h2 class="qa-title reveal d-2">Belediye rakibimiz değil, ortağımız</h2>
         </header>
 
-        <div class="slide-body" style="margin-top: 36px;">
-          <div class="qa-grid-3 reveal d-3">
-            <article class="qa-item lg">Vefa Sosyal Destek gibi ekipler genellikle ihtiyaç sahibi yaşlılara öncelik veriyor; mesai saati, ekip ve araç sayısı sınırlı.</article>
-            <article class="qa-item lg">Veremedikleri: her gün yürüme mesafesinde hızlı yardım · uzaktaki aile için canlı takip · her hafta aynı tanıdık genç.</article>
-            <article class="qa-item lg">Bizim sunduğumuz: belediye Hediye Görev havuzunu sosyal destek bütçesiyle doldurur; kendi ekibi de aynı uygulamayı kullanabilir.</article>
+        <div class="slide-body" style="margin-top: 30px; gap: 22px;">
+          <div class="three-cards" style="flex: 1;">
+            <article class="card story-card reveal col-1" style="padding: 30px 34px;">
+              <p class="card-label">1 · Mevcut Durum</p>
+              <h3 class="card-title" style="font-size: 36px;">Kapasite sınırı</h3>
+              <p class="card-text" style="font-size: 26px; margin-top: 14px;"><strong>Vefa Sosyal Destek</strong> gibi ekipler genellikle ihtiyaç sahibi yaşlılara öncelik veriyor; mesai saati, ekip ve araç sayısı sınırlı.</p>
+              <div class="story-visual">
+                <div class="story-visual-frame">
+                  <svg viewBox="0 0 460 160" role="img" aria-label="Mesai saati ve araç kapasitesi sınırı">
+                    <rect width="460" height="160" fill="#F2F0E8" />
+                    <circle cx="116" cy="80" r="44" fill="#FBFBF8" stroke="#1B1D22" stroke-width="2.2" />
+                    <line x1="116" y1="80" x2="116" y2="54" stroke="#1F7A4D" stroke-width="3.2" stroke-linecap="round" />
+                    <line x1="116" y1="80" x2="138" y2="88" stroke="#214B75" stroke-width="3.2" stroke-linecap="round" />
+                    <rect x="206" y="48" width="204" height="64" rx="14" fill="#FBFBF8" stroke="#DEDAD0" stroke-width="2" />
+                    <text x="308" y="76" text-anchor="middle" font-family="Archivo, sans-serif" font-size="18" font-weight="700" fill="#1B1D22">09:00 – 17:00 Mesai</text>
+                    <text x="308" y="100" text-anchor="middle" font-family="Archivo, sans-serif" font-size="16" font-weight="600" fill="#595750">Sınırlı ekip &amp; araç</text>
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            <article class="card story-card reveal col-2" style="padding: 30px 34px;">
+              <p class="card-label">2 · Açık Kalan Boşluk</p>
+              <h3 class="card-title" style="font-size: 36px;">Veremedikleri</h3>
+              <p class="card-text" style="font-size: 26px; margin-top: 14px;"><strong>Veremedikleri:</strong> her gün yürüme mesafesinde hızlı yardım · uzaktaki aile için canlı takip · her hafta aynı tanıdık genç.</p>
+              <div class="story-visual">
+                <div class="story-visual-frame">
+                  <svg viewBox="0 0 460 160" role="img" aria-label="Yürüme mesafesinde canlı takip ve aynı tanıdık genç">
+                    <rect width="460" height="160" fill="#EEF5F0" />
+                    <path class="qa-flow-line" d="M68 96 Q170 42 268 88 T396 66" fill="none" stroke="#1F7A4D" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round" />
+                    <circle cx="68" cy="96" r="14" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="3" />
+                    <circle class="qa-pulse-ring" cx="232" cy="72" r="24" fill="#1F7A4D" opacity="0.25" />
+                    <circle cx="232" cy="72" r="12" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="3" />
+                    <circle cx="396" cy="66" r="14" fill="#214B75" stroke="#FFFFFF" stroke-width="3" />
+                    <rect x="128" y="112" width="204" height="34" rx="10" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="1.6" />
+                    <text x="230" y="135" text-anchor="middle" font-family="Archivo, sans-serif" font-size="16" font-weight="700" fill="#165C3A">Canlı Takip · Aynı Genç</text>
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            <article class="card story-card reveal col-3" style="padding: 30px 34px; border-color: var(--green);">
+              <p class="card-label">3 · Ortaklık Modeli</p>
+              <h3 class="card-title" style="font-size: 36px; color: var(--green-dark);">Bizim sunduğumuz</h3>
+              <p class="card-text" style="font-size: 26px; margin-top: 14px;"><strong>Bizim sunduğumuz:</strong> belediye Hediye Görev havuzunu sosyal destek bütçesiyle doldurur; kendi ekibi de aynı uygulamayı kullanabilir.</p>
+              <div class="story-visual">
+                <div class="story-visual-frame">
+                  <svg viewBox="0 0 460 160" role="img" aria-label="Belediye, aile ve bağışçının ortak Hediye Görev havuzu">
+                    <rect width="460" height="160" fill="#EEF5F0" />
+                    <rect x="30" y="28" width="124" height="40" rx="10" fill="#FBFBF8" stroke="#214B75" stroke-width="1.8" />
+                    <text x="92" y="54" text-anchor="middle" font-family="Archivo, sans-serif" font-size="16" font-weight="700" fill="#214B75">Belediye</text>
+                    <rect x="30" y="92" width="124" height="40" rx="10" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="1.8" />
+                    <text x="92" y="118" text-anchor="middle" font-family="Archivo, sans-serif" font-size="16" font-weight="700" fill="#165C3A">Aile &amp; Bağışçı</text>
+                    <path class="qa-flow-line" d="M162 48 L244 74 M162 112 L244 86" fill="none" stroke="#1F7A4D" stroke-width="3.4" stroke-dasharray="7 5" stroke-linecap="round" />
+                    <rect x="252" y="42" width="178" height="76" rx="18" fill="#1F7A4D" />
+                    <text x="341" y="75" text-anchor="middle" font-family="Lora, serif" font-size="20" font-weight="700" fill="#FFFFFF">Hediye Görev</text>
+                    <text x="341" y="101" text-anchor="middle" font-family="Archivo, sans-serif" font-size="15.5" font-weight="600" fill="#DCEEE2">Sosyal Destek Havuzu</text>
+                  </svg>
+                </div>
+              </div>
+            </article>
           </div>
 
-          <div class="qa-callout reveal d-4">
+          <p class="qa-foot-note reveal d-4">
             Ailesi ödeyebilene aile öder, ödeyemeyene belediye ya da bağışçı. Kimse dışarıda kalmaz.
-          </div>
+          </p>
         </div>
       </section>
 
       <!-- SORU 5 — Getir farkı -->
-      <section class="slide" data-qa="5" data-counter="Soru 5" data-note="Soru 5 (Getir farkı) · Hızlı teslimat uygulamaları depodaki hazır ürünü getirir; biz reçeteli ilaçtan semt pazarına, e-Devlet yardımından hastane refakatine kadar güvenilir komşuluk sunarız." aria-label="Soru 5 Getir ve Yemeksepeti Farkı">
+      <section class="slide qa-compare-slide" data-qa="5" data-counter="Soru 5" data-note="Soru 5 (Getir farkı) · Hızlı teslimat uygulamaları depodaki hazır ürünü getirir; biz reçeteli ilaçtan semt pazarına, e-Devlet yardımından hastane refakatine kadar güvenilir komşuluk sunarız." aria-label="Soru 5 Getir ve Yemeksepeti Farkı">
         <header class="slide-head">
-          <p class="qa-kicker reveal d-1">SORU 5 · “Getir, Yemeksepeti gibi uygulamalardan farkı ne?”</p>
-          <h2 class="qa-title reveal d-2">Onlar paket getirir, biz komşu getiririz</h2>
+          <div class="qa-head-row reveal d-1">
+            <span class="kicker">SORU 5</span>
+            <span class="qa-question-txt">· “Getir, Yemeksepeti gibi uygulamalardan farkı ne?”</span>
+          </div>
+          <h2 class="qa-title reveal d-2" style="font-size: 60px; margin-top: 12px;">Onlar paket getirir, biz komşu getiririz</h2>
         </header>
 
-        <div class="slide-body" style="margin-top: 24px;">
-          <div class="qa-table-card reveal d-3">
-            <div class="qa-table-row qa-table-head">
+        <div class="slide-body" style="margin-top: 26px; gap: 20px;">
+          <div class="qa-compare-card reveal d-3">
+            <div class="qa-compare-row qa-compare-head">
               <span style="color: var(--muted);">Karşılaştırma</span>
-              <span style="color: var(--muted);">Getir/Yemeksepeti</span>
-              <span style="color: var(--green);">Mahallenin Genci</span>
+              <span class="qa-head-col" style="color: var(--muted);">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                Getir/Yemeksepeti
+              </span>
+              <span class="qa-head-col" style="color: var(--green);">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+                Mahallenin Genci
+              </span>
             </div>
 
-            <div class="qa-table-row">
-              <span class="qa-col-topic">Ne getirir</span>
-              <span class="qa-col-other">depodaki ya da restorandaki hazır ürün</span>
-              <span class="qa-col-us">reçeteli ilaç, semt pazarından seçerek alışveriş, ağır poşet, kargo</span>
-            </div>
+            <div class="qa-compare-rows">
+              <div class="qa-compare-row">
+                <span class="qa-topic">Ne getirir</span>
+                <span class="qa-other">depodaki ya da restorandaki hazır ürün</span>
+                <span class="qa-us">reçeteli ilaç, semt pazarından seçerek alışveriş, ağır poşet, kargo</span>
+              </div>
 
-            <div class="qa-table-row">
-              <span class="qa-col-topic">Teslimat dışı</span>
-              <span class="qa-col-other">yok</span>
-              <span class="qa-col-us">telefon ve e-Devlet yardımı, hastaneye refakat</span>
-            </div>
+              <div class="qa-compare-row">
+                <span class="qa-topic">Teslimat dışı</span>
+                <span class="qa-other">yok</span>
+                <span class="qa-us">telefon ve e-Devlet yardımı, hastaneye refakat</span>
+              </div>
 
-            <div class="qa-table-row">
-              <span class="qa-col-topic">Kim gelir</span>
-              <span class="qa-col-other">her seferinde farklı kurye</span>
-              <span class="qa-col-us">aynı mahallenin doğrulanmış, tanıdık genci</span>
-            </div>
+              <div class="qa-compare-row">
+                <span class="qa-topic">Kim gelir</span>
+                <span class="qa-other">her seferinde farklı kurye</span>
+                <span class="qa-us">aynı mahallenin doğrulanmış, tanıdık genci</span>
+              </div>
 
-            <div class="qa-table-row">
-              <span class="qa-col-topic">Kullanımı</span>
-              <span class="qa-col-other">akıllı telefon, menü, sepet</span>
-              <span class="qa-col-us">sesle ya da tek dokunuş, ailesi de isteyebilir</span>
-            </div>
+              <div class="qa-compare-row">
+                <span class="qa-topic">Kullanımı</span>
+                <span class="qa-other">akıllı telefon, menü, sepet</span>
+                <span class="qa-us">sesle ya da tek dokunuş, ailesi de isteyebilir</span>
+              </div>
 
-            <div class="qa-table-row">
-              <span class="qa-col-topic">Güven</span>
-              <span class="qa-col-other">işe alımda kontrol</span>
-              <span class="qa-col-us">kimlik ve selfie, sicil, güven seviyeleri, kapıda yüz kontrolü</span>
-            </div>
+              <div class="qa-compare-row">
+                <span class="qa-topic">Güven</span>
+                <span class="qa-other">işe alımda kontrol</span>
+                <span class="qa-us">kimlik ve selfie, sicil, güven seviyeleri, kapıda yüz kontrolü</span>
+              </div>
 
-            <div class="qa-table-row">
-              <span class="qa-col-topic">Aile</span>
-              <span class="qa-col-other">dahil değil</span>
-              <span class="qa-col-us">canlı harita, fiş, rutin görev</span>
+              <div class="qa-compare-row">
+                <span class="qa-topic">Aile</span>
+                <span class="qa-other">dahil değil</span>
+                <span class="qa-us">canlı harita, fiş, rutin görev</span>
+              </div>
             </div>
           </div>
 
-          <div class="qa-callout reveal d-4" style="padding: 18px 28px;">
+          <p class="qa-foot-note reveal d-4">
             “Biz hızlı teslimat değil, güvenilir komşuluk satıyoruz.”
-          </div>
+          </p>
         </div>
       </section>
 
       <!-- =========================================================
            EK 1 — SORU-CEVAP İÇİN (Menüde 6. madde · Sayaçta "Ek 1" yazar)
       ========================================================== -->
-      <section class="slide" data-qa="6" data-slide="12" data-counter="Ek 1" data-note="Ek 1 (Soru-Cevap) · TÜİK verisine göre 65+ yaşın yüzde 52,7'si (yaklaşık 5 milyon yaşlımız) akıllı telefon kullanıyor; onlar için küçük yazısız, tek tuşla sesli arayüz tasarladık. Tuşlu telefon kullanan yüzde 32'lik kesim için ise uzaktaki ailesi kendi ekranından talep ve rutin açabiliyor." aria-label="Ek 1 Erişilebilir Tasarım Slaytı">
+      <section class="slide" data-qa="6" data-slide="13" data-counter="Ek 1" data-note="Ek 1 (Soru-Cevap) · TÜİK verisine göre 65+ yaşın yüzde 52,7'si (yaklaşık 5 milyon yaşlımız) akıllı telefon kullanıyor; onlar için küçük yazısız, tek tuşla sesli arayüz tasarladık. Tuşlu telefon kullanan yüzde 32'lik kesim için ise uzaktaki ailesi kendi ekranından talep ve rutin açabiliyor." aria-label="Ek 1 Erişilebilir Tasarım Slaytı">
         <header class="slide-head">
           <p class="kicker reveal d-1">EK · ERİŞİLEBİLİR TASARIM</p>
           <h2 class="reveal d-2">Neden tek tuşla sesli arayüz ve aile ekranı?</h2>
@@ -2830,14 +3626,14 @@
           <p class="source-line reveal d-4">Kaynak: TÜİK, Türkiye Yaşlı Profili Araştırması 2023</p>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 12: Ek 1 ("Neden tek tuşla sesli arayüz ve aile ekranı?")
+      <!-- KONUŞMA NOTU — Slayt 13: Ek 1 ("Neden tek tuşla sesli arayüz ve aile ekranı?")
            "Jüriden dijital okuryazarlık sorusu gelirse: 65 yaş üstünün yüzde 85,7'si telefon kullanabiliyor ama akıllı telefon oranı yüzde 52,7; kadınlarda ise yüzde 46,2. Bu yüzden arayüzümüzde karmaşık menüler yok; tek dokunuşla sesli talep ve uzaktaki ailenin yaşlı adına rutin tanımlaması birlikte çalışıyor."
       -->
 
       <!-- =========================================================
            EK 2 — PAZAR VE EMSALLER (Menüde 7. madde · Sayaçta "Ek 2" yazar)
       ========================================================== -->
-      <section class="slide" data-qa="7" data-slide="13" data-counter="Ek 2" data-note="Ek 2 (Pazar ve Emsaller) · Y Combinator Fall 2026 ilanında yaşlılar için basit sesli arayüz ve uzaktaki aileler için bakım paneli arıyor. ABD'deki Papa ve GoGoGrandparent emsallerinden farkımız, randevu veya aracılık yerine aynı mahallede tek yürüyüş rotasında 3-4 işi birleştirmemiz." aria-label="Ek 2 Pazar ve Emsaller Slaytı">
+      <section class="slide" data-qa="7" data-slide="14" data-counter="Ek 2" data-note="Ek 2 (Pazar ve Emsaller) · Y Combinator Fall 2026 ilanında yaşlılar için basit sesli arayüz ve uzaktaki aileler için bakım paneli arıyor. ABD'deki Papa ve GoGoGrandparent emsallerinden farkımız, randevu veya aracılık yerine aynı mahallede tek yürüyüş rotasında 3-4 işi birleştirmemiz." aria-label="Ek 2 Pazar ve Emsaller Slaytı">
         <header class="slide-head">
           <p class="kicker reveal d-1">EK · PAZAR VE EMSALLER</p>
           <h2 class="reveal d-2">Pazarda yeri var mı? Dünya bu boşluğu arıyor</h2>
@@ -2891,7 +3687,7 @@
           </p>
         </div>
       </section>
-      <!-- KONUŞMA NOTU — Slayt 13: Ek 2 ("Pazarda yeri var mı? Dünya bu boşluğu arıyor")
+      <!-- KONUŞMA NOTU — Slayt 14: Ek 2 ("Pazarda yeri var mı? Dünya bu boşluğu arıyor")
            "Y Combinator Fall 2026 çağrısında yaşlılar için sade sesli arayüz ve uzaktaki aileler için bakım paneli arıyor. Papa ve GoGoGrandparent emsallerinden farkımız, randevu ya da çağrı merkezi aracılığı değil; aynı sokaktaki doğrulanmış gencin tek yürüyüş rotasında reçeteli ilaçtan ağır poşete kadar 3-4 işi çözmesi."
       -->
 
@@ -2918,7 +3714,7 @@
       <!-- Sağ alt slayt sayacı -->
       <div class="hud">
         <button type="button" class="counter-pill" id="counterBtn" title="İleri (→ / Boşluk) · Geri (←) · Sorular (S) · Konuşma notu (N) · Tam ekran (F)" aria-live="polite">
-          1/11
+          1/12
         </button>
       </div>
     </main>
@@ -2935,9 +3731,268 @@
       var qaButtons = Array.prototype.slice.call(document.querySelectorAll(".qa-menu-btn"));
       var replayHeroBtn = document.getElementById("replayHeroBtn");
       var coverArtBox = document.getElementById("coverArtBox");
-      var mainTotal = 11;
+      var mainTotal = 12;
       var index = 0;
       var savedMainIndex = 0;
+      var heroSoundPlayed = false;
+      var audioCtx = null;
+      var activeHeroAudio = null;
+
+      function ensureHeroAudioCtx() {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            try {
+              audioCtx = new Ctx();
+            } catch (e) {}
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          try {
+            audioCtx.resume();
+          } catch (e) {}
+        }
+        return audioCtx;
+      }
+
+      function unlockHeroAudio() {
+        if (heroSoundPlayed) {
+          window.removeEventListener("keydown", unlockHeroAudio, true);
+          window.removeEventListener("pointerdown", unlockHeroAudio, true);
+          return;
+        }
+        ensureHeroAudioCtx();
+      }
+
+      window.addEventListener("keydown", unlockHeroAudio, true);
+      window.addEventListener("pointerdown", unlockHeroAudio, true);
+
+      function createNoiseBuffer(ctx, durationSec) {
+        var length = Math.max(1, Math.floor(ctx.sampleRate * durationSec));
+        var buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        var data = buffer.getChannelData(0);
+        for (var i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buffer;
+      }
+
+      function stopHeroSound() {
+        if (!activeHeroAudio || !audioCtx) return;
+        var current = activeHeroAudio;
+        activeHeroAudio = null;
+        if (current.cleanupTimer) {
+          clearTimeout(current.cleanupTimer);
+        }
+        try {
+          var now = audioCtx.currentTime;
+          current.master.gain.cancelScheduledValues(now);
+          current.master.gain.setValueAtTime(Math.max(0.0001, current.master.gain.value || 0.95), now);
+          current.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+          setTimeout(function () {
+            current.sources.forEach(function (src) {
+              try { src.stop(); } catch (e) {}
+              try { src.disconnect(); } catch (e) {}
+            });
+            try { current.master.disconnect(); } catch (e) {}
+            try { current.compressor.disconnect(); } catch (e) {}
+          }, 55);
+        } catch (e) {}
+      }
+
+      function maybePlayHeroSound() {
+        if (heroSoundPlayed) return;
+        if (!slides[index] || slides[index].id !== "heroSlide") return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          heroSoundPlayed = true;
+          return;
+        }
+        var ctx = ensureHeroAudioCtx();
+        heroSoundPlayed = true;
+        window.removeEventListener("keydown", unlockHeroAudio, true);
+        window.removeEventListener("pointerdown", unlockHeroAudio, true);
+        if (!ctx) return;
+
+        try {
+          var t0 = ctx.currentTime;
+          var heroMasterGain = ctx.createGain();
+          heroMasterGain.gain.setValueAtTime(0.95, t0);
+
+          var compressor = ctx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-10, t0);
+          compressor.knee.setValueAtTime(12, t0);
+          compressor.ratio.setValueAtTime(4, t0);
+          compressor.attack.setValueAtTime(0.003, t0);
+          compressor.release.setValueAtTime(0.18, t0);
+
+          heroMasterGain.connect(compressor);
+          compressor.connect(ctx.destination);
+
+          // Cue 1 — Iconic Spider-Man "THWIP!" Web-Shooter Snap (t0 + 0.82s -> t0 + 1.06s)
+          var snapOsc = ctx.createOscillator();
+          snapOsc.type = "triangle";
+          snapOsc.frequency.setValueAtTime(1300, t0 + 0.82);
+          snapOsc.frequency.exponentialRampToValueAtTime(190, t0 + 0.865);
+          var snapOscGain = ctx.createGain();
+          snapOscGain.gain.setValueAtTime(0.0001, t0);
+          snapOscGain.gain.setValueAtTime(0.0001, t0 + 0.82);
+          snapOscGain.gain.linearRampToValueAtTime(0.40, t0 + 0.825);
+          snapOscGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.865);
+          snapOsc.connect(snapOscGain);
+          snapOscGain.connect(heroMasterGain);
+          snapOsc.start(t0 + 0.82);
+          snapOsc.stop(t0 + 0.875);
+
+          var snapNoise = ctx.createBufferSource();
+          snapNoise.buffer = createNoiseBuffer(ctx, 0.04);
+          var snapHp = ctx.createBiquadFilter();
+          snapHp.type = "highpass";
+          snapHp.frequency.setValueAtTime(2200, t0 + 0.82);
+          var snapNoiseGain = ctx.createGain();
+          snapNoiseGain.gain.setValueAtTime(0.0001, t0);
+          snapNoiseGain.gain.setValueAtTime(0.0001, t0 + 0.82);
+          snapNoiseGain.gain.linearRampToValueAtTime(0.36, t0 + 0.824);
+          snapNoiseGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.86);
+          snapNoise.connect(snapHp);
+          snapHp.connect(snapNoiseGain);
+          snapNoiseGain.connect(heroMasterGain);
+          snapNoise.start(t0 + 0.82);
+          snapNoise.stop(t0 + 0.865);
+
+          var thwipNoise = ctx.createBufferSource();
+          thwipNoise.buffer = createNoiseBuffer(ctx, 0.25);
+          var thwipBp = ctx.createBiquadFilter();
+          thwipBp.type = "bandpass";
+          thwipBp.Q.setValueAtTime(5.2, t0 + 0.835);
+          thwipBp.frequency.setValueAtTime(520, t0 + 0.835);
+          thwipBp.frequency.exponentialRampToValueAtTime(3600, t0 + 0.915);
+          thwipBp.frequency.exponentialRampToValueAtTime(1600, t0 + 1.05);
+          var thwipGain = ctx.createGain();
+          thwipGain.gain.setValueAtTime(0.0001, t0);
+          thwipGain.gain.setValueAtTime(0.0001, t0 + 0.835);
+          thwipGain.gain.linearRampToValueAtTime(0.55, t0 + 0.875);
+          thwipGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.06);
+          thwipNoise.connect(thwipBp);
+          thwipBp.connect(thwipGain);
+          thwipGain.connect(heroMasterGain);
+          thwipNoise.start(t0 + 0.835);
+          thwipNoise.stop(t0 + 1.08);
+
+          var whipOsc = ctx.createOscillator();
+          whipOsc.type = "sawtooth";
+          whipOsc.frequency.setValueAtTime(380, t0 + 0.835);
+          whipOsc.frequency.exponentialRampToValueAtTime(2200, t0 + 0.91);
+          whipOsc.frequency.exponentialRampToValueAtTime(880, t0 + 1.04);
+          var whipLp = ctx.createBiquadFilter();
+          whipLp.type = "lowpass";
+          whipLp.frequency.setValueAtTime(3600, t0 + 0.835);
+          var whipGain = ctx.createGain();
+          whipGain.gain.setValueAtTime(0.0001, t0);
+          whipGain.gain.setValueAtTime(0.0001, t0 + 0.835);
+          whipGain.gain.linearRampToValueAtTime(0.24, t0 + 0.87);
+          whipGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.05);
+          whipOsc.connect(whipLp);
+          whipLp.connect(whipGain);
+          whipGain.connect(heroMasterGain);
+          whipOsc.start(t0 + 0.835);
+          whipOsc.stop(t0 + 1.065);
+
+          // Cue 2 — Taut Web-Line Upward Zip & Swing Whoosh (t0 + 0.98s -> t0 + 1.72s)
+          var whooshNoise = ctx.createBufferSource();
+          whooshNoise.buffer = createNoiseBuffer(ctx, 0.78);
+          var whooshBp = ctx.createBiquadFilter();
+          whooshBp.type = "bandpass";
+          whooshBp.Q.setValueAtTime(1.9, t0 + 0.98);
+          whooshBp.frequency.setValueAtTime(360, t0 + 0.98);
+          whooshBp.frequency.exponentialRampToValueAtTime(1900, t0 + 1.68);
+          var whooshGain = ctx.createGain();
+          whooshGain.gain.setValueAtTime(0.0001, t0);
+          whooshGain.gain.setValueAtTime(0.0001, t0 + 0.98);
+          whooshGain.gain.linearRampToValueAtTime(0.36, t0 + 1.25);
+          whooshGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.72);
+          whooshNoise.connect(whooshBp);
+          whooshBp.connect(whooshGain);
+          whooshGain.connect(heroMasterGain);
+          whooshNoise.start(t0 + 0.98);
+          whooshNoise.stop(t0 + 1.75);
+
+          var zingBp = ctx.createBiquadFilter();
+          zingBp.type = "bandpass";
+          zingBp.frequency.setValueAtTime(1500, t0 + 1.00);
+          zingBp.Q.setValueAtTime(1.6, t0 + 1.00);
+          var zingBusGain = ctx.createGain();
+          zingBusGain.gain.setValueAtTime(0.0001, t0);
+          zingBusGain.gain.setValueAtTime(0.0001, t0 + 1.00);
+          zingBusGain.gain.linearRampToValueAtTime(0.20, t0 + 1.22);
+          zingBusGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.68);
+          zingBp.connect(zingBusGain);
+          zingBusGain.connect(heroMasterGain);
+
+          var zingSaw = ctx.createOscillator();
+          zingSaw.type = "sawtooth";
+          zingSaw.frequency.setValueAtTime(260, t0 + 1.00);
+          zingSaw.frequency.exponentialRampToValueAtTime(783.99, t0 + 1.66);
+          var zingSawMix = ctx.createGain();
+          zingSawMix.gain.setValueAtTime(0.45, t0);
+          zingSaw.connect(zingSawMix);
+          zingSawMix.connect(zingBp);
+          zingSaw.start(t0 + 1.00);
+          zingSaw.stop(t0 + 1.70);
+
+          var zingTri = ctx.createOscillator();
+          zingTri.type = "triangle";
+          zingTri.frequency.setValueAtTime(260, t0 + 1.00);
+          zingTri.frequency.exponentialRampToValueAtTime(783.99, t0 + 1.66);
+          var zingTriMix = ctx.createGain();
+          zingTriMix.gain.setValueAtTime(0.55, t0);
+          zingTri.connect(zingTriMix);
+          zingTriMix.connect(zingBp);
+          zingTri.start(t0 + 1.00);
+          zingTri.stop(t0 + 1.70);
+
+          // Cue 3 — Friendly-Neighborhood Heroic Reveal Chord (t0 + 1.66s -> t0 + 2.60s)
+          var chordLp = ctx.createBiquadFilter();
+          chordLp.type = "lowpass";
+          chordLp.frequency.setValueAtTime(2800, t0 + 1.66);
+          chordLp.connect(heroMasterGain);
+
+          function scheduleChordNote(type, freq, startT, peakGain, endT) {
+            var osc = ctx.createOscillator();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, startT);
+            var g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.setValueAtTime(0.0001, startT);
+            g.gain.linearRampToValueAtTime(peakGain, startT + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0001, endT);
+            osc.connect(g);
+            g.connect(chordLp);
+            osc.start(startT);
+            osc.stop(endT + 0.02);
+            return osc;
+          }
+
+          var chordG4 = scheduleChordNote("triangle", 392.00, t0 + 1.66, 0.20, t0 + 2.35);
+          var chordB4 = scheduleChordNote("triangle", 493.88, t0 + 1.66, 0.20, t0 + 2.35);
+          var chordD5 = scheduleChordNote("triangle", 587.33, t0 + 1.75, 0.26, t0 + 2.58);
+          var chordG5 = scheduleChordNote("sine",     783.99, t0 + 1.75, 0.22, t0 + 2.58);
+
+          var sources = [snapOsc, snapNoise, thwipNoise, whipOsc, whooshNoise, zingSaw, zingTri, chordG4, chordB4, chordD5, chordG5];
+          var record = {
+            master: heroMasterGain,
+            compressor: compressor,
+            sources: sources,
+            cleanupTimer: setTimeout(function () {
+              if (activeHeroAudio === record) {
+                activeHeroAudio = null;
+              }
+              try { heroMasterGain.disconnect(); } catch (e) {}
+              try { compressor.disconnect(); } catch (e) {}
+            }, 2800)
+          };
+          activeHeroAudio = record;
+        } catch (e) {}
+      }
 
       var qaMap = {};
       slides.forEach(function (slideEl, idx) {
@@ -2970,16 +4025,28 @@
       }
 
       function replayCurrent() {
+        if (slides[index] && slides[index].id === "heroSlide") {
+          stopHeroSound();
+        }
         slides[index].classList.remove("is-active");
         void slides[index].offsetWidth;
         slides[index].classList.add("is-active");
+        if (slides[index] && slides[index].id === "heroSlide") {
+          maybePlayHeroSound();
+        }
       }
 
       function showSlide(targetIndex) {
+        if (slides[index] && slides[index].id === "heroSlide" && targetIndex !== index) {
+          stopHeroSound();
+        }
         slides[index].classList.remove("is-active");
         index = targetIndex;
         void slides[index].offsetWidth;
         slides[index].classList.add("is-active");
+        if (slides[index] && slides[index].id === "heroSlide") {
+          maybePlayHeroSound();
+        }
         updateHud();
         if (index < mainTotal) {
           try {
