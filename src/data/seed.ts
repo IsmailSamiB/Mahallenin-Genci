@@ -36,7 +36,7 @@ export const ELDERS: Elder[] = [
   { id: "e-orhan", neighborhoodId: "etiler", mahalle: "Levent", name: "Orhan Koç", short: "Orhan Bey", age: 84, address: "Levent Mah., Çarşı arkası", coords: [41.0815, 29.0185], askida: false },
   { id: "e-leman", neighborhoodId: "etiler", mahalle: "Arnavutköy", name: "Leman Uz", short: "Leman Hanım", age: 73, address: "Arnavutköy Mah., Boğaz tarafı", coords: [41.0685, 29.0405], askida: true },
   { id: "e-hatice", neighborhoodId: "davutpasa", mahalle: "Terazidere", name: "Hatice Ay", short: "Hatice Hanım", age: 75, address: "Terazidere Mah., metro durağı yakını", coords: [41.0322, 28.9005], askida: true },
-  { id: "e-ali", neighborhoodId: "davutpasa", mahalle: "Maltepe", name: "Ali Çelik", short: "Ali Bey", age: 80, address: "Maltepe Mah. (Zeytinburnu), park karşısı", coords: [41.0218, 28.909], askida: false },
+  { id: "e-ali", neighborhoodId: "davutpasa", mahalle: "Yavuz Selim", name: "Ali Çelik", short: "Ali Bey", age: 80, address: "Yavuz Selim Mah. (Esenler), park karşısı", coords: [41.03529, 28.89256], askida: false },
   { id: "e-mehmet", neighborhoodId: "davutpasa", mahalle: "Davutpaşa", name: "Mehmet Öz", short: "Mehmet Bey", age: 72, address: "Davutpaşa Mah., cami arkası", coords: [41.0272, 28.8888], askida: false },
 ];
 

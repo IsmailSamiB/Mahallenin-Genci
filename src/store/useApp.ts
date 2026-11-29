@@ -5,7 +5,7 @@ import type { Category, FeedItem, Routine, Task, Youth } from "@/data/types";
 import { trAcc, trGen } from "@/lib/utils";
 import { canTake } from "@/lib/trust";
 
-const KEY = "mahallenin-genci-v5"; // v5: tur payı ve yeni fiyatlar
+const KEY = "mahallenin-genci-v6"; // v6: Davutpaşa bölgesinde Maltepe yerine Yavuz Selim
 
 interface Wallet {
   cash: number;

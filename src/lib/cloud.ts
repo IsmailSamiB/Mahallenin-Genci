@@ -13,7 +13,7 @@ const firebaseConfig = {
   appId: "1:805901418459:web:1bd54e23443d0d962071fe",
 };
 
-const VERSION = 5; // veri biçimi (useApp'teki kayıt anahtarıyla aynı sürüm)
+const VERSION = 6; // veri biçimi (useApp'teki kayıt anahtarıyla aynı sürüm)
 // Ortak demo odası. Mahalle seçimi cihaza özeldir, paylaşılmaz.
 const SHARED = ["tasks", "routines", "youths", "pinned", "wallets", "pool", "feed", "subscription", "prefs"] as const;
 
