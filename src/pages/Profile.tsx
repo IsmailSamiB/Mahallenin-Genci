@@ -92,7 +92,7 @@ function notifySummary(notify: Record<string, boolean>, items: { key: string; la
 
 const FAMILY_NOTIFY = [
   { key: "aile.teslimat", label: "Teslimat", sub: "Genç yola çıkınca ve teslim edince" },
-  { key: "aile.fis", label: "Fiş ve fotoğraf", sub: "Teslimat fotoğrafı ve harcama fişi" },
+  { key: "aile.fis", label: "Harcama fişi", sub: "Teslimattan sonra fiş gelsin" },
   { key: "aile.rutin", label: "Rutin hatırlatma", sub: "Rutin görev açılmadan bir gün önce" },
   { key: "aile.ozet", label: "Haftalık özet", sub: "Pazar akşamı kısa rapor" },
 ];

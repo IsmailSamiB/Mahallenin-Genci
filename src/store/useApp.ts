@@ -41,7 +41,7 @@ interface State {
   acceptTour: (youthId: string, taskIds: string[]) => void;
   abandonTour: (youthId: string) => void;
   markPicked: (taskId: string) => void;
-  deliver: (taskId: string, photo: string) => void;
+  deliver: (taskId: string) => void;
   verifyYouth: (youthId: string, doc: keyof Youth["verified"]) => void;
   setYouthPhoto: (youthId: string, photo: string) => void;
   confirmFace: (taskId: string) => void;
@@ -174,7 +174,7 @@ export const useApp = create<State>()(
           if (t) log(`${TITLES[t.category]} teslim alındı, yolda`, taskId, t.neighborhoodId);
         },
 
-        deliver: (taskId, photo) => {
+        deliver: (taskId) => {
           const t = get().tasks.find((x) => x.id === taskId);
           if (!t || !t.youthId) return;
           const earn = t.pay ?? youthPay(t.fee);
@@ -185,7 +185,7 @@ export const useApp = create<State>()(
             return {
               tasks: s.tasks.map((x) =>
                 x.id === taskId
-                  ? { ...x, status: "delivered", photo, receiptTotal: receipt, piiCleared: true, detail: "— KVKK: teslimatta silindi —", updatedAt: Date.now() }
+                  ? { ...x, status: "delivered", receiptTotal: receipt, piiCleared: true, detail: "— KVKK: teslimatta silindi —", updatedAt: Date.now() }
                   : x,
               ),
               wallets: { ...s.wallets, [t.youthId!]: { cash: w.cash + earn, couponIds: [...w.couponIds, ...bonus] } },

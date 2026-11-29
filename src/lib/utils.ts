@@ -97,12 +97,6 @@ export function distKm(a: [number, number], b: [number, number]) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-/** Küçük bir sahte "teslimat fotoğrafı" (kamera yoksa) */
-export function samplePhoto(label = "Kapıda teslim") {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='480' height='360'><rect width='480' height='360' fill='#8e3720'/><rect x='150' y='40' width='180' height='320' fill='#5b2414'/><rect x='165' y='55' width='150' height='290' fill='#7a3019'/><circle cx='290' cy='210' r='8' fill='#d9a441'/><rect x='200' y='250' width='110' height='90' rx='6' fill='#efe5d0'/><rect x='200' y='250' width='110' height='18' fill='#3d6b4f'/><text x='20' y='340' font-family='sans-serif' font-size='18' fill='#f6f0e4'>${label} · ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</text></svg>`;
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-}
-
 /** Fotoğrafı küçültüp dataURL'e çevir (localStorage dostu) */
 export function shrinkImage(file: File, max = 520): Promise<string> {
   return new Promise((res, rej) => {

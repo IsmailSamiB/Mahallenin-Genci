@@ -220,7 +220,7 @@ function Today({ elderId }: { elderId: string }) {
           <List>
             {delivered.map((t) => (
               <button key={t.id} onClick={() => setView(t)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-sunken/60">
-                {t.photo ? <img src={t.photo} alt="" className="size-12 rounded-2xl object-cover" /> : <CatIcon c={t.category} />}
+                <CatIcon c={t.category} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{t.title}</p>
                   <p className="text-[13px] text-muted">
@@ -550,7 +550,6 @@ function DeliveryDetail({ task }: { task: Task }) {
   const shop = MERCHANTS.find((m) => m.id === task.pickupId);
   return (
     <div className="grid gap-3">
-      {task.photo && <img src={task.photo} alt="Kapıdan teslimat fotoğrafı" className="w-full rounded-2xl" />}
       <div className="mx-auto w-full max-w-[300px]">
         <div className="mx-2 h-1.5 rounded-full bg-text/15" aria-hidden />
         <div className="-mt-0.5 overflow-hidden px-1.5 pb-2.5 pt-0.5">
@@ -713,7 +712,7 @@ function Plan({ elderId }: { elderId: string }) {
   const [coupon, setCoupon] = useState<Coupon | null>(null);
   const plans = [
     { id: "gorev" as const, name: "Paketsiz", price: "₺150–300/görev", desc: "Görev başı ödeme, büyük kısmı gence", tag: "" },
-    { id: "komsu" as const, name: "Komşu", price: "₺550/ay", desc: "3 görev dahil, canlı takip, fiş ve fotoğraf", tag: "" },
+    { id: "komsu" as const, name: "Komşu", price: "₺550/ay", desc: "3 görev dahil, canlı takip ve harcama fişi", tag: "" },
     { id: "aile" as const, name: "Aile Bakım", price: "₺900/ay", desc: "5 görev dahil, canlı takip, sabit genç, fazla görevde %10 indirim", tag: "En çok seçilen" },
     { id: "goz" as const, name: "Gözün Arkada Kalmasın", price: "₺1.400/ay", desc: "8 görev dahil (1’i refakat olabilir), sabit genç, öncelikli eşleşme, haftalık aile özeti", tag: "" },
   ];
