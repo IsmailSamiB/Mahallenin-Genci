@@ -1167,6 +1167,201 @@
       display: block;
     }
 
+    /* İş modeli kart alt başlığı ve Gizli Soru-Cevap (S) slaytları + menüsü */
+    .biz-subhead {
+      font-family: var(--font-sans);
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+      margin-top: 22px;
+    }
+
+    .qa-kicker {
+      font-family: var(--font-sans);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+
+    .qa-title {
+      font-size: 56px;
+      margin-top: 12px;
+    }
+
+    .qa-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px 28px;
+      align-content: start;
+    }
+
+    .qa-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .qa-item {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-left: 6px solid var(--green);
+      border-radius: 22px;
+      padding: 24px 30px;
+      font-size: 26px;
+      line-height: 1.4;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .qa-item.lg {
+      padding: 30px 34px;
+      font-size: 28px;
+      line-height: 1.44;
+    }
+
+    .qa-callout {
+      background: #FFFDFB;
+      border: 2px solid var(--orange);
+      border-radius: 22px;
+      padding: 22px 32px;
+      margin-right: 160px;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.36;
+      color: var(--text);
+    }
+
+    .qa-table-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 26px;
+      padding: 20px 34px;
+    }
+
+    .qa-table-row {
+      display: grid;
+      grid-template-columns: 230px 1fr 1.38fr;
+      gap: 28px;
+      align-items: baseline;
+      padding: 13px 0;
+      border-bottom: 1px solid #EAE6DC;
+      font-size: 25px;
+      line-height: 1.34;
+    }
+
+    .qa-table-row:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .qa-table-head {
+      padding-top: 2px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid var(--line);
+      font-size: 25px;
+      font-weight: 700;
+    }
+
+    .qa-col-topic {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .qa-col-other {
+      color: var(--muted);
+    }
+
+    .qa-col-us {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* S tuşu gizli soru-cevap menüsü */
+    .qa-menu {
+      position: absolute;
+      right: 52px;
+      bottom: 98px;
+      z-index: 60;
+      width: 520px;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 24px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 56px rgb(27 29 34 / 0.24);
+      display: none;
+    }
+
+    .qa-menu.is-open {
+      display: block;
+    }
+
+    .qa-menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 10px 12px;
+      border-bottom: 1.5px solid var(--line);
+      margin-bottom: 10px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .qa-menu-hint {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .qa-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .qa-menu-btn {
+      appearance: none;
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 25px;
+      font-weight: 600;
+      line-height: 1.28;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .qa-menu-btn:hover,
+    .qa-menu-btn:focus-visible {
+      background: var(--green-soft);
+      border-color: var(--green);
+      outline: none;
+    }
+
+    .qa-menu-btn.is-current {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .qa-menu-key {
+      font-weight: 700;
+      color: var(--green);
+      min-width: 30px;
+    }
+
     /* Kapak: Uygulama açılış ekranındaki (index.html #splash) genç ve yaşlının buluşma animasyonu */
     .slide.is-active .sp-ground {
       transform-origin: 130px 140px;
@@ -2157,30 +2352,30 @@
       <!-- =========================================================
            9. İŞ MODELİ (15 sn)
       ========================================================== -->
-      <section class="slide" data-slide="9" data-note="15 sn · İş modelimizde hizmet bedelinin yüzde 85'i doğrudan yürüyen gence gider. Uzaktaki aileler 249 liralık Aile Bakım paketiyle abone olur ve 100 liralık Hediye Görev ile askıda dayanışma yürür." aria-label="9 / 11 İş Modeli">
+      <section class="slide" data-slide="9" data-note="15 sn · Görev başı ücret 150–300 lira; bunun yüzde 70–85'i doğrudan gence gider: turun ilk işinde yüzde 85, aynı turdaki ek işlerde yüzde 70. Aylık paketler: Komşu 3 görev 550 lira, Aile Bakım 5 görev 900 lira, Gözün Arkada Kalmasın 8 görev 1.400 lira. Hediye Görev ise 200 liradır." aria-label="9 / 11 İş Modeli">
         <header class="slide-head">
           <p class="kicker reveal d-1">İŞ MODELİ</p>
-          <h2 class="reveal d-2">Emeğin %85’i gence, değeri mahalleye kalır</h2>
+          <h2 class="reveal d-2">Herkes kazanır, para mahallede kalır</h2>
         </header>
 
         <div class="slide-body">
           <div class="three-cards reveal d-3">
             <article class="card">
-              <p class="big-num">%85</p>
-              <h3 class="card-title" style="font-size: 36px; margin-top: 18px;">Hizmet bedeli gence</h3>
-              <p class="card-text">Görev ücretinin %85’i doğrudan gencin cüzdanına geçer; %15 operasyon payıdır.</p>
+              <p class="big-num">%70–85</p>
+              <h3 class="biz-subhead">Gence</h3>
+              <p class="card-text">Görev başı ₺150–300. Turun ilk işinde %85, aynı turdaki ek işlerde %70: genç tek yürüyüşte daha çok, platform da kazanır.</p>
             </article>
 
             <article class="card">
-              <p class="big-num ink">₺249<span style="font-size: 36px;">/ay</span></p>
-              <h3 class="card-title" style="font-size: 36px; margin-top: 18px;">Aile Bakım</h3>
-              <p class="card-text">Düzenli haftalık rutin görevler, canlı harita takibi ve sabit genç eşleşmesi.</p>
+              <p class="big-num">₺550+</p>
+              <h3 class="biz-subhead">Aile paketleri / ay</h3>
+              <p class="card-text">Komşu 3 görev ₺550 · Aile Bakım 5 görev ₺900 · Gözün Arkada Kalmasın 8 görev ₺1.400.</p>
             </article>
 
             <article class="card">
-              <p class="big-num orange">₺100</p>
-              <h3 class="card-title" style="font-size: 36px; margin-top: 18px;">Hediye Görev</h3>
-              <p class="card-text">Komşular ve kurumlar askıya görev bırakır; yaşlı ödemez, genç ücretini tam alır.</p>
+              <p class="big-num">₺200</p>
+              <h3 class="biz-subhead">Hediye Görev</h3>
+              <p class="card-text">Kişi ya da kurum, ihtiyacı olan bir büyüğe görev hediye eder.</p>
             </article>
           </div>
 
@@ -2188,7 +2383,7 @@
         </div>
       </section>
       <!-- KONUŞMA NOTU — Slayt 9: İş Modeli (15 sn)
-           "Modelimiz adil ve sürdürülebilir: Hizmet bedelinin yüzde 85'i gence gidiyor. Aile Bakım 249 lira abonelikle, Hediye Görev ise 100 liralık askıda destekle çalışıyor. Rakamlar pilot fiyatlama ve demo verisidir."
+           "Modelimiz adil ve sürdürülebilir: Görev başı 150–300 lira ücretin yüzde 70–85'i gence gidiyor; turun ilk işinde yüzde 85, aynı turdaki ek işlerde yüzde 70. Aylık paketlerimiz Komşu 3 görev 550 lira, Aile Bakım 5 görev 900 lira ve Gözün Arkada Kalmasın 8 görev 1.400 lira; Hediye Görev ise 200 liradır."
       -->
 
       <!-- =========================================================
@@ -2445,9 +2640,146 @@
       -->
 
       <!-- =========================================================
-           12. EK 1 — SORU-CEVAP İÇİN (Sayaçta "Ek 1" yazar)
+           GİZLİ SORU-CEVAP SLAYTLARI (S menüsü ile açılır, normal ileri tuşuyla görünmez)
       ========================================================== -->
-      <section class="slide" data-slide="12" data-counter="Ek 1" data-note="Ek 1 (Soru-Cevap) · TÜİK verisine göre 65+ yaşın yüzde 52,7'si (yaklaşık 5 milyon yaşlımız) akıllı telefon kullanıyor; onlar için küçük yazısız, tek tuşla sesli arayüz tasarladık. Tuşlu telefon kullanan yüzde 32'lik kesim için ise uzaktaki ailesi kendi ekranından talep ve rutin açabiliyor." aria-label="Ek 1 Erişilebilir Tasarım Slaytı">
+
+      <!-- SORU 1 — Yasal dayanak -->
+      <section class="slide" data-qa="1" data-counter="Soru 1" data-note="Soru 1 (Yasal dayanak) · KVKK 6698 kapsamında kimlik ve iletişim verisi sözleşmenin ifası (md. 5), adli sicil ve reçete ise açık rıza (md. 6) ile işlenir. Sicil belgesi saklanmaz, yalnızca barkod doğrulama sonucu tutulur; reçete numarası teslimattan sonra silinir." aria-label="Soru 1 Yasal Dayanak">
+        <header class="slide-head">
+          <p class="qa-kicker reveal d-1">SORU 1 · “Kimlik, sicil ve reçete verisini almanın yasal dayanağı ne?”</p>
+          <h2 class="qa-title reveal d-2">Az veri, kısa süre, açık rıza</h2>
+        </header>
+
+        <div class="slide-body" style="margin-top: 32px;">
+          <div class="qa-grid-2 reveal d-3">
+            <article class="qa-item">Dayanak KVKK (6698). Kimlik ve iletişim verisi sözleşmenin kurulması ve ifası için işlenir (md. 5).</article>
+            <article class="qa-item">Kimlik çipi gencin rızasıyla NFC ile okunur; tam sistemde e-Devlet ile giriş ya da lisanslı kimlik doğrulama sağlayıcısı.</article>
+            <article class="qa-item">Adli sicil ve reçete özel nitelikli veridir (md. 6): ayrı ve açık rıza alınır.</article>
+            <article class="qa-item">Reçetede yalnızca numara taşınır, teslimattan sonra silinir.</article>
+            <article class="qa-item">Sicil belgesi saklanmaz: genç kendi kaydını e-Devlet'ten alır (Adli Sicil Kanunu 5352), barkodu doğrulanır, yalnızca "doğrulandı, tarih" sonucu tutulur.</article>
+            <article class="qa-item">Süreç: VERBİS kaydı, aydınlatma metni, saklama ve imha politikası, Türkiye'deki sunucular.</article>
+          </div>
+
+          <p class="source-line reveal d-4">Pilot öncesi KVKK uyumu hukuk danışmanıyla netleştirilecek.</p>
+        </div>
+      </section>
+
+      <!-- SORU 2 — SaaS -->
+      <section class="slide" data-qa="2" data-counter="Soru 2" data-note="Soru 2 (SaaS) · Biz yazılım satmıyoruz, güvenilir bir mahalle ağı kuruyoruz. Gelirimiz işlem başına pazaryeri modelidir; kopyalanamayan şey doğrulanmış gençler, kazanılmış güven seviyeleri ve mahalle bağıdır." aria-label="Soru 2 SaaS ve Mahalle Ağı">
+        <header class="slide-head">
+          <p class="qa-kicker reveal d-1">SORU 2 · “SaaS bitiyor, neden hâlâ SaaS yapıyorsunuz?”</p>
+          <h2 class="qa-title reveal d-2">Biz yazılım satmıyoruz, güvenilir bir mahalle ağı kuruyoruz</h2>
+        </header>
+
+        <div class="slide-body" style="margin-top: 36px; justify-content: flex-start;">
+          <div class="qa-grid-2 reveal d-3">
+            <article class="qa-item lg">Gelir işlem başına (pazaryeri modeli). Aile paketi sadece kolaylık.</article>
+            <article class="qa-item lg">Yapay zekâ rakip değil motor: sesle talep, otomatik kategori, rota birleştirme.</article>
+            <article class="qa-item lg">Yapay zekâ sayesinde artık herkes yazılım yazabiliyor; kopyalanamayan şey ağ: doğrulanmış gençler, kazanılmış güven seviyeleri, "Mahallemin Genci" bağı, esnaf ortaklıkları.</article>
+            <article class="qa-item lg">Gelir kanalları: aileler · belediyeler (sosyal destek bütçeleri) · şirketler (kurumsal Hediye Görev paketleri).</article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SORU 3 — Sorumluluk ve sigorta -->
+      <section class="slide" data-qa="3" data-counter="Soru 3" data-note="Soru 3 (Sorumluluk ve sigorta) · Platform aracı konumdadır, kurallar sözleşmede yazılıdır ve pilotta her görev için ferdi kaza ile mesuliyet sigortası yapılır." aria-label="Soru 3 Sorumluluk ve Sigorta">
+        <header class="slide-head">
+          <p class="qa-kicker reveal d-1">SORU 3 · “Bir şey olursa sorumluluk kimde? Gençler sigortalı mı?”</p>
+          <h2 class="qa-title reveal d-2">Aracı platform, her görev sigortalı</h2>
+        </header>
+
+        <div class="slide-body" style="margin-top: 38px; justify-content: flex-start;">
+          <div class="qa-grid-2 reveal d-3">
+            <article class="qa-item lg">Platform aracı konumda; kurallar sözleşmede yazılı.</article>
+            <article class="qa-item lg">Pilotta her görev için ferdi kaza ve mesuliyet sigortası yapılacak.</article>
+            <article class="qa-item lg">Pilotta kazanç üniversite kulübü ve belediye iş birliğiyle kurgulanacak; ölçeklenmede vergi statüsü mali müşavirle netleştirilecek (kısmi süreli çalışma ya da serbest meslek).</article>
+            <article class="qa-item lg">Kayıtlar şikâyet ve inceleme için 30 gün saklanır.</article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SORU 4 — Belediye -->
+      <section class="slide" data-qa="4" data-counter="Soru 4" data-note="Soru 4 (Belediye) · Belediye rakibimiz değil ortağımızdır; sosyal destek bütçesiyle Hediye Görev havuzunu doldurabilir. Ailesi ödeyebilene aile öder, ödeyemeyene belediye ya da bağışçı." aria-label="Soru 4 Belediye İş Birliği">
+        <header class="slide-head">
+          <p class="qa-kicker reveal d-1">SORU 4 · “Belediyeler bunu neden ücretsiz yapmıyor?”</p>
+          <h2 class="qa-title reveal d-2">Belediye rakibimiz değil, ortağımız</h2>
+        </header>
+
+        <div class="slide-body" style="margin-top: 36px;">
+          <div class="qa-grid-3 reveal d-3">
+            <article class="qa-item lg">Vefa Sosyal Destek gibi ekipler genellikle ihtiyaç sahibi yaşlılara öncelik veriyor; mesai saati, ekip ve araç sayısı sınırlı.</article>
+            <article class="qa-item lg">Veremedikleri: her gün yürüme mesafesinde hızlı yardım · uzaktaki aile için canlı takip · her hafta aynı tanıdık genç.</article>
+            <article class="qa-item lg">Bizim sunduğumuz: belediye Hediye Görev havuzunu sosyal destek bütçesiyle doldurur; kendi ekibi de aynı uygulamayı kullanabilir.</article>
+          </div>
+
+          <div class="qa-callout reveal d-4">
+            Ailesi ödeyebilene aile öder, ödeyemeyene belediye ya da bağışçı. Kimse dışarıda kalmaz.
+          </div>
+        </div>
+      </section>
+
+      <!-- SORU 5 — Getir farkı -->
+      <section class="slide" data-qa="5" data-counter="Soru 5" data-note="Soru 5 (Getir farkı) · Hızlı teslimat uygulamaları depodaki hazır ürünü getirir; biz reçeteli ilaçtan semt pazarına, e-Devlet yardımından hastane refakatine kadar güvenilir komşuluk sunarız." aria-label="Soru 5 Getir ve Yemeksepeti Farkı">
+        <header class="slide-head">
+          <p class="qa-kicker reveal d-1">SORU 5 · “Getir, Yemeksepeti gibi uygulamalardan farkı ne?”</p>
+          <h2 class="qa-title reveal d-2">Onlar paket getirir, biz komşu getiririz</h2>
+        </header>
+
+        <div class="slide-body" style="margin-top: 24px;">
+          <div class="qa-table-card reveal d-3">
+            <div class="qa-table-row qa-table-head">
+              <span style="color: var(--muted);">Karşılaştırma</span>
+              <span style="color: var(--muted);">Getir/Yemeksepeti</span>
+              <span style="color: var(--green);">Mahallenin Genci</span>
+            </div>
+
+            <div class="qa-table-row">
+              <span class="qa-col-topic">Ne getirir</span>
+              <span class="qa-col-other">depodaki ya da restorandaki hazır ürün</span>
+              <span class="qa-col-us">reçeteli ilaç, semt pazarından seçerek alışveriş, ağır poşet, kargo</span>
+            </div>
+
+            <div class="qa-table-row">
+              <span class="qa-col-topic">Teslimat dışı</span>
+              <span class="qa-col-other">yok</span>
+              <span class="qa-col-us">telefon ve e-Devlet yardımı, hastaneye refakat</span>
+            </div>
+
+            <div class="qa-table-row">
+              <span class="qa-col-topic">Kim gelir</span>
+              <span class="qa-col-other">her seferinde farklı kurye</span>
+              <span class="qa-col-us">aynı mahallenin doğrulanmış, tanıdık genci</span>
+            </div>
+
+            <div class="qa-table-row">
+              <span class="qa-col-topic">Kullanımı</span>
+              <span class="qa-col-other">akıllı telefon, menü, sepet</span>
+              <span class="qa-col-us">sesle ya da tek dokunuş, ailesi de isteyebilir</span>
+            </div>
+
+            <div class="qa-table-row">
+              <span class="qa-col-topic">Güven</span>
+              <span class="qa-col-other">işe alımda kontrol</span>
+              <span class="qa-col-us">kimlik ve selfie, sicil, güven seviyeleri, kapıda yüz kontrolü</span>
+            </div>
+
+            <div class="qa-table-row">
+              <span class="qa-col-topic">Aile</span>
+              <span class="qa-col-other">dahil değil</span>
+              <span class="qa-col-us">canlı harita, fiş, rutin görev</span>
+            </div>
+          </div>
+
+          <div class="qa-callout reveal d-4" style="padding: 18px 28px;">
+            “Biz hızlı teslimat değil, güvenilir komşuluk satıyoruz.”
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           EK 1 — SORU-CEVAP İÇİN (Menüde 6. madde · Sayaçta "Ek 1" yazar)
+      ========================================================== -->
+      <section class="slide" data-qa="6" data-slide="12" data-counter="Ek 1" data-note="Ek 1 (Soru-Cevap) · TÜİK verisine göre 65+ yaşın yüzde 52,7'si (yaklaşık 5 milyon yaşlımız) akıllı telefon kullanıyor; onlar için küçük yazısız, tek tuşla sesli arayüz tasarladık. Tuşlu telefon kullanan yüzde 32'lik kesim için ise uzaktaki ailesi kendi ekranından talep ve rutin açabiliyor." aria-label="Ek 1 Erişilebilir Tasarım Slaytı">
         <header class="slide-head">
           <p class="kicker reveal d-1">EK · ERİŞİLEBİLİR TASARIM</p>
           <h2 class="reveal d-2">Neden tek tuşla sesli arayüz ve aile ekranı?</h2>
@@ -2503,9 +2835,9 @@
       -->
 
       <!-- =========================================================
-           13. EK 2 — PAZAR VE EMSALLER (Sayaçta "Ek 2" yazar)
+           EK 2 — PAZAR VE EMSALLER (Menüde 7. madde · Sayaçta "Ek 2" yazar)
       ========================================================== -->
-      <section class="slide" data-slide="13" data-counter="Ek 2" data-note="Ek 2 (Pazar ve Emsaller) · Y Combinator Fall 2026 ilanında yaşlılar için basit sesli arayüz ve uzaktaki aileler için bakım paneli arıyor. ABD'deki Papa ve GoGoGrandparent emsallerinden farkımız, randevu veya aracılık yerine aynı mahallede tek yürüyüş rotasında 3-4 işi birleştirmemiz." aria-label="Ek 2 Pazar ve Emsaller Slaytı">
+      <section class="slide" data-qa="7" data-slide="13" data-counter="Ek 2" data-note="Ek 2 (Pazar ve Emsaller) · Y Combinator Fall 2026 ilanında yaşlılar için basit sesli arayüz ve uzaktaki aileler için bakım paneli arıyor. ABD'deki Papa ve GoGoGrandparent emsallerinden farkımız, randevu veya aracılık yerine aynı mahallede tek yürüyüş rotasında 3-4 işi birleştirmemiz." aria-label="Ek 2 Pazar ve Emsaller Slaytı">
         <header class="slide-head">
           <p class="kicker reveal d-1">EK · PAZAR VE EMSALLER</p>
           <h2 class="reveal d-2">Pazarda yeri var mı? Dünya bu boşluğu arıyor</h2>
@@ -2566,9 +2898,26 @@
       <!-- Konuşma notu çekmecesi (N tuşu) -->
       <aside class="speaker-drawer" id="speakerDrawer" aria-live="polite"></aside>
 
+      <!-- S tuşu gizli soru-cevap menüsü -->
+      <nav class="qa-menu" id="qaMenu" aria-label="Gizli Soru-Cevap Menüsü">
+        <div class="qa-menu-head">
+          <span>SORU MENÜSÜ</span>
+          <span class="qa-menu-hint">Esc · Sunuma dön</span>
+        </div>
+        <div class="qa-menu-list">
+          <button type="button" class="qa-menu-btn" data-qa-target="1"><span class="qa-menu-key">1)</span><span>Yasal dayanak</span></button>
+          <button type="button" class="qa-menu-btn" data-qa-target="2"><span class="qa-menu-key">2)</span><span>SaaS</span></button>
+          <button type="button" class="qa-menu-btn" data-qa-target="3"><span class="qa-menu-key">3)</span><span>Sorumluluk ve sigorta</span></button>
+          <button type="button" class="qa-menu-btn" data-qa-target="4"><span class="qa-menu-key">4)</span><span>Belediye</span></button>
+          <button type="button" class="qa-menu-btn" data-qa-target="5"><span class="qa-menu-key">5)</span><span>Getir farkı</span></button>
+          <button type="button" class="qa-menu-btn" data-qa-target="6"><span class="qa-menu-key">6)</span><span>Ek: Erişilebilir tasarım</span></button>
+          <button type="button" class="qa-menu-btn" data-qa-target="7"><span class="qa-menu-key">7)</span><span>Ek: Pazar ve emsaller</span></button>
+        </div>
+      </nav>
+
       <!-- Sağ alt slayt sayacı -->
       <div class="hud">
-        <button type="button" class="counter-pill" id="counterBtn" title="İleri (→ / Boşluk) · Geri (←) · Konuşma notu (N) · Tam ekran (F)" aria-live="polite">
+        <button type="button" class="counter-pill" id="counterBtn" title="İleri (→ / Boşluk) · Geri (←) · Sorular (S) · Konuşma notu (N) · Tam ekran (F)" aria-live="polite">
           1/11
         </button>
       </div>
@@ -2582,12 +2931,21 @@
       var counterBtn = document.getElementById("counterBtn");
       var progressBar = document.getElementById("progressBar");
       var speakerDrawer = document.getElementById("speakerDrawer");
-      var heroSlide = document.getElementById("heroSlide");
+      var qaMenu = document.getElementById("qaMenu");
+      var qaButtons = Array.prototype.slice.call(document.querySelectorAll(".qa-menu-btn"));
       var replayHeroBtn = document.getElementById("replayHeroBtn");
       var coverArtBox = document.getElementById("coverArtBox");
-      var total = slides.length; // 13 (11 ana slayt + Ek 1 + Ek 2)
       var mainTotal = 11;
       var index = 0;
+      var savedMainIndex = 0;
+
+      var qaMap = {};
+      slides.forEach(function (slideEl, idx) {
+        var qaKey = slideEl.getAttribute("data-qa");
+        if (qaKey) {
+          qaMap[qaKey] = idx;
+        }
+      });
 
       function fitStage() {
         var pad = document.fullscreenElement ? 0 : 20;
@@ -2600,9 +2958,15 @@
       function updateHud() {
         var custom = slides[index].getAttribute("data-counter");
         counterBtn.textContent = custom ? custom : (index + 1) + "/" + mainTotal;
-        var ratio = Math.min(1, (index + 1) / mainTotal);
+        var progressIdx = index < mainTotal ? index : savedMainIndex;
+        var ratio = Math.min(1, (progressIdx + 1) / mainTotal);
         progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
         speakerDrawer.textContent = slides[index].getAttribute("data-note") || "";
+
+        var activeQa = slides[index].getAttribute("data-qa") || "";
+        qaButtons.forEach(function (btn) {
+          btn.classList.toggle("is-current", btn.getAttribute("data-qa-target") === activeQa);
+        });
       }
 
       function replayCurrent() {
@@ -2611,16 +2975,33 @@
         slides[index].classList.add("is-active");
       }
 
-      function goTo(next) {
-        var clamped = Math.max(0, Math.min(total - 1, next));
+      function showSlide(targetIndex) {
         slides[index].classList.remove("is-active");
-        index = clamped;
+        index = targetIndex;
         void slides[index].offsetWidth;
         slides[index].classList.add("is-active");
         updateHud();
-        try {
-          window.history.replaceState(null, "", "#" + (index + 1));
-        } catch (e) {}
+        if (index < mainTotal) {
+          try {
+            window.history.replaceState(null, "", "#" + (index + 1));
+          } catch (e) {}
+        }
+      }
+
+      function goToMain(next) {
+        var clamped = Math.max(0, Math.min(mainTotal - 1, next));
+        savedMainIndex = clamped;
+        showSlide(clamped);
+      }
+
+      function openQaSlide(qaKey) {
+        var targetIdx = qaMap[String(qaKey)];
+        if (typeof targetIdx !== "number") return;
+        if (index < mainTotal) {
+          savedMainIndex = index;
+        }
+        qaMenu.classList.remove("is-open");
+        showSlide(targetIdx);
       }
 
       function toggleFullscreen() {
@@ -2646,20 +3027,74 @@
         });
       }
 
+      qaButtons.forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          openQaSlide(btn.getAttribute("data-qa-target"));
+        });
+      });
+
+      qaMenu.addEventListener("click", function (e) {
+        e.stopPropagation();
+      });
+
+      stage.addEventListener("click", function () {
+        if (qaMenu.classList.contains("is-open")) {
+          qaMenu.classList.remove("is-open");
+        }
+      });
+
       window.addEventListener("keydown", function (e) {
         if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+
+        if (e.key === "s" || e.key === "S") {
+          e.preventDefault();
+          qaMenu.classList.toggle("is-open");
+          return;
+        }
+
+        if (qaMenu.classList.contains("is-open") && e.key >= "1" && e.key <= "7") {
+          e.preventDefault();
+          openQaSlide(e.key);
+          return;
+        }
+
+        if (e.key === "Escape") {
+          e.preventDefault();
+          var wasOpen = qaMenu.classList.contains("is-open");
+          qaMenu.classList.remove("is-open");
+          if (index >= mainTotal) {
+            showSlide(savedMainIndex);
+          } else if (wasOpen) {
+            updateHud();
+          }
+          return;
+        }
+
         if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
           e.preventDefault();
-          goTo(index + 1);
+          qaMenu.classList.remove("is-open");
+          if (index < mainTotal - 1) {
+            goToMain(index + 1);
+          }
         } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
           e.preventDefault();
-          goTo(index - 1);
+          qaMenu.classList.remove("is-open");
+          if (index < mainTotal && index > 0) {
+            goToMain(index - 1);
+          }
         } else if (e.key === "Home") {
           e.preventDefault();
-          goTo(0);
+          qaMenu.classList.remove("is-open");
+          if (index < mainTotal) {
+            goToMain(0);
+          }
         } else if (e.key === "End") {
           e.preventDefault();
-          goTo(total - 1);
+          qaMenu.classList.remove("is-open");
+          if (index < mainTotal) {
+            goToMain(mainTotal - 1);
+          }
         } else if (e.key === "f" || e.key === "F") {
           e.preventDefault();
           toggleFullscreen();
@@ -2672,17 +3107,22 @@
         }
       });
 
-      counterBtn.addEventListener("click", function () {
-        goTo((index + 1) % total);
+      counterBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        qaMenu.classList.remove("is-open");
+        if (index < mainTotal - 1) {
+          goToMain(index + 1);
+        }
       });
 
       window.addEventListener("resize", fitStage);
       document.addEventListener("fullscreenchange", fitStage);
 
       var hashSlide = parseInt((window.location.hash || "").replace("#", ""), 10);
-      if (hashSlide >= 1 && hashSlide <= total) {
+      if (hashSlide >= 1 && hashSlide <= mainTotal) {
         slides[0].classList.remove("is-active");
         index = hashSlide - 1;
+        savedMainIndex = index;
         slides[index].classList.add("is-active");
       }
 
