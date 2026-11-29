@@ -13,7 +13,7 @@ import { Plate } from "@/components/Plate";
 import { CATEGORY, COUPONS, ELDERS, MERCHANTS, NEIGHBORHOODS, youthPay } from "@/data/seed";
 import type { Coupon, LatLng, Task, Youth } from "@/data/types";
 import { useApp } from "@/store/useApp";
-import { cn, distKm, prefersReducedMotion, rememberCount, samplePhoto, shrinkImage, tl, useCountUp } from "@/lib/utils";
+import { cn, distKm, prefersReducedMotion, rememberCount, shrinkImage, tl, useCountUp } from "@/lib/utils";
 import { orderTour } from "@/lib/route";
 import { areaNames, areaRings } from "@/data/areas";
 import { CATEGORY_TIER, TIERS, canTake, facePhoto, isVerified, nextStep, sampleIdCard, tierOf } from "@/lib/trust";
@@ -696,23 +696,22 @@ function Tour({ me, mine, goJobs }: { me: Youth; mine: Task[]; goJobs: () => voi
 
 function Deliver({ task, onDone }: { task: Task; onDone: () => void }) {
   const deliver = useApp((s) => s.deliver);
-  const [photo, setPhoto] = useState<string | null>(null);
   const [wiping, setWiping] = useState(false);
   const elder = ELDERS.find((e) => e.id === task.elderId)!;
   const finishDelivery = () => {
-    if (!photo || wiping) return;
+    if (wiping) return;
     if (prefersReducedMotion()) {
-      deliver(task.id, photo);
+      deliver(task.id);
       toast.success(`+${tl(task.pay ?? youthPay(task.fee))} kazandın`, { description: "Adres ve reçete bilgisi telefonundan silindi (KVKK)." });
       onDone();
       return;
     }
     setWiping(true);
     window.setTimeout(() => {
-      deliver(task.id, photo);
+      deliver(task.id);
       toast.success(`+${tl(task.pay ?? youthPay(task.fee))} kazandın`, { description: "Adres ve reçete bilgisi telefonundan silindi (KVKK)." });
       onDone();
-    }, 520);
+    }, 1800); // silinme mührü okunacak kadar ekranda kalsın
   };
   return (
     <div className="grid gap-4">
@@ -727,38 +726,13 @@ function Deliver({ task, onDone }: { task: Task; onDone: () => void }) {
           {task.detail && <p className="mt-0.5 text-muted">{task.detail}</p>}
         </div>
         {wiping && (
-          <div className="kvkk-seal-in absolute inset-0 flex items-center gap-2.5 bg-primary-soft px-4 text-sm font-semibold text-primary-dark">
+          <div style={{ animationDelay: "0.6s" }} className="kvkk-seal-in absolute inset-0 flex items-center gap-2.5 bg-primary-soft px-4 text-sm font-semibold text-primary-dark">
             <ShieldCheck className="size-5 shrink-0" />
             <span>KVKK: Açık adres ve reçete silindi</span>
           </div>
         )}
       </div>
-      <label className="grid cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface text-muted">
-        {photo ? (
-          <img src={photo} alt="Teslimat fotoğrafı" className="h-48 w-full object-cover" />
-        ) : (
-          <span className="flex h-40 flex-col items-center justify-center gap-2 font-semibold">
-            <Camera className="size-8" /> Kapıda fotoğraf çek
-          </span>
-        )}
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="sr-only"
-          disabled={wiping}
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            if (f) setPhoto(await shrinkImage(f));
-          }}
-        />
-      </label>
-      {!photo && (
-        <button type="button" className="inline-flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-primary" onClick={() => setPhoto(samplePhoto())}>
-          Kamera yok mu? Örnek fotoğraf kullan
-        </button>
-      )}
-      <Button size="lg" disabled={!photo || wiping} onClick={finishDelivery}>
+      <Button size="lg" disabled={wiping} onClick={finishDelivery}>
         <ShieldCheck className="size-5" /> {wiping ? "Bilgiler siliniyor…" : "Teslimatı tamamla"}
       </Button>
     </div>

@@ -546,7 +546,7 @@ html.embedded ::-webkit-scrollbar {
   }
 }
 .kvkk-wipe-out {
-  animation: kvkk-wipe-out 0.34s ease-out forwards;
+  animation: kvkk-wipe-out 0.9s ease-in forwards;
 }
 .kvkk-seal-in {
   animation: kvkk-seal-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;

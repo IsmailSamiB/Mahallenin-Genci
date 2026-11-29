@@ -73,7 +73,6 @@ export interface Task {
   doorCode: string;
   createdAt: number;
   updatedAt: number;
-  photo?: string; // dataURL
   receiptTotal?: number;
   piiCleared?: boolean;
   pay?: number; // tur kabul edilince gencin bu işten alacağı tutar

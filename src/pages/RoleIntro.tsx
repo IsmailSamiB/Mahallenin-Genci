@@ -25,7 +25,7 @@ const COPY = {
     lead: "Yanlarında olamadığın günlerde, mahallenin genci orada.",
     points: [
       "Annen ya da baban için tek dokunuşla ya da haftalık rutin olarak görev aç.",
-      "Genci haritada canlı izle, kapıdaki teslimat fotoğrafını ve fişi gör.",
+      "Genci haritada canlı izle, teslimattan sonra fişi gör.",
       "Harcama limitini sen belirle; memnun kaldığın genci sabitle.",
       "Dilersen mahallendeki bir büyüğümüze görev hediye et.",
     ],

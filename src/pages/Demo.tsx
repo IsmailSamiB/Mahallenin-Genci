@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ChevronLeft, ChevronRight, HandHeart, Maximize2, Minimize2, RotateCcw, Store } from "lucide-react";
 import { ELDERS, NEIGHBORHOODS } from "@/data/seed";
 import { useApp } from "@/store/useApp";
-import { cn, samplePhoto, trGen } from "@/lib/utils";
+import { cn, distKm, trGen } from "@/lib/utils";
+import { orderTour } from "@/lib/route";
+import { canTake } from "@/lib/trust";
 
 type Who = 0 | 1 | 2; // 0 yaşlı · 1 genç · 2 aile
 
@@ -19,6 +21,7 @@ interface Step {
   beam?: { from: Who; to: Who[] };
   youthTab: "ana" | "gorev" | "tur" | "cuzdan";
   fis?: boolean; // ailede teslimat fişini aç
+  focus?: string; // yaşlı telefonunda bu yazının olduğu yere kaydır
 }
 
 // Sahne soldan sağa akar: yaşlı → genç → aile, sonra tekrar baştan
@@ -27,15 +30,30 @@ const STEPS: Step[] = [
   { title: ({ elder }) => `${elder} sesle istiyor`, sub: () => "“Evladım, tansiyon ilacımı alabilir misin?” Form yok, tek dokunuş.", active: 0, act: "create", beam: { from: 0, to: [1, 2] }, youthTab: "ana" },
   { title: ({ youth }) => `${trGen(youth)} telefonuna düştü`, sub: () => "Yürüme mesafesindeki işler tek turda birleşiyor.", active: 1, youthTab: "gorev" },
   { title: ({ family }) => `${family} anında haberdar`, sub: () => "Uzaktaki aile talebi aynı saniyede görüyor.", active: 2, youthTab: "gorev" },
-  { title: ({ youth }) => `${youth} turu kabul ediyor`, sub: () => "Açık adres ve reçete ancak şimdi, sadece ona görünür.", active: 1, act: "accept", beam: { from: 1, to: [0, 2] }, youthTab: "tur" },
-  { title: ({ elder }) => `${elder} kimin geleceğini biliyor`, sub: () => "Doğrulanmış gencin yüzü ve kapı kodu ekranında.", active: 0, youthTab: "tur" },
+  { title: ({ youth }) => `${youth} turu kabul ediyor`, sub: () => "Yakındaki işler tek turda. Açık adres ve reçete ancak şimdi, sadece ona görünür.", active: 1, act: "accept", beam: { from: 1, to: [0, 2] }, youthTab: "tur" },
+  { title: ({ elder }) => `${elder} kimin geleceğini biliyor`, sub: () => "Doğrulanmış gencin yüzü ve kapı kodu ekranında.", active: 0, youthTab: "tur", focus: "Kapıya gelen kişi bu mu?" },
   { title: () => "Eczaneden alındı, yolda", sub: ({ family }) => `${family} rotanın aktığını ve gencin konumunu canlı haritada izliyor.`, active: 2, act: "pick", beam: { from: 1, to: [2] }, youthTab: "tur" },
-  { title: ({ youth }) => `${youth} kapıda teslim ediyor`, sub: () => "Fotoğraf çekilir; açık adres ve reçete gencin ekranından anında silinir.", active: 1, act: "deliver", beam: { from: 1, to: [0, 2] }, youthTab: "tur" },
+  { title: ({ youth }) => `${youth} kapıda teslim ediyor`, sub: () => "Kapı kodu söylenir; açık adres ve reçete gencin ekranından anında silinir.", active: 1, act: "deliver", beam: { from: 1, to: [0, 2] }, youthTab: "tur" },
   { title: ({ family }) => `${family} fişi görüyor`, sub: () => "Eczane fişi yazar kasadan çıkar gibi düşer. Ödeme sanal kartla, nakit yok.", active: 2, youthTab: "tur", fis: true },
   { title: ({ elder }) => `${elder} için iş tamam`, sub: () => "Adres ve reçete gencin telefonundan silindi; yaşlıya da bildirildi.", active: 0, youthTab: "tur", fis: true },
-  { title: ({ youth }) => `${youth} kazandı`, sub: () => "Kazancı teslimattan hemen sonra hesabına geçti.", active: 1, youthTab: "ana", fis: true },
+  { title: ({ youth }) => `${youth} kazandı`, sub: () => "Kazancı hemen hesabında; turda sıradaki komşu bekliyor.", active: 1, youthTab: "ana", fis: true },
   { title: () => "Herkes kazanır", sub: () => "Yaşlı yalnız değil, genç kazanıyor, aile içi rahat, esnaf görünür.", active: null, youthTab: "ana", fis: true },
 ];
+
+// Telefon içeriği bu boyutta çizilir, ekrana sığacak kadar küçültülür
+const PHONE_W = 364;
+const PHONE_H = 764;
+const usePhoneScale = (chrome: number) => {
+  const calc = () => Math.max(0.45, Math.min(1, (window.innerHeight - chrome - 16) / PHONE_H));
+  const [scale, setScale] = useState(calc);
+  useEffect(() => {
+    const on = () => setScale(calc());
+    on();
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, [chrome]);
+  return scale;
+};
 
 const SPEECH = "Evladım eczaneden tansiyon ilacımı alabilir misin?";
 
@@ -60,9 +78,14 @@ export default function Demo() {
 
   /** Teslimatı gencin telefonunda gerçekten "dokunarak" yapar: KVKK silinme animasyonu jüriye görünsün.
    *  Bir düğme bulunamazsa teslimatı doğrudan kaydeder. */
-  const driveDeliver = useCallback((id: string) => {
-    const find = (text: string) =>
-      [...(youthFrame.current?.contentDocument?.querySelectorAll("button") ?? [])].find((b) => b.textContent?.includes(text)) as HTMLButtonElement | undefined;
+  const driveDeliver = useCallback((id: string, elderName: string) => {
+    const find = (text: string) => {
+      const doc = youthFrame.current?.contentDocument;
+      // Turda birden çok durak var: teslim düğmesini yalnızca bu yaşlının durağında ara
+      const stop = [...(doc?.querySelectorAll("li") ?? [])].find((li) => li.textContent?.includes(elderName));
+      const scope: ParentNode | null | undefined = text.startsWith("Kapıdayım") ? stop : doc;
+      return [...(scope?.querySelectorAll("button") ?? [])].find((b) => b.textContent?.includes(text)) as HTMLButtonElement | undefined;
+    };
     const waitClick = (text: string, ms: number) =>
       new Promise<boolean>((done) => {
         const until = performance.now() + ms;
@@ -79,15 +102,14 @@ export default function Demo() {
       });
     const fallback = () => {
       const s = useApp.getState();
-      if (s.tasks.find((t) => t.id === id)?.status !== "delivered") s.deliver(id, samplePhoto());
+      if (s.tasks.find((t) => t.id === id)?.status !== "delivered") s.deliver(id);
     };
     (async () => {
       await new Promise((r) => setTimeout(r, 700)); // telefon öne gelsin
       if (!(await waitClick("Kapıdayım, teslim et", 2500))) return fallback();
-      if (!(await waitClick("Örnek fotoğraf kullan", 2000))) return fallback();
-      await new Promise((r) => setTimeout(r, 650));
+      await new Promise((r) => setTimeout(r, 900)); // kapı kodu ekranda okunsun
       if (!(await waitClick("Teslimatı tamamla", 2000))) return fallback();
-      setTimeout(fallback, 2500); // animasyon sonrası güvence
+      setTimeout(fallback, 3500); // silinme animasyonu sonrası güvence
     })();
   }, []);
 
@@ -101,14 +123,22 @@ export default function Demo() {
       if (act === "create") taskId.current = s.createTask(elder.id, "ilac", { spoken: SPEECH }).id;
       const id = taskId.current;
       if (!id || !youth) return;
-      if (act === "accept") s.acceptTour(youth.id, [id]);
+      if (act === "accept") {
+        // Görevler ekranında gördüğü turun tamamını kabul eder (aynı sıra, aynı tutarlar)
+        const near = s.tasks.filter(
+          (t) => t.status === "open" && t.neighborhoodId === youth.neighborhoodId && canTake(youth, t.category) &&
+            distKm(youth.coords, ELDERS.find((e) => e.id === t.elderId)!.coords) <= (youth.radiusKm ?? 1),
+        );
+        const tour = orderTour(near.slice(0, 4), youth.coords).map((t) => t.id);
+        s.acceptTour(youth.id, tour.includes(id) ? tour : [id, ...tour]);
+      }
       if (act === "pick") s.markPicked(id);
       if (act === "deliver") {
-        if (live) driveDeliver(id);
-        else s.deliver(id, samplePhoto());
+        if (live) driveDeliver(id, elder.short);
+        else s.deliver(id);
       }
     },
-    [elder.id, driveDeliver],
+    [elder.id, elder.short, driveDeliver],
   );
 
   const restart = useCallback((nbId?: string) => {
@@ -117,6 +147,14 @@ export default function Demo() {
     taskId.current = null;
     setSeq((n) => n + 1);
   }, [reset, nb]);
+
+  // Sayfa açılınca önceki denemeden kalan veriyle başlamasın
+  const fresh = useRef(false);
+  useEffect(() => {
+    if (fresh.current) return;
+    fresh.current = true;
+    restart();
+  }, [restart]);
 
   const last = STEPS.length - 1;
   const [endHint, setEndHint] = useState(false);
@@ -235,6 +273,20 @@ export default function Demo() {
     syncVoice(false);
   }, [step, syncVoice]);
 
+  // Güvenlik anında yaşlının telefonu "Gelen kişi bu mu?" sorusuna kayar
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const w = elderFrame.current?.contentWindow;
+      if (!w) return;
+      const text = STEPS[step].focus;
+      const el = text ? [...w.document.querySelectorAll("p")].find((p) => p.textContent === text) : null;
+      w.scrollTo({ top: el ? el.getBoundingClientRect().top + w.scrollY - 330 : 0, behavior: "smooth" });
+    }, 700);
+    return () => clearTimeout(t);
+  }, [step, seq]);
+
+  const scale = usePhoneScale(present ? 220 : 270);
+
   const frames = [
     { hash: "#/yasli", label: "1. Yaşlı birey · sesle iste" },
     { hash: `#/genc?demo=1&tab=${cur.youthTab}`, label: "2. Mahalle genci · turu al ve teslim et" },
@@ -322,7 +374,7 @@ export default function Demo() {
         </div>
       </section>
 
-      <div className="relative mx-auto mt-10 max-w-[1280px]">
+      <div className={cn("relative mx-auto max-w-[1280px]", present ? "mt-6" : "mt-10")}>
         {/* Telefonlar arası senkron ışığı */}
         {cur.beam && step > 0 && (
           <div key={beamKey} className="pointer-events-none absolute inset-x-0 -top-3 z-10 hidden lg:block motion-reduce:hidden" aria-hidden>
@@ -361,10 +413,9 @@ export default function Demo() {
                 )}
               >
                 <div
+                  style={{ width: PHONE_W * scale + 16, height: PHONE_H * scale + 16 }}
                   className={cn(
-                    "w-full overflow-hidden rounded-[40px] border-[8px] border-text bg-text shadow-float transition-shadow duration-500",
-                    present ? "h-[calc(100dvh-212px)]" : "h-[calc(100dvh-236px)]",
-                    "min-h-[560px] max-h-[780px]",
+                    "box-border overflow-hidden rounded-[40px] border-[8px] border-text bg-text shadow-float transition-shadow duration-500",
                     on && "border-primary shadow-[0_0_0_6px_rgb(31_122_77/0.25),0_0_70px_10px_rgb(31_122_77/0.35),0_30px_60px_-20px_rgb(27_29_34/0.5)]",
                   )}
                 >
@@ -381,7 +432,8 @@ export default function Demo() {
                     }}
                     title={f.label}
                     src={base + f.hash}
-                    className="h-full w-full rounded-[32px] bg-bg"
+                    style={{ width: PHONE_W, height: PHONE_H, transform: `scale(${scale})`, transformOrigin: "top left" }}
+                    className="block max-w-none rounded-[32px] bg-bg"
                     allow="microphone; camera"
                   />
                 </div>
