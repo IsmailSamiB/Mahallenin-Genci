@@ -93,7 +93,7 @@
       transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Slayt katmanı: sabit sol-üst başlık hizası, geniş kenar boşluğu, gövde ortalanmaz */
+    /* Slayt katmanı: yönlü akıcı geçiş (ileri sağdan sola, geri soldan sağa) */
     .slide {
       position: absolute;
       inset: 0;
@@ -106,21 +106,29 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transform: translate3d(0, 16px, 0);
+      transform: translate3d(34px, 0, 0) scale(0.992);
       transition:
-        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0s linear 0.4s;
+        opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.48s;
+    }
+
+    .slide.is-prev {
+      transform: translate3d(-34px, 0, 0) scale(0.992);
+    }
+
+    .slide.is-next {
+      transform: translate3d(34px, 0, 0) scale(0.992);
     }
 
     .slide.is-active {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transform: translate3d(0, 0, 0);
+      transform: translate3d(0, 0, 0) scale(1);
       transition:
-        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
         visibility 0s linear 0s;
     }
 
@@ -272,7 +280,7 @@
     }
 
     /* =========================================================
-       GRAFİK ANİMASYONLARI (0,6 - 0,9 sn, sırayla)
+       GRAFİK ANİMASYONLARI (Çubuk, Yığılmış, Dikey ve Çizgi Grafik)
     ========================================================== */
     .hbar-fill {
       transform-origin: left center;
@@ -280,7 +288,7 @@
     }
 
     .slide.is-active .hbar-fill {
-      animation: grow-x 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: grow-x 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .vbar-fill {
@@ -289,13 +297,45 @@
     }
 
     .slide.is-active .vbar-fill {
-      animation: grow-y 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: grow-y 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .slide.is-active .b-1 { animation-delay: 0.12s; }
-    .slide.is-active .b-2 { animation-delay: 0.22s; }
-    .slide.is-active .b-3 { animation-delay: 0.32s; }
-    .slide.is-active .b-4 { animation-delay: 0.42s; }
+    .slide.is-active .b-1 { animation-delay: 0.24s; }
+    .slide.is-active .b-2 { animation-delay: 0.38s; }
+    .slide.is-active .b-3 { animation-delay: 0.52s; }
+    .slide.is-active .b-4 { animation-delay: 0.66s; }
+
+    /* Grafik değer etiketleri çubuk dolarken sırayla belirir */
+    .hchart-val, .vcol-val {
+      opacity: 0;
+    }
+    .slide.is-active .hchart-row:nth-child(1) .hchart-val { animation: val-pop-x 0.42s ease 0.52s forwards; }
+    .slide.is-active .hchart-row:nth-child(2) .hchart-val { animation: val-pop-x 0.42s ease 0.66s forwards; }
+    .slide.is-active .hchart-row:nth-child(3) .hchart-val { animation: val-pop-x 0.42s ease 0.80s forwards; }
+    .slide.is-active .hchart-row:nth-child(4) .hchart-val { animation: val-pop-x 0.42s ease 0.94s forwards; }
+
+    .slide.is-active .vcol:nth-child(1) .vcol-val { animation: val-pop-y 0.42s ease 0.50s forwards; }
+    .slide.is-active .vcol:nth-child(2) .vcol-val { animation: val-pop-y 0.42s ease 0.64s forwards; }
+    .slide.is-active .vcol:nth-child(3) .vcol-val { animation: val-pop-y 0.42s ease 0.78s forwards; }
+    .slide.is-active .vcol:nth-child(4) .vcol-val { animation: val-pop-y 0.42s ease 0.92s forwards; }
+
+    /* Yığılmış çubuk segmentleri soldan sağa sırayla dolar */
+    .stacked-seg {
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    .slide.is-active .stacked-seg:nth-child(1) { animation: grow-x 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards; }
+    .slide.is-active .stacked-seg:nth-child(2) { animation: grow-x 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.52s forwards; }
+    .slide.is-active .stacked-seg:nth-child(3) { animation: grow-x 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.72s forwards; }
+
+    /* Güven merdiveni basamakları sırayla yükselir */
+    .trust-step-card {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+    }
+    .slide.is-active .trust-step-card.lv-1 { animation: reveal-up 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards; }
+    .slide.is-active .trust-step-card.lv-2 { animation: reveal-up 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.30s forwards; }
+    .slide.is-active .trust-step-card.lv-3 { animation: reveal-up 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards; }
 
     @keyframes grow-x {
       from { transform: scaleX(0); }
@@ -307,14 +347,70 @@
       to   { transform: scaleY(1); }
     }
 
-    /* Çizgi grafik soldan sağa çizilme */
-    .line-reveal-rect {
-      transform-origin: left center;
-      transform: scaleX(0);
+    @keyframes val-pop-x {
+      from { opacity: 0; transform: translate3d(-10px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
-    .slide.is-active .line-reveal-rect {
-      animation: grow-x 0.88s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+    @keyframes val-pop-y {
+      from { opacity: 0; transform: translate3d(0, 10px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Çizgi grafik (Slayt 6 Yarın): stroke-dashoffset ile gerçek çizilme + nokta & etiket girişi */
+    .proj-band { opacity: 0; }
+    .slide.is-active .proj-band {
+      animation: proj-fade 0.7s ease 0.58s forwards;
+    }
+    .proj-solid {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+    .slide.is-active .proj-solid {
+      animation: dash-draw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
+    }
+    .proj-mask-path {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+    .slide.is-active .proj-mask-path {
+      animation: dash-draw 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+    }
+    .proj-dot {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0);
+    }
+    .slide.is-active .proj-dot { animation: dot-pop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .slide.is-active .pd-1 { animation-delay: 0.24s; }
+    .slide.is-active .pd-2 { animation-delay: 0.44s; }
+    .slide.is-active .pd-3 { animation-delay: 0.62s; }
+    .slide.is-active .pd-4 { animation-delay: 0.78s; }
+    .slide.is-active .pd-5 { animation-delay: 0.98s; }
+    .slide.is-active .pd-6 { animation-delay: 1.18s; }
+    .slide.is-active .pd-7 { animation-delay: 1.36s; }
+
+    .proj-lbl { opacity: 0; }
+    .slide.is-active .proj-lbl { animation: proj-fade 0.36s ease forwards; }
+    .slide.is-active .pl-1 { animation-delay: 0.32s; }
+    .slide.is-active .pl-2 { animation-delay: 0.50s; }
+    .slide.is-active .pl-3 { animation-delay: 0.68s; }
+    .slide.is-active .pl-4 { animation-delay: 0.84s; }
+    .slide.is-active .pl-5 { animation-delay: 1.04s; }
+    .slide.is-active .pl-6 { animation-delay: 1.24s; }
+    .slide.is-active .pl-7 { animation-delay: 1.42s; }
+    .slide.is-active .pl-sc { animation-delay: 1.12s; }
+
+    @keyframes dash-draw {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes proj-fade {
+      to { opacity: 1; }
+    }
+    @keyframes dot-pop {
+      from { opacity: 0; transform: scale(0); }
+      to   { opacity: 1; transform: scale(1); }
     }
 
     /* =========================================================
@@ -903,18 +999,6 @@
       transform: translate3d(0, 18px, 0);
     }
 
-    .slide-hero.is-active .super-strike-bar {
-      animation: strike-loop 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-
-    .slide-hero.is-active .super-word-txt {
-      animation: word-loop 4.8s ease infinite;
-    }
-
-    .slide-hero.is-active .uni-hero-target {
-      animation: uni-loop 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-
     @keyframes strike-loop {
       0%, 18%  { transform: scaleX(0) rotate(-2deg); }
       28%, 84% { transform: scaleX(1) rotate(-2deg); }
@@ -933,13 +1017,14 @@
       93%, 100% { opacity: 0; transform: translate3d(0, 14px, 0); }
     }
 
-    /* Spider-Man kostümü & maskesi otomatik döngü animasyonu */
-    .super-suit-layer,
-    .super-cape-layer {
-      clip-path: inset(0 0 0% 0);
+    /* Spider-Man kostümü & maskesi otomatik döngü animasyonu (SVG clipPath ile kusursuz) */
+    .spidey-clip-rect {
+      transform-origin: 210px 134px;
+      transform: scaleY(1);
     }
 
     .super-mask-layer {
+      transform-origin: 210px 96px;
       transform: translate3d(0, 0, 0);
     }
 
@@ -947,36 +1032,49 @@
       opacity: 0;
     }
 
-    .slide-hero.is-active .super-suit-layer,
-    .slide-hero.is-active .super-cape-layer {
-      animation: costume-loop 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    .slide-hero.is-active .spidey-clip-rect {
+      animation: costume-wipe-loop 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .slide-hero.is-active .super-mask-layer {
-      animation: mask-loop 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation: mask-loop 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .slide-hero.is-active .super-sweep-ring {
-      animation: sweep-loop 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation: sweep-loop 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
-    @keyframes costume-loop {
-      0%, 18%  { clip-path: inset(0 0 0% 0); }
-      36%, 84% { clip-path: inset(0 0 100% 0); }
-      96%, 100% { clip-path: inset(0 0 0% 0); }
+    .slide-hero.is-active .super-strike-bar {
+      animation: strike-loop 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .slide-hero.is-active .super-word-txt {
+      animation: word-loop 5.2s ease infinite;
+    }
+
+    .slide-hero.is-active .uni-hero-target {
+      animation: uni-loop 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes costume-wipe-loop {
+      0%, 18%   { transform: scaleY(1); }
+      38%, 84%  { transform: scaleY(0); }
+      96%, 100% { transform: scaleY(1); }
     }
 
     @keyframes mask-loop {
-      0%, 20%  { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
-      36%, 84% { opacity: 0; transform: translate3d(0, -135px, 0) rotate(-6deg); }
-      96%, 100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+      0%, 19%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+      31%       { opacity: 0.9; transform: translate3d(0, -48px, 0) scale(0.92) rotate(-4deg); }
+      38%, 84%  { opacity: 0; transform: translate3d(0, -68px, 0) scale(0.84) rotate(-6deg); }
+      91%       { opacity: 0.7; transform: translate3d(0, -28px, 0) scale(0.95) rotate(-2deg); }
+      96%, 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
     }
 
     @keyframes sweep-loop {
-      0%, 17%  { opacity: 0; transform: translate3d(0, 0, 0); }
-      21%      { opacity: 1; }
-      32%      { opacity: 1; }
-      36%, 100% { opacity: 0; transform: translate3d(0, -250px, 0); }
+      0%, 17%   { opacity: 0; transform: translate3d(0, 0, 0); }
+      21%       { opacity: 1; }
+      34%       { opacity: 1; }
+      39%, 100% { opacity: 0; transform: translate3d(0, -242px, 0); }
     }
 
     .demo-cta-bar {
@@ -1841,9 +1939,14 @@
         opacity: 1;
         transform: none;
       }
-      .hbar-fill, .vbar-fill, .line-reveal-rect {
+      .hbar-fill, .vbar-fill, .stacked-seg, .hchart-val, .vcol-val, .trust-step-card, .proj-band, .proj-dot, .proj-lbl {
         animation: none !important;
+        opacity: 1 !important;
         transform: none !important;
+      }
+      .proj-solid, .proj-mask-path {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
       }
       .osm-poly {
         animation: none !important;
@@ -1872,10 +1975,9 @@
         opacity: 1 !important;
         transform: none !important;
       }
-      .slide-hero.is-active .super-suit-layer,
-      .slide-hero.is-active .super-cape-layer {
+      .slide-hero.is-active .spidey-clip-rect {
         animation: none !important;
-        clip-path: inset(0 0 100% 0) !important;
+        transform: scaleY(0) !important;
       }
       .slide-hero.is-active .super-mask-layer,
       .slide-hero.is-active .super-sweep-ring {
@@ -2549,9 +2651,18 @@
             <div class="card" style="padding: 28px 34px;">
               <svg viewBox="0 0 1060 470" style="width: 100%; height: auto;" role="img" aria-label="65+ yaş nüfus payı projeksiyonu: 2020 yüzde 9,5; 2025 yüzde 11,1; 2030 yüzde 13,5; 2040 yüzde 17,9; 2060 yüzde 27,0; 2080 yüzde 33,4; 2100 yüzde 33,6">
                 <defs>
-                  <clipPath id="proj-clip">
-                    <rect class="line-reveal-rect" x="0" y="0" width="1060" height="470" />
-                  </clipPath>
+                  <mask id="proj-dash-mask">
+                    <path
+                      class="proj-mask-path"
+                      pathLength="100"
+                      d="M146.3,311.2 L202.5,292.0 L315.0,256.8 L540.0,184.0 L765.0,132.8 L990.0,131.2"
+                      fill="none"
+                      stroke="#FFFFFF"
+                      stroke-width="14"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </mask>
                 </defs>
 
                 <!-- Yatay kılavuz çizgileri (Y: y = 400 - val * 8) -->
@@ -2573,22 +2684,51 @@
                 <text x="146.3" y="34" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#595750">2025</text>
 
                 <!-- Soldan sağa çizilen senaryo bandı ve ana seri -->
-                <g clip-path="url(#proj-clip)">
-                  <!-- Gölgeli senaryo bandı:
-                       Düşük (üst yaşlı oranı): 2025(146.3,311.2) -> 2030(202.5,292.0) -> 2040(315,254.4) -> 2060(540,169.6) -> 2080(765,92.0) -> 2100(990,57.6)
-                       Yüksek (alt yaşlı oranı): 2100(990,174.4) -> 2080(765,161.6) -> 2060(540,196.0) -> 2040(315,260.0) -> 2030(202.5,292.8) -> 2025(146.3,311.2)
-                  -->
+                <g>
                   <polygon
+                    class="proj-band"
                     points="146.3,311.2 202.5,292.0 315.0,254.4 540.0,169.6 765.0,92.0 990.0,57.6 990.0,174.4 765.0,161.6 540.0,196.0 315.0,260.0 202.5,292.8"
                     fill="#1F7A4D"
-                    opacity="0.15"
+                    fill-opacity="0.20"
                   />
 
-                  <!-- 2020 -> 2025 gerçekleşen düz çizgi -->
-                  <line x1="90" y1="324.0" x2="146.3" y2="311.2" stroke="#1F7A4D" stroke-width="5.5" stroke-linecap="round" />
-
-                  <!-- 2025 -> 2100 projeksiyon kesikli çizgi -->
+                  <!-- Üst sınır çizgisi (Düşük doğurganlık -> 2100: %42,8) -->
                   <polyline
+                    class="proj-band"
+                    points="146.3,311.2 202.5,292.0 315.0,254.4 540.0,169.6 765.0,92.0 990.0,57.6"
+                    fill="none"
+                    stroke="#1F7A4D"
+                    stroke-width="2.4"
+                    stroke-dasharray="6 5"
+                    stroke-opacity="0.72"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+
+                  <!-- Alt sınır çizgisi (Yüksek doğurganlık -> 2100: %28,2) -->
+                  <polyline
+                    class="proj-band"
+                    points="146.3,311.2 202.5,292.8 315.0,260.0 540.0,196.0 765.0,161.6 990.0,174.4"
+                    fill="none"
+                    stroke="#1F7A4D"
+                    stroke-width="2.4"
+                    stroke-dasharray="6 5"
+                    stroke-opacity="0.72"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+
+                  <!-- 2100 alt-üst sınır aralığı dikey bağlayıcı ve uç noktalar -->
+                  <line class="proj-band" x1="990.0" y1="57.6" x2="990.0" y2="174.4" stroke="#1F7A4D" stroke-width="2" stroke-opacity="0.45" />
+                  <circle class="proj-dot pd-7" cx="990.0" cy="57.6" r="6" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="2.6" />
+                  <circle class="proj-dot pd-7" cx="990.0" cy="174.4" r="6" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="2.6" />
+
+                  <!-- 2020 -> 2025 gerçekleşen düz çizgi -->
+                  <line class="proj-solid" pathLength="100" x1="90" y1="324.0" x2="146.3" y2="311.2" stroke="#1F7A4D" stroke-width="5.5" stroke-linecap="round" />
+
+                  <!-- 2025 -> 2100 projeksiyon kesikli çizgi (maske ile soldan sağa çizilir) -->
+                  <polyline
+                    mask="url(#proj-dash-mask)"
                     points="146.3,311.2 202.5,292.0 315.0,256.8 540.0,184.0 765.0,132.8 990.0,131.2"
                     fill="none"
                     stroke="#1F7A4D"
@@ -2599,28 +2739,28 @@
                   />
 
                   <!-- Veri noktaları -->
-                  <circle cx="90"    cy="324.0" r="7" fill="#1F7A4D" />
-                  <circle cx="146.3" cy="311.2" r="8" fill="#1F7A4D" />
-                  <circle cx="202.5" cy="292.0" r="7" fill="#1F7A4D" />
-                  <circle cx="315.0" cy="256.8" r="7" fill="#1F7A4D" />
-                  <circle cx="765.0" cy="132.8" r="7" fill="#1F7A4D" />
-                  <circle cx="990.0" cy="131.2" r="7" fill="#1F7A4D" />
+                  <circle class="proj-dot pd-1" cx="90"    cy="324.0" r="7" fill="#1F7A4D" />
+                  <circle class="proj-dot pd-2" cx="146.3" cy="311.2" r="8" fill="#1F7A4D" />
+                  <circle class="proj-dot pd-3" cx="202.5" cy="292.0" r="7" fill="#1F7A4D" />
+                  <circle class="proj-dot pd-4" cx="315.0" cy="256.8" r="7" fill="#1F7A4D" />
+                  <circle class="proj-dot pd-6" cx="765.0" cy="132.8" r="7" fill="#1F7A4D" />
+                  <circle class="proj-dot pd-7" cx="990.0" cy="131.2" r="7" fill="#1F7A4D" />
 
                   <!-- 2060 TURUNCU VURGULU NOKTA (%27,0) -->
-                  <circle cx="540.0" cy="184.0" r="12" fill="#B84A18" stroke="#FFFFFF" stroke-width="4" />
+                  <circle class="proj-dot pd-5" cx="540.0" cy="184.0" r="12" fill="#B84A18" stroke="#FFFFFF" stroke-width="4" />
 
                   <!-- Değer etiketleri (>= 24px): %9,5 noktanın altında, %11,1 noktanın üstünde -->
-                  <text x="92"    y="362" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#1F7A4D">%9,5</text>
-                  <text x="146.3" y="284" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#165C3A">%11,1</text>
-                  <text x="208"   y="332" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#1F7A4D">%13,5</text>
-                  <text x="310"   y="234" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#1F7A4D">%17,9</text>
-                  <text x="540"   y="150" text-anchor="middle" font-family="Archivo, sans-serif" font-size="28" font-weight="700" fill="#B84A18">%27,0</text>
-                  <text x="765"   y="112" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#1F7A4D">%33,4</text>
-                  <text x="986"   y="112" text-anchor="end"    font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#1F7A4D">%33,6</text>
+                  <text class="proj-lbl pl-1" x="92"    y="362" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#1F7A4D">%9,5</text>
+                  <text class="proj-lbl pl-2" x="146.3" y="284" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#165C3A">%11,1</text>
+                  <text class="proj-lbl pl-3" x="208"   y="332" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#1F7A4D">%13,5</text>
+                  <text class="proj-lbl pl-4" x="310"   y="234" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#1F7A4D">%17,9</text>
+                  <text class="proj-lbl pl-5" x="540"   y="150" text-anchor="middle" font-family="Archivo, sans-serif" font-size="28" font-weight="700" fill="#B84A18">%27,0</text>
+                  <text class="proj-lbl pl-6" x="765"   y="112" text-anchor="middle" font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#1F7A4D">%33,4</text>
+                  <text class="proj-lbl pl-7" x="986"   y="112" text-anchor="end"    font-family="Archivo, sans-serif" font-size="24" font-weight="700" fill="#1F7A4D">%33,6</text>
 
                   <!-- Senaryo uç etiketleri (2100) -->
-                  <text x="984"   y="48"  text-anchor="end"    font-family="Archivo, sans-serif" font-size="24" font-weight="600" fill="#595750">Düşük: %42,8</text>
-                  <text x="984"   y="206" text-anchor="end"    font-family="Archivo, sans-serif" font-size="24" font-weight="600" fill="#595750">Yüksek: %28,2</text>
+                  <text class="proj-lbl pl-sc" x="984"   y="48"  text-anchor="end"    font-family="Archivo, sans-serif" font-size="24" font-weight="600" fill="#595750">Düşük: %42,8</text>
+                  <text class="proj-lbl pl-sc" x="984"   y="206" text-anchor="end"    font-family="Archivo, sans-serif" font-size="24" font-weight="600" fill="#595750">Yüksek: %28,2</text>
                 </g>
 
                 <!-- X Ekseni orantılı yıl etiketleri (2020-2100) -->
@@ -3064,7 +3204,12 @@
 
           <!-- Sağ: Spider-Man kostümü ve maskesi yukarı sıyrılınca altından sırt çantalı üniversiteli genç çıkan sahne -->
           <div class="card reveal d-2" style="padding: 24px; display: grid; place-items: center;">
-            <svg viewBox="0 0 420 430" style="width: 100%; max-width: 500px; height: auto;" role="img" aria-label="Spider-Man kostümü yukarı kalkıyor, altından sırt çantalı yardımsever üniversiteli genç çıkıyor">
+            <svg viewBox="0 0 420 430" style="width: 100%; max-width: 500px; height: auto;" role="img" aria-label="Spider-Man kostümü yukarı kalkıyor, altından sırt çantalı üniversiteli genç çıkıyor">
+              <defs>
+                <clipPath id="spidey-suit-clip">
+                  <rect class="spidey-clip-rect" x="0" y="134" width="420" height="260" />
+                </clipPath>
+              </defs>
               <rect width="420" height="430" rx="22" fill="#F6F5F1" />
               <path d="M26 382 V308 H78 V284 H130 V320 H294 V292 L330 268 L366 292 V382 Z" fill="#EAE5DA" opacity="0.72" />
               <line x1="28" y1="382" x2="392" y2="382" stroke="#1B1D22" stroke-width="2.5" stroke-linecap="round" />
@@ -3121,9 +3266,13 @@
                 <path d="M198 110 Q210 120 222 110" fill="none" stroke="#1B1D22" stroke-width="2.6" stroke-linecap="round" />
               </g>
 
-              <!-- ÜST KATMAN 1 (AYAKLARDAN OMUZLARA YUKARI SIYRILAN SPIDER-MAN KOSTÜMÜ) -->
-              <g class="super-suit-layer">
-                <rect x="144" y="148" width="132" height="122" rx="24" fill="#F6F5F1" />
+              <!-- ÜST KATMAN 1 (SVG CLIPPATH İLE AYAKLARDAN OMUZLARA KUSURSUZ YUKARI SIYRILAN SPIDER-MAN KOSTÜMÜ) -->
+              <g clip-path="url(#spidey-suit-clip)">
+                <!-- Alt karakterin çantasını ve sırt çantasını kostüm varken temizce örten arka plan katmanı -->
+                <rect x="0" y="134" width="420" height="248" fill="#F6F5F1" />
+                <path d="M26 382 V308 H78 V284 H130 V320 H294 V292 L330 268 L366 292 V382 Z" fill="#EAE5DA" opacity="0.72" />
+                <line x1="28" y1="382" x2="392" y2="382" stroke="#1B1D22" stroke-width="2.5" stroke-linecap="round" />
+                <ellipse cx="210" cy="384" rx="68" ry="8" fill="#1B1D22" opacity="0.12" />
 
                 <path d="M176 266 L168 362 H198 L208 292 L220 362 H250 L242 266 Z" fill="#1B4B9B" stroke="#1B1D22" stroke-width="2.6" stroke-linejoin="round" />
                 <path d="M171 324 L168 362 H198 L201 324 Z M217 324 L220 362 H250 L247 324 Z" fill="#D32F2F" stroke="#1B1D22" stroke-width="2.4" />
@@ -3214,12 +3363,12 @@
                   <rect width="420" height="110" fill="#EEF5F0" />
                   <rect x="34" y="22" width="84" height="66" rx="10" fill="#FBFBF8" stroke="#595750" stroke-width="1.8" stroke-dasharray="5 4" />
                   <path d="M50 38 V72 M59 38 V72 M66 38 V72 M76 38 V72 M84 38 V72 M95 38 V72" stroke="#1B1D22" stroke-width="2.4" />
-                  <path class="qa-flow-line" d="M132 55 H192" fill="none" stroke="#1F7A4D" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round" />
-                  <circle class="qa-pulse-ring" cx="238" cy="55" r="29" fill="#1F7A4D" opacity="0.22" />
-                  <circle cx="238" cy="55" r="22" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="3" />
-                  <path class="qa-draw-check" d="M227 55 L235 63 L250 47" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                  <rect x="284" y="34" width="108" height="42" rx="12" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="1.8" />
-                  <text x="338" y="60" text-anchor="middle" font-family="Archivo, sans-serif" font-size="16.5" font-weight="700" fill="#165C3A">Belge Tutulmaz</text>
+                  <path class="qa-flow-line" d="M126 55 H186" fill="none" stroke="#1F7A4D" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round" />
+                  <circle class="qa-pulse-ring" cx="228" cy="55" r="28" fill="#1F7A4D" opacity="0.22" />
+                  <circle cx="228" cy="55" r="21" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="3" />
+                  <path class="qa-draw-check" d="M217 55 L225 63 L240 47" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="270" y="34" width="136" height="42" rx="12" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="1.8" />
+                  <text x="338" y="60" text-anchor="middle" font-family="Archivo, sans-serif" font-size="15.5" font-weight="700" fill="#165C3A">Belge Tutulmaz</text>
                 </svg>
               </div>
               <p class="card-label">2 · Veri Azaltma</p>
@@ -3386,7 +3535,7 @@
 
                 <!-- Çizilerek gelen güvence kalkanı -->
                 <path
-                  d="M280 54 L404 98 V204 C404 286 348 342 280 368 C212 342 156 286 156 204 V98 Z"
+                  d="M280 46 L422 92 V204 C422 290 360 344 280 370 C200 344 138 290 138 204 V92 Z"
                   fill="#FBFBF8"
                   stroke="#C8DDD0"
                   stroke-width="6"
@@ -3395,18 +3544,18 @@
                 <path
                   class="qa-shield-draw"
                   pathLength="100"
-                  d="M280 54 L404 98 V204 C404 286 348 342 280 368 C212 342 156 286 156 204 V98 Z"
+                  d="M280 46 L422 92 V204 C422 290 360 344 280 370 C200 344 138 290 138 204 V92 Z"
                   fill="none"
                   stroke="#1F7A4D"
                   stroke-width="6"
                   stroke-linejoin="round"
                 />
 
-                <circle cx="280" cy="168" r="46" fill="#1F7A4D" />
-                <path class="qa-draw-check" d="M259 168 L274 183 L303 153" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="280" cy="158" r="42" fill="#1F7A4D" />
+                <path class="qa-draw-check" d="M261 158 L274 171 L301 144" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
 
-                <text x="280" y="252" text-anchor="middle" font-family="Lora, serif" font-size="26" font-weight="700" fill="#1B1D22">Görev Başı Sigorta</text>
-                <text x="280" y="284" text-anchor="middle" font-family="Archivo, sans-serif" font-size="19" font-weight="600" fill="#595750">Ferdi Kaza + Mesuliyet</text>
+                <text x="280" y="242" text-anchor="middle" font-family="Lora, serif" font-size="23" font-weight="700" fill="#1B1D22">Görev Başı Sigorta</text>
+                <text x="280" y="274" text-anchor="middle" font-family="Archivo, sans-serif" font-size="17.5" font-weight="600" fill="#595750">Ferdi Kaza + Mesuliyet</text>
 
                 <rect x="64" y="380" width="196" height="42" rx="12" fill="#FBFBF8" stroke="#1F7A4D" stroke-width="2" />
                 <text x="162" y="407" text-anchor="middle" font-family="Archivo, sans-serif" font-size="17" font-weight="700" fill="#165C3A">Yazılı Sözleşme</text>
@@ -4024,6 +4173,36 @@
         });
       }
 
+      function animateBigNums(slideEl) {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var nums = slideEl.querySelectorAll(".big-num");
+        nums.forEach(function (el) {
+          if (el.children.length > 0) return;
+          var orig = el.getAttribute("data-orig") || el.textContent.trim();
+          el.setAttribute("data-orig", orig);
+          var m = orig.match(/^([^0-9]*)(\d+(?:,\d+)?)(.*)$/);
+          if (!m || m[3].indexOf("–") !== -1) return;
+          var prefix = m[1], targetStr = m[2], suffix = m[3];
+          var dec = targetStr.indexOf(",") >= 0 ? targetStr.split(",")[1].length : 0;
+          var target = parseFloat(targetStr.replace(",", "."));
+          if (!isFinite(target) || target === 0) return;
+          var start = performance.now();
+          var dur = 760;
+          function tick(now) {
+            var p = Math.min(1, (now - start) / dur);
+            var eased = 1 - Math.pow(1 - p, 3);
+            var val = (target * eased).toFixed(dec).replace(".", ",");
+            el.textContent = prefix + val + suffix;
+            if (p < 1) {
+              requestAnimationFrame(tick);
+            } else {
+              el.textContent = orig;
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
       function replayCurrent() {
         if (slides[index] && slides[index].id === "heroSlide") {
           stopHeroSound();
@@ -4031,6 +4210,7 @@
         slides[index].classList.remove("is-active");
         void slides[index].offsetWidth;
         slides[index].classList.add("is-active");
+        animateBigNums(slides[index]);
         if (slides[index] && slides[index].id === "heroSlide") {
           maybePlayHeroSound();
         }
@@ -4040,11 +4220,22 @@
         if (slides[index] && slides[index].id === "heroSlide" && targetIndex !== index) {
           stopHeroSound();
         }
-        slides[index].classList.remove("is-active");
+        var goingBack = targetIndex < index;
+        var outgoing = slides[index];
+        var incoming = slides[targetIndex];
+
+        outgoing.classList.remove("is-active", "is-prev", "is-next");
+        outgoing.classList.add(goingBack ? "is-next" : "is-prev");
+
+        incoming.classList.remove("is-prev", "is-next");
+        incoming.classList.add(goingBack ? "is-prev" : "is-next");
+        void incoming.offsetWidth;
+        incoming.classList.remove("is-prev", "is-next");
+        incoming.classList.add("is-active");
+
         index = targetIndex;
-        void slides[index].offsetWidth;
-        slides[index].classList.add("is-active");
-        if (slides[index] && slides[index].id === "heroSlide") {
+        animateBigNums(incoming);
+        if (incoming && incoming.id === "heroSlide") {
           maybePlayHeroSound();
         }
         updateHud();
