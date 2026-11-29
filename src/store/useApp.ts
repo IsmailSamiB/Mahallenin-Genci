@@ -1,15 +1,14 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { CATEGORY, ELDERS, MERCHANTS, YOUTHS, YOUTH_SHARE, pickupFor, seedRoutines, seedTasks } from "@/data/seed";
+import { CATEGORY, ELDERS, MERCHANTS, YOUTHS, youthPay, pickupFor, seedRoutines, seedTasks } from "@/data/seed";
 import type { Category, FeedItem, Routine, Task, Youth } from "@/data/types";
 import { trAcc, trGen } from "@/lib/utils";
 import { canTake } from "@/lib/trust";
 
-const KEY = "mahallenin-genci-v3"; // v3: kimlik + selfie, güven seviyeleri
+const KEY = "mahallenin-genci-v5"; // v5: tur payı ve yeni fiyatlar
 
 interface Wallet {
   cash: number;
-  points: number;
   couponIds: string[];
 }
 
@@ -34,7 +33,7 @@ interface State {
   wallets: Record<string, Wallet>;
   pool: { balance: number; served: number; donors: number };
   feed: FeedItem[];
-  subscription: "temel" | "aile" | "aile-plus";
+  subscription: "gorev" | "komsu" | "aile" | "goz"; // gorev: paketsiz, görev başı ödeme
   prefs: Prefs;
 
   setNeighborhood: (id: string) => void;
@@ -90,9 +89,9 @@ const initial = (verifiedDemo = false) => ({
   })),
   pinned: {} as Record<string, string>,
   wallets: {
-    "y-emre": { cash: 1240, points: 380, couponIds: ["c1"] },
-    "y-can": { cash: 860, points: 210, couponIds: [] },
-    "y-zeynep": { cash: 2110, points: 640, couponIds: ["c5"] },
+    "y-emre": { cash: 1240, couponIds: ["c1"] },
+    "y-can": { cash: 860, couponIds: [] },
+    "y-zeynep": { cash: 2110, couponIds: ["c5"] },
   } as Record<string, Wallet>,
   pool: { balance: 128, served: 2140, donors: 312 },
   feed: [] as FeedItem[],
@@ -149,7 +148,9 @@ export const useApp = create<State>()(
           if (!y || y.banned) return;
           set((s) => ({
             tasks: s.tasks.map((t) =>
-              taskIds.includes(t.id) && t.status === "open" && canTake(y, t.category) ? { ...t, status: "accepted", youthId, updatedAt: Date.now() } : t,
+              taskIds.includes(t.id) && t.status === "open" && canTake(y, t.category)
+                ? { ...t, status: "accepted", youthId, pay: youthPay(t.fee, taskIds.indexOf(t.id)), updatedAt: Date.now() }
+                : t,
             ),
           }));
           log(`${y?.name.split(" ")[0]} ${taskIds.length} işlik mahalle turunu kabul etti`, undefined, y?.neighborhoodId);
@@ -176,10 +177,10 @@ export const useApp = create<State>()(
         deliver: (taskId, photo) => {
           const t = get().tasks.find((x) => x.id === taskId);
           if (!t || !t.youthId) return;
-          const earn = Math.round(t.fee * YOUTH_SHARE);
+          const earn = t.pay ?? youthPay(t.fee);
           const receipt = t.category === "ilac" ? 42.5 : t.category === "pazar" ? 186 : undefined;
           set((s) => {
-            const w = s.wallets[t.youthId!] ?? { cash: 0, points: 0, couponIds: [] };
+            const w = s.wallets[t.youthId!] ?? { cash: 0, couponIds: [] };
             const bonus = s.wallets[t.youthId!]?.couponIds.includes("c2") ? [] : ["c2"];
             return {
               tasks: s.tasks.map((x) =>
@@ -187,7 +188,7 @@ export const useApp = create<State>()(
                   ? { ...x, status: "delivered", photo, receiptTotal: receipt, piiCleared: true, detail: "— KVKK: teslimatta silindi —", updatedAt: Date.now() }
                   : x,
               ),
-              wallets: { ...s.wallets, [t.youthId!]: { cash: w.cash + earn, points: w.points + 20, couponIds: [...w.couponIds, ...bonus] } },
+              wallets: { ...s.wallets, [t.youthId!]: { cash: w.cash + earn, couponIds: [...w.couponIds, ...bonus] } },
               pool: t.funding === "askida" ? { ...s.pool, balance: Math.max(0, s.pool.balance - 1), served: s.pool.served + 1 } : s.pool,
               youths: s.youths.map((y) => (y.id === t.youthId ? { ...y, completed: y.completed + 1 } : y)),
             };

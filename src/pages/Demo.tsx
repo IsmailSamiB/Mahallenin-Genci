@@ -33,7 +33,7 @@ const STEPS: Step[] = [
   { title: ({ youth }) => `${youth} kapıda teslim ediyor`, sub: () => "Fotoğraf çekilir; açık adres ve reçete gencin ekranından anında silinir.", active: 1, act: "deliver", beam: { from: 1, to: [0, 2] }, youthTab: "tur" },
   { title: ({ family }) => `${family} fişi görüyor`, sub: () => "Eczane fişi yazar kasadan çıkar gibi düşer. Ödeme sanal kartla, nakit yok.", active: 2, youthTab: "tur", fis: true },
   { title: ({ elder }) => `${elder} için iş tamam`, sub: () => "Adres ve reçete gencin telefonundan silindi; yaşlıya da bildirildi.", active: 0, youthTab: "tur", fis: true },
-  { title: ({ youth }) => `${youth} kazandı`, sub: () => "Kazancı ve burs puanı anında hesabına işlendi.", active: 1, youthTab: "ana", fis: true },
+  { title: ({ youth }) => `${youth} kazandı`, sub: () => "Kazancı teslimattan hemen sonra hesabına geçti.", active: 1, youthTab: "ana", fis: true },
   { title: () => "Herkes kazanır", sub: () => "Yaşlı yalnız değil, genç kazanıyor, aile içi rahat, esnaf görünür.", active: null, youthTab: "ana", fis: true },
 ];
 

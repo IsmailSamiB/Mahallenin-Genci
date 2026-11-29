@@ -76,6 +76,7 @@ export interface Task {
   photo?: string; // dataURL
   receiptTotal?: number;
   piiCleared?: boolean;
+  pay?: number; // tur kabul edilince gencin bu işten alacağı tutar
   faceOk?: boolean; // yaşlı kapıda "gelen kişi bu" dedi
 }
 

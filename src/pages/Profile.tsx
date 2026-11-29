@@ -99,7 +99,6 @@ const FAMILY_NOTIFY = [
 const YOUTH_NOTIFY = [
   { key: "genc.gorev", label: "Yakında yeni görev", sub: "Yarıçapındaki yeni talepler" },
   { key: "genc.kupon", label: "Kupon ve ödüller", sub: "Destekçi esnaftan yeni kupon" },
-  { key: "genc.burs", label: "Burs puanı", sub: "Hedefe yaklaşınca haber ver" },
 ];
 
 function Head({ name, sub, tone, photo, onPhoto }: { name: string; sub: string; tone: string; photo?: string; onPhoto?: () => void }) {
@@ -268,7 +267,6 @@ export function YouthProfile() {
   const nbId = useApp((s) => s.neighborhoodId);
   const me = useApp((s) => s.youths.find((y) => y.neighborhoodId === nbId))!;
   const setYouthSchool = useApp((s) => s.setYouthSchool);
-  const wallet = useApp((s) => s.wallets[me.id]);
   const nb = NEIGHBORHOODS.find((n) => n.id === me.neighborhoodId)!;
   const [eduOpen, setEduOpen] = useState(false);
   const [edu, setEdu] = useState(() => parseEducation(me.school));
@@ -322,7 +320,7 @@ export function YouthProfile() {
       <AppBar title="Profil" />
       <Head name={me.name} sub={`${me.age} yaşında · ${nb.name}, ${nb.district}`} tone="bg-accent-soft text-accent-ink" photo={facePhoto(me)} onPhoto={() => setPhotoOpen(true)} />
       <PhotoSheet me={me} open={photoOpen} onOpenChange={setPhotoOpen} />
-      <div className="mx-4 mt-4 grid grid-cols-3 divide-x divide-line rounded-2xl bg-surface py-3 text-center border border-line">
+      <div className="mx-4 mt-4 grid grid-cols-2 divide-x divide-line rounded-2xl bg-surface py-3 text-center border border-line">
         <div>
           <p className="flex items-center justify-center gap-1 text-lg font-bold">
             <Star className="size-4 fill-accent text-accent" /> {me.rating}
@@ -332,10 +330,6 @@ export function YouthProfile() {
         <div>
           <p className="text-lg font-bold">{me.completed}</p>
           <p className="text-xs text-muted">Görev</p>
-        </div>
-        <div>
-          <p className="text-lg font-bold">{wallet?.points ?? 0}</p>
-          <p className="text-xs text-muted">Burs puanı</p>
         </div>
       </div>
       <div className="mt-5 grid gap-5 px-4">
