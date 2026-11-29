@@ -26,7 +26,7 @@ const DONATION_OPTIONS = [
   {
     tasks: 1,
     label: "1 görev",
-    price: "₺100",
+    price: "₺200",
     tag: "Bireysel",
     tone: "neutral" as const,
     variant: "outline" as const,
@@ -34,15 +34,15 @@ const DONATION_OPTIONS = [
   {
     tasks: 5,
     label: "5 görev",
-    price: "₺450",
-    tag: "%10 avantajlı",
+    price: "₺950",
+    tag: "%5 avantajlı",
     tone: "orange" as const,
     variant: "primary" as const,
   },
   {
     tasks: 20,
     label: "20 görev",
-    price: "₺1.600",
+    price: "₺3.900",
     tag: "Kurumsal",
     tone: "sky" as const,
     variant: "tint" as const,
@@ -74,8 +74,8 @@ const HOW_IT_WORKS = [
 ];
 
 const CSR_PACKS = [
-  { tasks: 50, title: "Mahalle Başlangıç · 50 görev", price: "₺4.000" },
-  { tasks: 250, title: "İlçe Dayanışma · 250 görev", price: "₺18.500" },
+  { tasks: 50, title: "Mahalle Başlangıç · 50 görev", price: "₺10.000" },
+  { tasks: 250, title: "İlçe Dayanışma · 250 görev", price: "₺47.500" },
 ];
 
 export default function Pool() {

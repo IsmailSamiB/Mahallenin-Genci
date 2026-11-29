@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowLeft, BadgeCheck, Camera, ChevronRight, Coffee, CreditCard, Footprints, GraduationCap, HandHeart, House, Loader2, Lock, MapPin, QrCode as QrIcon, Route, ShieldCheck, Star, Store, Wallet, X, Apple, Croissant, IdCard, Nfc, ScanFace, Ban } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Camera, ChevronRight, Coffee, CreditCard, Footprints, House, Loader2, Lock, MapPin, QrCode as QrIcon, Route, ShieldCheck, Star, Store, Wallet, X, Apple, Croissant, IdCard, Nfc, ScanFace, Ban } from "lucide-react";
 import { Map, type Pin } from "@/components/Map";
 import { QrCode } from "@/components/QrCode";
 import { Button } from "@/components/ui/button";
@@ -10,13 +10,13 @@ import { ConfirmSheet } from "@/components/ui/confirm";
 import { Sheet } from "@/components/ui/dialog";
 import { CatIcon } from "@/components/category";
 import { Plate } from "@/components/Plate";
-import { CATEGORY, COUPONS, ELDERS, MERCHANTS, NEIGHBORHOODS, SCHOLARSHIP_GOAL, YOUTH_SHARE } from "@/data/seed";
+import { CATEGORY, COUPONS, ELDERS, MERCHANTS, NEIGHBORHOODS, youthPay } from "@/data/seed";
 import type { Coupon, LatLng, Task, Youth } from "@/data/types";
 import { useApp } from "@/store/useApp";
 import { cn, distKm, prefersReducedMotion, rememberCount, samplePhoto, shrinkImage, tl, useCountUp } from "@/lib/utils";
 import { orderTour } from "@/lib/route";
 import { areaNames, areaRings } from "@/data/areas";
-import { CATEGORY_TIER, TIERS, canTake, facePhoto, isVerified, sampleIdCard, tierOf } from "@/lib/trust";
+import { CATEGORY_TIER, TIERS, canTake, facePhoto, isVerified, nextStep, sampleIdCard, tierOf } from "@/lib/trust";
 
 type Tab = "ana" | "gorev" | "tur" | "cuzdan";
 
@@ -32,9 +32,7 @@ export default function YouthApp() {
   const myWallet = useApp((s) => s.wallets[me.id]);
   if (myWallet) {
     rememberCount(`home-cash-${me.id}`, myWallet.cash);
-    rememberCount(`home-pts-${me.id}`, myWallet.points);
     rememberCount(`wallet-cash-${me.id}`, myWallet.cash);
-    rememberCount(`wallet-pts-${me.id}`, myWallet.points);
   }
   const mine = tasks.filter((t) => t.youthId === me.id && (t.status === "accepted" || t.status === "picked"));
   const paramTab = params.get("tab");
@@ -352,7 +350,7 @@ function Jobs({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour
   const setRadius = useApp((s) => s.setRadius);
   const { km, inside, outside, locked } = nearby(tasks, me);
   const tour = orderTour(inside.slice(0, 4), me.coords);
-  const earn = tour.reduce((n, t) => n + Math.round(t.fee * YOUTH_SHARE), 0);
+  const earn = tour.reduce((n, t, i) => n + youthPay(t.fee, i), 0);
   const minutes = tour.reduce((n, t) => n + CATEGORY[t.category].minutes, 0) - Math.max(0, tour.length - 1) * 5;
   const names = areaNames(me.neighborhoodId);
   const bigger = RADII.find((r) => r > km);
@@ -385,7 +383,7 @@ function Jobs({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour
             ))}
           </List>
           <p className="mt-3 text-[14px] text-muted">
-            Yaklaşık {minutes} dakika yürüyüş, {tour.length * 20} burs puanı. Açık adres ve reçete turu kabul edince görünür.
+            Yaklaşık {minutes} dakika yürüyüş. Açık adres ve reçete turu kabul edince görünür.
           </p>
           {hasActive ? (
             <p className="mt-4 rounded-2xl bg-sunken px-4 py-3 text-center text-[14px] text-muted">Aktif turun bitince yeni tur alabilirsin.</p>
@@ -453,9 +451,8 @@ function Ring({ value, max }: { value: number; max: number }) {
 }
 
 function Home({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour: () => void }) {
-  const wallet = useApp((s) => s.wallets[me.id]) ?? { cash: 0, points: 0, couponIds: [] };
+  const wallet = useApp((s) => s.wallets[me.id]) ?? { cash: 0, couponIds: [] };
   const animCash = useCountUp(wallet.cash, 1400, `home-cash-${me.id}`);
-  const animPoints = useCountUp(wallet.points, 1400, `home-pts-${me.id}`);
   const [qr, setQr] = useState(false);
   const week = me.completed === 0 ? 0 : ((me.completed - 1) % 8) + 1;
   const stamp = me.completed % 3;
@@ -465,9 +462,16 @@ function Home({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour
   const offerText = promo ? promo.offer.charAt(0).toLocaleLowerCase("tr-TR") + promo.offer.slice(1) : "bir ikram";
   const first = me.name.split(" ")[0];
   const news = [
-    { tone: "bg-[#fbe3de] text-[#93301f]", icon: HandHeart, title: "Refakat haftası", text: "Refakat görevlerinde +10 burs puanı" },
     { tone: "bg-[#ddf0e4] text-[#145a36]", icon: Store, title: "Yeni destekçi esnaf", text: promo ? `${promo.name}: ${promo.offer}` : "Mahalle esnafından gençlere özel ikramlar" },
-    { tone: "bg-[#fbeccb] text-[#744a05]", icon: GraduationCap, title: "Burs puanı", text: `${SCHOLARSHIP_GOAL.toLocaleString("tr-TR")} puanda sosyal sorumluluk belgesi` },
+    (() => {
+      const next = nextStep(me);
+      return {
+        tone: "bg-[#fbeccb] text-[#744a05]",
+        icon: ShieldCheck,
+        title: next ? `Sıradaki seviye: ${next.tier.name}` : "En üst seviyedesin",
+        text: next ? `Kalan: ${next.left.join(", ")}` : "Evin Torunu olarak ev içi görevleri de alabilirsin",
+      };
+    })(),
   ];
   return (
     <main className="rise pb-6">
@@ -495,8 +499,8 @@ function Home({ me, hasActive, goTour }: { me: Youth; hasActive: boolean; goTour
               <p className="text-[26px] font-bold leading-tight">{tl(animCash)}</p>
             </div>
             <div>
-              <p className="text-[13px] text-white/80">Burs puanı</p>
-              <p className="text-[26px] font-bold leading-tight">{animPoints}</p>
+              <p className="text-[13px] text-white/80">Tamamlanan görev</p>
+              <p className="text-[26px] font-bold leading-tight">{me.completed}</p>
             </div>
           </div>
         </div>
@@ -568,7 +572,7 @@ function JobRow({ t, i, from }: { t: Task; i: number; from: LatLng }) {
         </p>
       </div>
       <div className="text-right">
-        <p className="font-semibold">{tl(Math.round(t.fee * YOUTH_SHARE))}</p>
+        <p className="font-semibold">{tl(youthPay(t.fee, i - 1))}</p>
       </div>
     </div>
   );
@@ -612,7 +616,7 @@ function Tour({ me, mine, goJobs }: { me: Youth; mine: Task[]; goJobs: () => voi
         <div className="rise">
           <div className="flex items-baseline justify-between px-1">
             <h1 className="text-[22px] font-bold tracking-tight">Turun · {mine.length} durak</h1>
-            <span className="text-sm font-semibold text-primary">{tl(mine.reduce((n, t) => n + Math.round(t.fee * YOUTH_SHARE), 0))}</span>
+            <span className="text-sm font-semibold text-primary">{tl(mine.reduce((n, t) => n + (t.pay ?? youthPay(t.fee)), 0))}</span>
           </div>
           <ol className="mt-3 grid gap-3">
             {ordered.map((t, i) => {
@@ -699,14 +703,14 @@ function Deliver({ task, onDone }: { task: Task; onDone: () => void }) {
     if (!photo || wiping) return;
     if (prefersReducedMotion()) {
       deliver(task.id, photo);
-      toast.success(`+${tl(Math.round(task.fee * YOUTH_SHARE))} kazandın`, { description: "Adres ve reçete bilgisi telefonundan silindi (KVKK)." });
+      toast.success(`+${tl(task.pay ?? youthPay(task.fee))} kazandın`, { description: "Adres ve reçete bilgisi telefonundan silindi (KVKK)." });
       onDone();
       return;
     }
     setWiping(true);
     window.setTimeout(() => {
       deliver(task.id, photo);
-      toast.success(`+${tl(Math.round(task.fee * YOUTH_SHARE))} kazandın`, { description: "Adres ve reçete bilgisi telefonundan silindi (KVKK)." });
+      toast.success(`+${tl(task.pay ?? youthPay(task.fee))} kazandın`, { description: "Adres ve reçete bilgisi telefonundan silindi (KVKK)." });
       onDone();
     }, 520);
   };
@@ -763,9 +767,8 @@ function Deliver({ task, onDone }: { task: Task; onDone: () => void }) {
 
 /* ---------------- Cüzdan ---------------- */
 function WalletView({ me }: { me: Youth }) {
-  const wallet = useApp((s) => s.wallets[me.id]) ?? { cash: 0, points: 0, couponIds: [] };
+  const wallet = useApp((s) => s.wallets[me.id]) ?? { cash: 0, couponIds: [] };
   const animCash = useCountUp(wallet.cash, 460, `wallet-cash-${me.id}`);
-  const animPoints = useCountUp(wallet.points, 460, `wallet-pts-${me.id}`);
   const shops = MERCHANTS.filter((m) => m.neighborhoodId === me.neighborhoodId && m.offer);
   const coupons = COUPONS.filter((c) => wallet.couponIds.includes(c.id));
   const [month] = useState(() => new Intl.DateTimeFormat("tr-TR", { month: "long" }).format(new Date()));
@@ -777,7 +780,6 @@ function WalletView({ me }: { me: Youth }) {
   weeks.push(Math.max(0, animCash - weeks.reduce((a, b) => a + b, 0)));
   const peak = Math.max(...weeks, 1);
   const [statsOpen, setStatsOpen] = useState(false);
-  const toGoal = Math.max(0, SCHOLARSHIP_GOAL - wallet.points);
   return (
     <main className="rise px-5 pt-5">
       <div className="flex items-center justify-between">
@@ -818,17 +820,6 @@ function WalletView({ me }: { me: Youth }) {
         </div>
       </section>
 
-      <section className="mt-2.5 rounded-2xl bg-[#fbeccb] px-4 py-3 text-[#4a2f03]">
-        <div className="flex items-center gap-3">
-          <GraduationCap className="size-5 shrink-0" />
-          <p className="flex-1 text-[14px] font-medium">Burs puanı</p>
-          <p className="text-[18px] font-bold">{animPoints}</p>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/70">
-          <div className="h-full rounded-full bg-[#b07a12] transition-[width] duration-500 ease-out" style={{ width: `${Math.min(100, (animPoints / SCHOLARSHIP_GOAL) * 100)}%` }} />
-        </div>
-        <p className="mt-1.5 text-[12px]">{toGoal > 0 ? `Sosyal sorumluluk belgesine ${toGoal} puan kaldı` : "Sosyal sorumluluk belgen hazır"}</p>
-      </section>
 
       <div className="mt-2.5 grid grid-cols-2 gap-2.5">
         <div className="flex items-center gap-2.5 rounded-2xl bg-[#ddf0e4] px-3.5 py-3 text-[#145a36]">

@@ -712,9 +712,10 @@ function Plan({ elderId }: { elderId: string }) {
   const [ask, setAsk] = useState<{ n: number; price: string } | null>(null);
   const [coupon, setCoupon] = useState<Coupon | null>(null);
   const plans = [
-    { id: "temel" as const, name: "Temel", price: "Ücretsiz", desc: "Görev başı ödeme, %15 hizmet bedeli" },
-    { id: "aile" as const, name: "Aile Bakım", price: "₺249/ay", desc: "4 rutin görev, canlı takip, sabit genç" },
-    { id: "aile-plus" as const, name: "Aile+", price: "₺449/ay", desc: "Sınırsız rutin, haftalık refakat, öncelik" },
+    { id: "gorev" as const, name: "Paketsiz", price: "₺150–300/görev", desc: "Görev başı ödeme, büyük kısmı gence", tag: "" },
+    { id: "komsu" as const, name: "Komşu", price: "₺550/ay", desc: "3 görev dahil, canlı takip, fiş ve fotoğraf", tag: "" },
+    { id: "aile" as const, name: "Aile Bakım", price: "₺900/ay", desc: "5 görev dahil, canlı takip, sabit genç, fazla görevde %10 indirim", tag: "En çok seçilen" },
+    { id: "goz" as const, name: "Gözün Arkada Kalmasın", price: "₺1.400/ay", desc: "8 görev dahil (1’i refakat olabilir), sabit genç, öncelikli eşleşme, haftalık aile özeti", tag: "" },
   ];
   return (
     <>
@@ -727,10 +728,13 @@ function Plan({ elderId }: { elderId: string }) {
                 {sub === p.id && <Check className="size-3.5" strokeWidth={3} />}
               </span>
               <div className="flex-1">
-                <p className="font-semibold">{p.name}</p>
+                <p className="font-semibold">
+                  {p.name}
+                  {p.tag && <span className="ml-2 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-dark">{p.tag}</span>}
+                </p>
                 <p className="text-[13px] text-muted">{p.desc}</p>
               </div>
-              <span className="font-semibold">{p.price}</span>
+              <span className="shrink-0 text-right font-semibold">{p.price}</span>
             </button>
           ))}
         </List>
@@ -746,11 +750,11 @@ function Plan({ elderId }: { elderId: string }) {
           <Link to="/havuz" className="font-semibold text-accent-ink underline underline-offset-2">Nasıl çalışır?</Link>
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button variant="accent" onClick={() => setAsk({ n: 1, price: "₺100" })}>
-            1 görev · ₺100
+          <Button variant="accent" onClick={() => setAsk({ n: 1, price: "₺200" })}>
+            1 görev · ₺200
           </Button>
-          <Button variant="outline" onClick={() => setAsk({ n: 5, price: "₺450" })}>
-            5 görev · ₺450
+          <Button variant="outline" onClick={() => setAsk({ n: 5, price: "₺950" })}>
+            5 görev · ₺950
           </Button>
         </div>
       </div>

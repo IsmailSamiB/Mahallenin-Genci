@@ -1,15 +1,17 @@
 import type { Category, Coupon, Elder, Merchant, Neighborhood, Routine, Task, Youth } from "./types";
 
 export const CATEGORY: Record<Category, { label: string; short: string; fee: number; minutes: number; needsPickup: boolean }> = {
-  ilac: { label: "Eczaneden ilaç", short: "İlaç", fee: 90, minutes: 15, needsPickup: true },
-  pazar: { label: "Semt pazarı / manav", short: "Pazar", fee: 120, minutes: 25, needsPickup: true },
-  poset: { label: "Ağır poşet ve kargo", short: "Poşet", fee: 70, minutes: 15, needsPickup: true },
-  dijital: { label: "Telefon ve e-Devlet yardımı", short: "Dijital", fee: 100, minutes: 20, needsPickup: false },
-  refakat: { label: "Refakat ve kısa yürüyüş", short: "Refakat", fee: 150, minutes: 45, needsPickup: false },
+  ilac: { label: "Eczaneden ilaç", short: "İlaç", fee: 175, minutes: 15, needsPickup: true },
+  pazar: { label: "Semt pazarı / manav", short: "Pazar", fee: 225, minutes: 25, needsPickup: true },
+  poset: { label: "Ağır poşet ve kargo", short: "Poşet", fee: 150, minutes: 15, needsPickup: true },
+  dijital: { label: "Telefon ve e-Devlet yardımı", short: "Dijital", fee: 200, minutes: 20, needsPickup: false },
+  refakat: { label: "Refakat ve kısa yürüyüş", short: "Refakat", fee: 300, minutes: 45, needsPickup: false },
 };
 
-export const YOUTH_SHARE = 0.85;
-export const SCHOLARSHIP_GOAL = 1000;
+export const YOUTH_SHARE = 0.85; // turun ilk işi (ve tek başına iş)
+export const TOUR_SHARE = 0.7; // aynı turdaki ek işler: genç zaten yolda
+/** Gencin bir işten alacağı tutar; index = turdaki sırası (0'dan) */
+export const youthPay = (fee: number, index = 0) => Math.round(fee * (index === 0 ? YOUTH_SHARE : TOUR_SHARE));
 
 export const NEIGHBORHOODS: Neighborhood[] = [
   { id: "moda", name: "Caferağa · Moda", district: "Kadıköy", loc: "Caferağa'da", campus: "Marmara Üni. Göztepe yurtları", center: [40.9848, 29.0268] },
@@ -75,17 +77,17 @@ const code = () => String(1000 + Math.floor(Math.random() * 9000));
 
 export function seedTasks(): Task[] {
   return [
-    { id: "t-necla", elderId: "e-necla", neighborhoodId: "moda", category: "pazar", title: "Manavdan sebze", detail: "1 kg domates, 2 demet maydanoz, 1 kg portakal", status: "open", funding: "aile", fee: 120, pickupId: "m-manav", doorCode: code(), createdAt: now - 1000 * 60 * 22, updatedAt: now - 1000 * 60 * 22 },
-    { id: "t-riza", elderId: "e-riza", neighborhoodId: "moda", category: "dijital", title: "Görüntülü arama kurulumu", detail: "Torunlarla WhatsApp görüntülü arama, yazıları büyütme", status: "open", funding: "askida", fee: 100, doorCode: code(), createdAt: now - 1000 * 60 * 9, updatedAt: now - 1000 * 60 * 9 },
-    { id: "t-sevim", elderId: "e-sevim", neighborhoodId: "etiler", category: "poset", title: "Market poşeti taşıma", detail: "2 büyük market poşeti, 3. kat", status: "open", funding: "askida", fee: 70, pickupId: "m-nisp", doorCode: code(), createdAt: now - 1000 * 60 * 14, updatedAt: now - 1000 * 60 * 14 },
-    { id: "t-mehmet", elderId: "e-mehmet", neighborhoodId: "davutpasa", category: "pazar", title: "Salı pazarı alışverişi", detail: "Pazar listesi: patates, soğan, yumurta (30'lu)", status: "open", funding: "aile", fee: 120, pickupId: "m-dpazar", doorCode: code(), createdAt: now - 1000 * 60 * 31, updatedAt: now - 1000 * 60 * 31 },
-    { id: "t-gulsen", elderId: "e-gulsen", neighborhoodId: "moda", category: "ilac", title: "Eczaneden reçeteli ilaç", detail: "Reçete no: 8K2PZ1 · Şeker ilacı, 2 kutu", status: "open", funding: "aile", fee: 90, pickupId: "m-nergis", doorCode: code(), createdAt: now - 1000 * 60 * 6, updatedAt: now - 1000 * 60 * 6 },
-    { id: "t-nuriye", elderId: "e-nuriye", neighborhoodId: "moda", category: "poset", title: "Salı pazarından ağır poşet", detail: "2 file patates ve soğan, 3. kat", status: "open", funding: "askida", fee: 70, pickupId: "m-manav", doorCode: code(), createdAt: now - 1000 * 60 * 18, updatedAt: now - 1000 * 60 * 18 },
-    { id: "t-kemal", elderId: "e-kemal", neighborhoodId: "moda", category: "refakat", title: "Kalamış'ta kısa yürüyüş", detail: "Sahilde 30 dk refakat, bastonla yürüyor", status: "open", funding: "aile", fee: 150, doorCode: code(), createdAt: now - 1000 * 60 * 40, updatedAt: now - 1000 * 60 * 40 },
-    { id: "t-orhan", elderId: "e-orhan", neighborhoodId: "etiler", category: "dijital", title: "e-Devlet şifre yenileme", detail: "PTT'den alınan şifre ile giriş, emekli maaşı dökümü", status: "open", funding: "aile", fee: 100, doorCode: code(), createdAt: now - 1000 * 60 * 12, updatedAt: now - 1000 * 60 * 12 },
-    { id: "t-leman", elderId: "e-leman", neighborhoodId: "etiler", category: "ilac", title: "Eczaneden reçeteli ilaç", detail: "Reçete no: 3M9QX4 · Göz damlası", status: "open", funding: "askida", fee: 90, pickupId: "m-lale", doorCode: code(), createdAt: now - 1000 * 60 * 25, updatedAt: now - 1000 * 60 * 25 },
-    { id: "t-hatice", elderId: "e-hatice", neighborhoodId: "davutpasa", category: "poset", title: "Kargo teslim alma", detail: "Kargo şubesinden 1 koli, 4. kat asansörsüz", status: "open", funding: "askida", fee: 70, pickupId: "m-dpazar", doorCode: code(), createdAt: now - 1000 * 60 * 9, updatedAt: now - 1000 * 60 * 9 },
-    { id: "t-ali", elderId: "e-ali", neighborhoodId: "davutpasa", category: "dijital", title: "Telefon ayarı", detail: "Zil sesini açma, rehbere aile numaralarını ekleme", status: "open", funding: "aile", fee: 100, doorCode: code(), createdAt: now - 1000 * 60 * 20, updatedAt: now - 1000 * 60 * 20 },
+    { id: "t-necla", elderId: "e-necla", neighborhoodId: "moda", category: "pazar", title: "Manavdan sebze", detail: "1 kg domates, 2 demet maydanoz, 1 kg portakal", status: "open", funding: "aile", fee: 225, pickupId: "m-manav", doorCode: code(), createdAt: now - 1000 * 60 * 22, updatedAt: now - 1000 * 60 * 22 },
+    { id: "t-riza", elderId: "e-riza", neighborhoodId: "moda", category: "dijital", title: "Görüntülü arama kurulumu", detail: "Torunlarla WhatsApp görüntülü arama, yazıları büyütme", status: "open", funding: "askida", fee: 200, doorCode: code(), createdAt: now - 1000 * 60 * 9, updatedAt: now - 1000 * 60 * 9 },
+    { id: "t-sevim", elderId: "e-sevim", neighborhoodId: "etiler", category: "poset", title: "Market poşeti taşıma", detail: "2 büyük market poşeti, 3. kat", status: "open", funding: "askida", fee: 150, pickupId: "m-nisp", doorCode: code(), createdAt: now - 1000 * 60 * 14, updatedAt: now - 1000 * 60 * 14 },
+    { id: "t-mehmet", elderId: "e-mehmet", neighborhoodId: "davutpasa", category: "pazar", title: "Salı pazarı alışverişi", detail: "Pazar listesi: patates, soğan, yumurta (30'lu)", status: "open", funding: "aile", fee: 225, pickupId: "m-dpazar", doorCode: code(), createdAt: now - 1000 * 60 * 31, updatedAt: now - 1000 * 60 * 31 },
+    { id: "t-gulsen", elderId: "e-gulsen", neighborhoodId: "moda", category: "ilac", title: "Eczaneden reçeteli ilaç", detail: "Reçete no: 8K2PZ1 · Şeker ilacı, 2 kutu", status: "open", funding: "aile", fee: 175, pickupId: "m-nergis", doorCode: code(), createdAt: now - 1000 * 60 * 6, updatedAt: now - 1000 * 60 * 6 },
+    { id: "t-nuriye", elderId: "e-nuriye", neighborhoodId: "moda", category: "poset", title: "Salı pazarından ağır poşet", detail: "2 file patates ve soğan, 3. kat", status: "open", funding: "askida", fee: 150, pickupId: "m-manav", doorCode: code(), createdAt: now - 1000 * 60 * 18, updatedAt: now - 1000 * 60 * 18 },
+    { id: "t-kemal", elderId: "e-kemal", neighborhoodId: "moda", category: "refakat", title: "Kalamış'ta kısa yürüyüş", detail: "Sahilde 30 dk refakat, bastonla yürüyor", status: "open", funding: "aile", fee: 300, doorCode: code(), createdAt: now - 1000 * 60 * 40, updatedAt: now - 1000 * 60 * 40 },
+    { id: "t-orhan", elderId: "e-orhan", neighborhoodId: "etiler", category: "dijital", title: "e-Devlet şifre yenileme", detail: "PTT'den alınan şifre ile giriş, emekli maaşı dökümü", status: "open", funding: "aile", fee: 200, doorCode: code(), createdAt: now - 1000 * 60 * 12, updatedAt: now - 1000 * 60 * 12 },
+    { id: "t-leman", elderId: "e-leman", neighborhoodId: "etiler", category: "ilac", title: "Eczaneden reçeteli ilaç", detail: "Reçete no: 3M9QX4 · Göz damlası", status: "open", funding: "askida", fee: 175, pickupId: "m-lale", doorCode: code(), createdAt: now - 1000 * 60 * 25, updatedAt: now - 1000 * 60 * 25 },
+    { id: "t-hatice", elderId: "e-hatice", neighborhoodId: "davutpasa", category: "poset", title: "Kargo teslim alma", detail: "Kargo şubesinden 1 koli, 4. kat asansörsüz", status: "open", funding: "askida", fee: 150, pickupId: "m-dpazar", doorCode: code(), createdAt: now - 1000 * 60 * 9, updatedAt: now - 1000 * 60 * 9 },
+    { id: "t-ali", elderId: "e-ali", neighborhoodId: "davutpasa", category: "dijital", title: "Telefon ayarı", detail: "Zil sesini açma, rehbere aile numaralarını ekleme", status: "open", funding: "aile", fee: 200, doorCode: code(), createdAt: now - 1000 * 60 * 20, updatedAt: now - 1000 * 60 * 20 },
   ];
 }
 

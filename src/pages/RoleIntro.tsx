@@ -14,8 +14,8 @@ const COPY = {
     lead: "Ders arasında, yürüme mesafesinde komşularına yardım et.",
     points: [
       "Aynı mahalledeki 3-4 iş tek rotada birleşir, bir saatte birkaç işi bitirirsin.",
-      "Her görevde nakit kazanç, mahalle esnafından kupon ve burs puanı.",
-      "e-Devlet ile yerleşim yeri ve adli sicil doğrulaması, sonra hemen başla.",
+      "Her görevde kazanç ve mahalle esnafından kupon.",
+      "Kimlik, selfie ve e-Devlet doğrulaması, sonra hemen başla.",
       "Nakit taşımazsın; alışveriş tek kullanımlık sanal kartla ödenir.",
     ],
     ask: "Hangi mahallede yaşıyorsun?",
