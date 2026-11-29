@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>Mahallenin Genci · 30 sn tanıtım</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: Archivo, Arial, sans-serif; color: #1B1D22; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #F6F5F1; overflow: hidden; transform-origin: 0 0; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .cap { position: absolute; font-family: Lora, Georgia, serif; font-weight: 700; font-size: 92px; line-height: 1.1; letter-spacing: -1.5px; }
+  .cap em { font-style: normal; color: #1F7A4D; }
+  .cap.c { left: 0; right: 0; text-align: center; }
+  .cap.l { left: 140px; width: 900px; top: 380px; }
+  .eyebrow { position: absolute; left: 140px; top: 320px; font-size: 30px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: #B84A18; }
+  .art { position: absolute; }
+  .art svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* telefon çerçevesi */
+  .phone { position: absolute; left: 1200px; top: 90px; width: 440px; height: 900px; border-radius: 64px; background: #1B1D22; padding: 14px; box-shadow: 0 50px 90px -30px rgb(27 29 34 / .45); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 52px; overflow: hidden; background: #F6F5F1; }
+  .abs { position: absolute; }
+  .card { position: absolute; left: 24px; right: 24px; background: #fff; border: 2px solid #DEDAD0; border-radius: 28px; }
+  .pill { border-radius: 999px; font-weight: 700; }
+  .btn { position: absolute; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 22px; font-weight: 700; font-size: 26px; }
+  .green { background: #1F7A4D; color: #fff; }
+  .soft { background: #E2F1E7; color: #165C3A; }
+  .mic { position: absolute; left: 96px; top: 190px; width: 220px; height: 220px; border-radius: 50%; background: #1F7A4D; display: grid; place-items: center; }
+  .ring { position: absolute; left: 96px; top: 190px; width: 220px; height: 220px; border-radius: 50%; border: 6px solid #1F7A4D; }
+  .bar { position: absolute; width: 14px; border-radius: 7px; background: #1F7A4D; }
+  .receipt { position: absolute; left: 46px; width: 320px; background: #fff; padding: 30px 28px; font-family: 'Courier New', monospace; font-size: 22px; line-height: 1.9; box-shadow: 0 14px 30px -12px rgb(27 29 34 / .35); }
+  .row { display: flex; justify-content: space-between; gap: 12px; }
+  .hr { border-top: 2px dashed #1B1D22; opacity: .35; margin: 10px 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · Sorun -->
+  <section class="scene" data-from="0" data-to="4">
+    <p class="cap c" id="s1cap" style="top:110px">Ayşe Hanım’ın ilacı <em style="color:#B84A18">bitti.</em></p>
+    <div class="art" id="s1art" style="left:310px; top:300px; width:1300px"><svg viewBox="0 0 260 152" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="sky-a">
+            <rect x="0" y="0" width="260" height="140" />
+          </clipPath>
+        </defs>
+
+        <!-- Arka plan: Güneş ve yükselen mahalle evleri -->
+        <g clip-path="url(#sky-a)">
+          <g class="sp-sun">
+            <circle cx="222" cy="30" r="24" fill="#FCE4D2" opacity="0.6" />
+            <circle cx="222" cy="30" r="12.5" fill="#FAD8BE" />
+          </g>
+
+          <!-- 1. Sol apartman silüeti -->
+          <g class="sp-h sp-h1" opacity="0.9">
+            <rect x="18" y="54" width="58" height="86" rx="2" fill="#EAE5DA" stroke="#1B1D22" stroke-width="1.35" />
+            <rect x="14" y="50" width="66" height="4.2" rx="1.5" fill="#D5CEC0" stroke="#1B1D22" stroke-width="1.3" />
+            <rect x="26" y="65" width="15" height="18" rx="1.5" fill="#D8D2C5" stroke="#1B1D22" stroke-width="1.2" />
+            <rect class="sp-win sp-w1" x="26.7" y="65.7" width="13.6" height="16.6" rx="1" fill="#FFD27A" />
+            <line x1="33.5" y1="65" x2="33.5" y2="83" stroke="#1B1D22" stroke-width="0.95" />
+            <rect x="51" y="65" width="15" height="18" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.2" />
+            <line x1="58.5" y1="65" x2="58.5" y2="83" stroke="#1B1D22" stroke-width="0.95" />
+            <rect x="26" y="92" width="15" height="18" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.2" />
+            <rect x="51" y="92" width="15" height="18" rx="1.5" fill="#D8D2C5" stroke="#1B1D22" stroke-width="1.2" />
+            <rect class="sp-win sp-w2" x="51.7" y="92.7" width="13.6" height="16.6" rx="1" fill="#FFD27A" />
+          </g>
+
+          <!-- 2. Orta alçak avlu evi (karakter başlarının arkasını ferah bırakır) -->
+          <g class="sp-h sp-h2" opacity="0.88">
+            <path d="M84 140 V82 L117 60 L150 82 V140 Z" fill="#F1ECE2" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+            <path d="M80 84.5 L117 58.5 L154 84.5" fill="none" stroke="#1B1D22" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="112" y="86" width="15" height="16" rx="1.5" fill="#D8D2C5" stroke="#1B1D22" stroke-width="1.15" />
+            <rect class="sp-win sp-w2" x="112.6" y="86.6" width="13.8" height="14.8" rx="1" fill="#FFD27A" />
+          </g>
+
+          <!-- 3. Sağ ev: Yaşlı komşunun kapısı önündeki cumbalı ev -->
+          <g class="sp-h sp-h3" opacity="0.94">
+            <path d="M158 140 V64 L200 36 L242 64 V140 Z" fill="#EFE2D3" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M153 67 L200 34 L247 67" fill="none" stroke="#1B1D22" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="192" y="48" width="16" height="11" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.2" />
+            <rect x="195" y="70" width="15" height="20" rx="1.5" fill="#D8D2C5" stroke="#1B1D22" stroke-width="1.2" />
+            <rect class="sp-win sp-w3" x="195.6" y="70.6" width="13.8" height="18.8" rx="1" fill="#FFD27A" />
+            <rect x="216" y="70" width="15" height="20" rx="1.5" fill="#D8D2C5" stroke="#1B1D22" stroke-width="1.2" />
+            <rect class="sp-win sp-w3" x="216.6" y="70.6" width="13.8" height="18.8" rx="1" fill="#FFD27A" />
+            <!-- Yaşlı kadının tam arkasındaki ev kapısı -->
+            <rect x="166" y="103" width="24" height="37" rx="2" fill="#8B5A3C" stroke="#1B1D22" stroke-width="1.4" />
+            <rect x="170.5" y="108" width="15" height="11" rx="1" fill="#FFF6DF" stroke="#1B1D22" stroke-width="1.1" />
+            <circle cx="185.5" cy="123" r="1.3" fill="#FAF5EE" />
+          </g>
+        </g>
+
+        <!-- Karakter ayak gölgeleri -->
+        <ellipse class="sp-elder-enter" cx="161" cy="140.5" rx="16" ry="2.4" fill="#1B1D22" opacity="0.12" />
+        <ellipse class="sp-youth-shadow" cx="106" cy="140.5" rx="18" ry="2.6" fill="#1B1D22" opacity="0.13" />
+
+        <!-- SAĞDAKİ YAŞLI KADIN (StreetArt.tsx mg-elder yolları, kapı önünde sola dönük) -->
+        <g class="sp-elder-enter">
+          <g transform="translate(348, -38) scale(-1, 1)">
+            <path d="M180 168 L179 175 H187 C187 172.5 184.5 171 182 170.5 L182.5 168 Z" fill="#2A2E35" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M189 168 L188.5 175 H197 C197 172.5 194.5 171 191.5 170.5 L191.5 168 Z" fill="#1B1D22" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+
+            <path d="M176 140 C175 151 173.5 161 173 170 H198 C197.5 160 196 150 194 140 Z" fill="#3E5060" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+            <path d="M181 146 L179.5 169 M188 146 L188.5 169" stroke="#1B1D22" stroke-width="1" opacity="0.45" stroke-linecap="round" />
+
+            <g class="sp-elder-head">
+              <path d="M183 108 C188.5 108 192.5 111.2 193 115.2 L194.8 117.6 C195.2 118.2 194.6 118.8 193.6 119 C193.5 121.6 191.6 123.4 188.6 123.6 L187.5 127.5 H181.5 L181.8 122.5 C179.2 120.8 178.5 117.2 179.5 113.5 C180.2 110.2 181.5 108 183 108 Z" fill="#F4D3BC" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+              <circle cx="176.2" cy="115.5" r="4.8" fill="#DCD9D0" stroke="#1B1D22" stroke-width="1.4" />
+              <path d="M178 117 C177 110.5 181.5 106.2 187.5 106.8 C191.5 107.2 193.8 109.6 193.5 112.2 C190.2 110.8 186.2 111.5 183.8 114.5 C182 116.8 180.2 118.2 178 117 Z" fill="#E5E2DA" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+              <circle cx="190.8" cy="116.2" r="1.8" fill="none" stroke="#1B1D22" stroke-width="1.05" />
+              <line x1="186.5" y1="115.8" x2="189" y2="116" stroke="#1B1D22" stroke-width="1" />
+              <path d="M190.8 120.6 Q192.2 121.2 193 120.4" fill="none" stroke="#1B1D22" stroke-width="1" stroke-linecap="round" />
+            </g>
+
+            <path d="M177.5 125.5 C181 123.5 188.5 123.8 191.5 127 C194.2 131 195.2 137.5 195.5 144 H174.5 C174.5 137 175.2 129.5 177.5 125.5 Z" fill="#D9622B" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+            <path d="M176.5 126 C181.5 124.2 188.5 125 192.2 129.2 C188.8 133.8 181.5 134.8 175.5 132.2 Z" fill="#F7E8DA" stroke="#1B1D22" stroke-width="1.3" stroke-linejoin="round" />
+
+            <g class="sp-elder-wave">
+              <path d="M187 130.5 C191.5 134.5 196.5 136.5 203.5 134.8" fill="none" stroke="#1B1D22" stroke-width="6.4" stroke-linecap="round" />
+              <path d="M187 130.5 C191.5 134.5 196.5 136.5 203.5 134.8" fill="none" stroke="#D9622B" stroke-width="3.8" stroke-linecap="round" />
+              <path d="M203.5 134.8 C205.8 133.8 208 134.2 208.4 135.6 C208.6 136.9 206.5 137.6 204 136.8 Z" fill="#F4D3BC" stroke="#1B1D22" stroke-width="1.2" />
+            </g>
+
+            <path d="M181 131.5 L186.5 144.5" fill="none" stroke="#1B1D22" stroke-width="5.8" stroke-linecap="round" />
+            <path d="M181 131.5 L186.5 144.5" fill="none" stroke="#C55420" stroke-width="3.4" stroke-linecap="round" />
+            <circle cx="187.2" cy="146" r="2.2" fill="#F4D3BC" stroke="#1B1D22" stroke-width="1.2" />
+            <path d="M185 146.2 C185 143.4 189.4 143.4 189.4 146.6 L191.8 178" fill="none" stroke="#633D1E" stroke-width="2.3" stroke-linecap="round" />
+          </g>
+        </g>
+
+        <!-- SOLDAN YÜRÜYEREK GELEN SIRT ÇANTALI GENÇ (StreetArt.tsx genç + mg-handoff yolları, sağa dönük) -->
+        <g class="sp-youth-enter">
+          <g transform="translate(348, -38) scale(-1, 1)">
+            <path d="M245 113 H253.5 C257.2 113 259.5 115.6 259.5 119.2 V135.5 C259.5 138.8 257.2 141 253.8 141 H245 Z" fill="#D9622B" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+            <rect x="251" y="121" width="6" height="11.5" rx="1.5" fill="#FBE8DE" stroke="#1B1D22" stroke-width="1.15" />
+
+            <path d="M242 142 L246.5 158 L249.5 173 H244 L239.5 158 L236.5 142 Z" fill="#1D2832" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M234.5 142 L231 158 L228.5 173 H234.2 L237.5 158 L241 142 Z" fill="#2B3B48" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M222.5 176.8 C222.5 174 226 172.8 229.5 172.8 H234.8 V177.5 H222.5 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+            <path d="M240.5 176.8 C240.5 174.2 243.8 173 247 173 H251.2 V177.5 H240.5 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+
+            <path d="M239 95.5 C234 95.5 230.5 98.8 230 102.8 L228.2 105.2 C227.8 105.9 228.4 106.5 229.4 106.7 C229.6 109.5 231.5 111.3 234.5 111.5 L235.5 115.8 H241.5 L241.2 110.2 C243.8 108.5 244.6 104.8 243.8 101 C243 97.6 241.2 95.5 239 95.5 Z" fill="#F2CBB2" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M230.2 101.2 C230 95.5 235 92.2 241.2 93.2 C245.5 94 247.5 97.8 246.2 102.8 C245.2 105.8 243.5 107.8 241.8 108.5 C242.2 104.5 240.8 101.5 237.8 100.5 C235 99.6 232.5 100.2 230.2 101.2 Z" fill="#20242A" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+            <circle cx="232.5" cy="103.5" r="0.85" fill="#1B1D22" />
+            <path d="M232.2 108.2 Q230.8 108.8 230.2 108" fill="none" stroke="#1B1D22" stroke-width="1" stroke-linecap="round" />
+
+            <path d="M232.5 114.5 C235.8 112.5 243.5 112.5 246.5 116 C248.2 122.5 248.5 134 248 143.5 H231.5 C231 134.5 231.2 121.5 232.5 114.5 Z" fill="#1F7A4D" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+            <path d="M234.5 114.5 L236.8 121 L239.5 114.8" fill="#FAF6EE" stroke="#1B1D22" stroke-width="1.15" stroke-linejoin="round" />
+            <path d="M242.5 114.5 C244.8 123 244.8 131.5 242.8 139.5" fill="none" stroke="#1B1D22" stroke-width="1.7" stroke-linecap="round" />
+
+            <g class="sp-handoff">
+              <path d="M237.5 120.5 L226.5 129.5 L216.5 129.5" fill="none" stroke="#1B1D22" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M237.5 120.5 L226.5 129.5 L216.5 129.5" fill="none" stroke="#1F7A4D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M216.8 128.2 C214.2 128 212.5 129 212.6 130.5 C212.8 131.8 214.8 132.2 217 131.2 Z" fill="#F2CBB2" stroke="#1B1D22" stroke-width="1.2" />
+
+              <g transform="translate(205.5, 130)">
+                <path d="M3.2 6.5 L1.5 -2.8 C1.2 -4.8 5.2 -5.2 5.6 -3 L6.8 6.5" fill="#E3A44E" stroke="#1B1D22" stroke-width="1.2" />
+                <path d="M9.8 6.5 C8.8 0.5 12.8 -2.8 14.8 1 C16.8 -1.8 19.6 2 16.8 6.5" fill="#1F7A4D" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+                <rect x="5.6" y="1" width="6.8" height="6" rx="1" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.15" />
+                <path d="M9 2.4 V5.6 M7.4 4 H10.6" stroke="#D9622B" stroke-width="1.15" stroke-linecap="round" />
+                <path d="M5.2 6.5 C5.2 1.2 12.8 1.2 12.8 6.5" fill="none" stroke="#1B1D22" stroke-width="1.4" />
+                <path d="M1.2 6.5 H17.2 L15.6 23.5 H2.8 Z" fill="#F9F2E6" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+                <line x1="3.2" y1="11.5" x2="15.2" y2="11.5" stroke="#1F7A4D" stroke-width="1.6" />
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- Uzayan yer çizgisi -->
+        <rect class="sp-ground" x="10" y="139.2" width="240" height="2.6" rx="1.3" fill="#1B1D22" />
+      </svg></div>
+  </section>
+
+  <!-- 2 · Uzaktaki aile -->
+  <section class="scene" data-from="4" data-to="7">
+    <p class="cap c" style="top:150px">Kızı Selin <em style="color:#B84A18">İzmir’de.</em></p>
+    <svg class="abs" width="1920" height="1080" viewBox="0 0 1920 1080" style="left:0;top:0">
+      <path id="s2path" d="M520 640 C 760 420, 1160 420, 1400 640" fill="none" stroke="#B84A18" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 22"/>
+      <circle cx="520" cy="660" r="26" fill="#1F7A4D" stroke="#fff" stroke-width="8"/>
+      <circle cx="1400" cy="660" r="26" fill="#214B75" stroke="#fff" stroke-width="8"/>
+      <circle id="s2dot" r="16" fill="#B84A18"/>
+    </svg>
+    <p class="abs" style="left:420px; top:710px; width:200px; text-align:center; font-size:40px; font-weight:700">İstanbul</p>
+    <p class="abs" style="left:1300px; top:710px; width:200px; text-align:center; font-size:40px; font-weight:700">İzmir</p>
+    <p class="abs" id="s2sub" style="left:0; right:0; top:860px; text-align:center; font-size:38px; color:#595750">Uzaktan sadece endişelenebiliyor.</p>
+  </section>
+
+  <!-- 3 · Sesle iste -->
+  <section class="scene" data-from="7" data-to="12">
+    <p class="eyebrow">Yaşlı</p>
+    <p class="cap l">Sadece<br><em>söylemesi</em> yeter.</p>
+    <div class="phone" id="s3phone"><div class="screen">
+      <p class="abs" style="left:0;right:0;top:70px;text-align:center;font-size:38px;font-weight:800">İyi günler,<br>Ayşe Hanım</p>
+      <div class="ring" id="s3ring1"></div><div class="ring" id="s3ring2"></div>
+      <div class="mic" id="s3mic"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></div>
+      <div id="s3wave"></div>
+      <div class="card" id="s3bubble" style="top:520px; padding:30px; min-height:190px"><p id="s3text" style="font-size:32px; font-weight:600; line-height:1.35"></p></div>
+      <div class="btn green" id="s3ok" style="left:24px; right:24px; top:740px; height:90px">✓ Talebiniz alındı</div>
+    </div></div>
+  </section>
+
+  <!-- 4 · Genç yola çıkar -->
+  <section class="scene" data-from="12" data-to="18">
+    <p class="eyebrow">Mahalle genci</p>
+    <p class="cap l">Aynı mahalleden<br>bir genç <em>yola çıkar.</em></p>
+    <div class="phone"><div class="screen">
+      <svg class="abs" id="s4map" width="412" height="560" viewBox="0 0 412 560" style="left:0;top:0">
+        <rect width="412" height="560" fill="#EEECE6"/>
+        <path d="M-20 130H440M-20 300H440M-20 470H440M80 -20V580M220 -20V580M350 -20V580" stroke="#fff" stroke-width="26"/>
+        <rect x="102" y="152" width="96" height="126" rx="14" fill="#DCEEE2"/>
+        <rect x="244" y="322" width="84" height="126" rx="14" fill="#E4E9EC"/>
+        <path id="s4route" d="M80 470 L80 300 L220 300 L220 130 L350 130" fill="none" stroke="#1F7A4D" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="196" y="276" width="48" height="48" rx="14" fill="#1F7A4D" stroke="#fff" stroke-width="6"/>
+        <path d="M220 288v24M208 300h24" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="350" cy="130" r="28" fill="#214B75" stroke="#fff" stroke-width="7"/>
+        <path d="M337 134l13-11 13 11v10h-26z" fill="#fff"/>
+        <circle id="s4halo" r="26" fill="#B84A18" opacity=".25"/>
+        <circle id="s4dot" r="18" fill="#B84A18" stroke="#fff" stroke-width="6"/>
+      </svg>
+      <div class="abs" style="left:0;right:0;top:530px;bottom:0;background:#F6F5F1;border-radius:36px 36px 0 0;box-shadow:0 -10px 30px -14px rgb(0 0 0 /.25)"></div>
+      <div class="card" id="s4task" style="top:560px; padding:24px">
+        <div class="row" style="align-items:center"><p style="font-size:26px;font-weight:800;white-space:nowrap">Mahalle turu · 3 iş</p><p style="font-size:30px;font-weight:800;color:#1F7A4D">₺447</p></div>
+        <p style="font-size:21px;color:#595750;margin-top:10px;white-space:nowrap">Eczane · Manav · Telefon yardımı</p>
+      </div>
+      <div class="btn green" id="s4btn" style="left:24px; right:24px; top:740px; height:90px">Turu kabul et</div>
+    </div></div>
+  </section>
+
+  <!-- 5 · Kapıda doğrulama -->
+  <section class="scene" data-from="18" data-to="22">
+    <p class="eyebrow">Güven</p>
+    <p class="cap l">Kapıda<br><em>yüzünü görür.</em></p>
+    <p class="abs" id="s5sub" style="left:140px; top:640px; width:880px; font-size:34px; color:#595750">Kimlik, selfie ve sicil doğrulanmış.<br>Başkası gelirse hesap anında kapanır.</p>
+    <div class="phone"><div class="screen">
+      <p class="abs" style="left:32px;top:60px;font-size:34px;font-weight:800">Emre geldi</p>
+      <div class="card" style="top:130px; height:430px">
+        <img id="s5face" alt="" style="position:absolute;left:84px;top:30px;width:200px;height:200px;border-radius:32px" />
+        <p style="position:absolute;left:0;right:0;top:250px;text-align:center;font-size:34px;font-weight:800">Emre</p>
+        <p style="position:absolute;left:0;right:0;top:298px;text-align:center;font-size:21px;color:#1F7A4D;font-weight:700;white-space:nowrap">✓ Kimliği doğrulandı · Evin Torunu</p>
+        <p style="position:absolute;left:0;right:0;top:360px;text-align:center;font-size:28px;font-weight:800">Kapıya gelen kişi bu mu?</p>
+      </div>
+      <div class="btn green" id="s5yes" style="left:24px; width:170px; top:590px; height:96px">✓ Evet, bu</div>
+      <div class="btn" style="right:24px; width:170px; top:590px; height:96px; background:#EEECE6; color:#A61C14">✕ Başkası</div>
+      <div class="abs pill soft" id="s5ok" style="left:24px;right:24px;top:730px;height:90px;display:flex;align-items:center;justify-content:center;font-size:26px">✓ Kapıdaki kişiyi doğruladınız</div>
+      <div class="abs" id="s5tap" style="width:90px;height:90px;border-radius:50%;background:rgb(27 29 34 /.22);left:74px;top:593px"></div>
+    </div></div>
+  </section>
+
+  <!-- 6 · Aile -->
+  <section class="scene" data-from="22" data-to="26">
+    <p class="eyebrow">Uzaktaki aile</p>
+    <p class="cap l">Selin’in<br><em>içi rahat.</em></p>
+    <p class="abs" id="s6sub" style="left:140px; top:640px; width:880px; font-size:34px; color:#595750">Canlı takip ve fiş. Nakit yok.<br>Adres ve reçete teslimatta silinir.</p>
+    <div class="phone"><div class="screen">
+      <p class="abs" style="left:32px;top:60px;font-size:34px;font-weight:800">Teslim edildi</p>
+      <div class="abs" style="left:34px;right:34px;top:140px;height:12px;border-radius:6px;background:#1B1D22;opacity:.18"></div>
+      <div class="abs" style="left:0;right:0;top:148px;height:480px;overflow:hidden">
+        <div class="receipt" id="s6receipt" style="top:0">
+          <p style="text-align:center;font-weight:700">NERGİS ECZANESİ</p>
+          <div class="hr"></div>
+          <div class="row"><span>İlaç</span><span>42.50</span></div>
+          <div class="row"><span>Hizmet bedeli</span><span>175.00</span></div>
+          <div class="hr"></div>
+          <div class="row" style="font-weight:700"><span>TOPLAM</span><span>217.50</span></div>
+          <p style="color:#595750;font-size:18px;margin-top:8px">Sanal kart •••• 4821</p>
+        </div>
+      </div>
+      <div class="abs soft" id="s6kvkk" style="left:24px;right:24px;top:670px;border-radius:24px;padding:26px;font-size:25px;font-weight:700">✓ Adres ve reçete gencin telefonundan silindi</div>
+    </div></div>
+  </section>
+
+  <!-- 7 · Kapanış -->
+  <section class="scene" data-from="26" data-to="30.5">
+    <div class="art" id="s7art" style="left:460px; top:60px; width:1000px"><svg viewBox="0 0 260 152" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="sky-b">
+            <rect x="0" y="0" width="260" height="140" />
+          </clipPath>
+        </defs>
+
+        <!-- Arka plan: Güneş ve yükselen mahalle evleri -->
+        <g clip-path="url(#sky-b)">
+          <g class="sp-sun">
+            <circle cx="222" cy="30" r="24" fill="#FCE4D2" opacity="0.6" />
+            <circle cx="222" cy="30" r="12.5" fill="#FAD8BE" />
+          </g>
+
+          <!-- 1. Sol apartman silüeti -->
+          <g class="sp-h sp-h1" opacity="0.9">
+            <rect x="18" y="54" width="58" height="86" rx="2" fill="#EAE5DA" stroke="#1B1D22" stroke-width="1.35" />
+            <rect x="14" y="50" width="66" height="4.2" rx="1.5" fill="#D5CEC0" stroke="#1B1D22" stroke-width="1.3" />
+            <rect x="26" y="65" width="15" height="18" rx="1.5" fill="#D8D2C5" stroke="#1B1D22" stroke-width="1.2" />
+            <rect class="sp-win sp-w1" x="26.7" y="65.7" width="13.6" height="16.6" rx="1" fill="#FFD27A" />
+            <line x1="33.5" y1="65" x2="33.5" y2="83" stroke="#1B1D22" stroke-width="0.95" />
+            <rect x="51" y="65" width="15" height="18" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.2" />
+            <line x1="58.5" y1="65" x2="58.5" y2="83" stroke="#1B1D22" stroke-width="0.95" />
+            <rect x="26" y="92" width="15" height="18" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.2" />
+            <rect x="51" y="92" width="15" height="18" rx="1.5" fill="#D8D2C5" stroke="#1B1D22" stroke-width="1.2" />
+            <rect class="sp-win sp-w2" x="51.7" y="92.7" width="13.6" height="16.6" rx="1" fill="#FFD27A" />
+          </g>
+
+          <!-- 2. Orta alçak avlu evi (karakter başlarının arkasını ferah bırakır) -->
+          <g class="sp-h sp-h2" opacity="0.88">
+            <path d="M84 140 V82 L117 60 L150 82 V140 Z" fill="#F1ECE2" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+            <path d="M80 84.5 L117 58.5 L154 84.5" fill="none" stroke="#1B1D22" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="112" y="86" width="15" height="16" rx="1.5" fill="#D8D2C5" stroke="#1B1D22" stroke-width="1.15" />
+            <rect class="sp-win sp-w2" x="112.6" y="86.6" width="13.8" height="14.8" rx="1" fill="#FFD27A" />
+          </g>
+
+          <!-- 3. Sağ ev: Yaşlı komşunun kapısı önündeki cumbalı ev -->
+          <g class="sp-h sp-h3" opacity="0.94">
+            <path d="M158 140 V64 L200 36 L242 64 V140 Z" fill="#EFE2D3" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M153 67 L200 34 L247 67" fill="none" stroke="#1B1D22" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="192" y="48" width="16" height="11" rx="1.5" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.2" />
+            <rect x="195" y="70" width="15" height="20" rx="1.5" fill="#D8D2C5" stroke="#1B1D22" stroke-width="1.2" />
+            <rect class="sp-win sp-w3" x="195.6" y="70.6" width="13.8" height="18.8" rx="1" fill="#FFD27A" />
+            <rect x="216" y="70" width="15" height="20" rx="1.5" fill="#D8D2C5" stroke="#1B1D22" stroke-width="1.2" />
+            <rect class="sp-win sp-w3" x="216.6" y="70.6" width="13.8" height="18.8" rx="1" fill="#FFD27A" />
+            <!-- Yaşlı kadının tam arkasındaki ev kapısı -->
+            <rect x="166" y="103" width="24" height="37" rx="2" fill="#8B5A3C" stroke="#1B1D22" stroke-width="1.4" />
+            <rect x="170.5" y="108" width="15" height="11" rx="1" fill="#FFF6DF" stroke="#1B1D22" stroke-width="1.1" />
+            <circle cx="185.5" cy="123" r="1.3" fill="#FAF5EE" />
+          </g>
+        </g>
+
+        <!-- Karakter ayak gölgeleri -->
+        <ellipse class="sp-elder-enter" cx="161" cy="140.5" rx="16" ry="2.4" fill="#1B1D22" opacity="0.12" />
+        <ellipse class="sp-youth-shadow" cx="106" cy="140.5" rx="18" ry="2.6" fill="#1B1D22" opacity="0.13" />
+
+        <!-- SAĞDAKİ YAŞLI KADIN (StreetArt.tsx mg-elder yolları, kapı önünde sola dönük) -->
+        <g class="sp-elder-enter">
+          <g transform="translate(348, -38) scale(-1, 1)">
+            <path d="M180 168 L179 175 H187 C187 172.5 184.5 171 182 170.5 L182.5 168 Z" fill="#2A2E35" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M189 168 L188.5 175 H197 C197 172.5 194.5 171 191.5 170.5 L191.5 168 Z" fill="#1B1D22" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+
+            <path d="M176 140 C175 151 173.5 161 173 170 H198 C197.5 160 196 150 194 140 Z" fill="#3E5060" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+            <path d="M181 146 L179.5 169 M188 146 L188.5 169" stroke="#1B1D22" stroke-width="1" opacity="0.45" stroke-linecap="round" />
+
+            <g class="sp-elder-head">
+              <path d="M183 108 C188.5 108 192.5 111.2 193 115.2 L194.8 117.6 C195.2 118.2 194.6 118.8 193.6 119 C193.5 121.6 191.6 123.4 188.6 123.6 L187.5 127.5 H181.5 L181.8 122.5 C179.2 120.8 178.5 117.2 179.5 113.5 C180.2 110.2 181.5 108 183 108 Z" fill="#F4D3BC" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+              <circle cx="176.2" cy="115.5" r="4.8" fill="#DCD9D0" stroke="#1B1D22" stroke-width="1.4" />
+              <path d="M178 117 C177 110.5 181.5 106.2 187.5 106.8 C191.5 107.2 193.8 109.6 193.5 112.2 C190.2 110.8 186.2 111.5 183.8 114.5 C182 116.8 180.2 118.2 178 117 Z" fill="#E5E2DA" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+              <circle cx="190.8" cy="116.2" r="1.8" fill="none" stroke="#1B1D22" stroke-width="1.05" />
+              <line x1="186.5" y1="115.8" x2="189" y2="116" stroke="#1B1D22" stroke-width="1" />
+              <path d="M190.8 120.6 Q192.2 121.2 193 120.4" fill="none" stroke="#1B1D22" stroke-width="1" stroke-linecap="round" />
+            </g>
+
+            <path d="M177.5 125.5 C181 123.5 188.5 123.8 191.5 127 C194.2 131 195.2 137.5 195.5 144 H174.5 C174.5 137 175.2 129.5 177.5 125.5 Z" fill="#D9622B" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+            <path d="M176.5 126 C181.5 124.2 188.5 125 192.2 129.2 C188.8 133.8 181.5 134.8 175.5 132.2 Z" fill="#F7E8DA" stroke="#1B1D22" stroke-width="1.3" stroke-linejoin="round" />
+
+            <g class="sp-elder-wave">
+              <path d="M187 130.5 C191.5 134.5 196.5 136.5 203.5 134.8" fill="none" stroke="#1B1D22" stroke-width="6.4" stroke-linecap="round" />
+              <path d="M187 130.5 C191.5 134.5 196.5 136.5 203.5 134.8" fill="none" stroke="#D9622B" stroke-width="3.8" stroke-linecap="round" />
+              <path d="M203.5 134.8 C205.8 133.8 208 134.2 208.4 135.6 C208.6 136.9 206.5 137.6 204 136.8 Z" fill="#F4D3BC" stroke="#1B1D22" stroke-width="1.2" />
+            </g>
+
+            <path d="M181 131.5 L186.5 144.5" fill="none" stroke="#1B1D22" stroke-width="5.8" stroke-linecap="round" />
+            <path d="M181 131.5 L186.5 144.5" fill="none" stroke="#C55420" stroke-width="3.4" stroke-linecap="round" />
+            <circle cx="187.2" cy="146" r="2.2" fill="#F4D3BC" stroke="#1B1D22" stroke-width="1.2" />
+            <path d="M185 146.2 C185 143.4 189.4 143.4 189.4 146.6 L191.8 178" fill="none" stroke="#633D1E" stroke-width="2.3" stroke-linecap="round" />
+          </g>
+        </g>
+
+        <!-- SOLDAN YÜRÜYEREK GELEN SIRT ÇANTALI GENÇ (StreetArt.tsx genç + mg-handoff yolları, sağa dönük) -->
+        <g class="sp-youth-enter">
+          <g transform="translate(348, -38) scale(-1, 1)">
+            <path d="M245 113 H253.5 C257.2 113 259.5 115.6 259.5 119.2 V135.5 C259.5 138.8 257.2 141 253.8 141 H245 Z" fill="#D9622B" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+            <rect x="251" y="121" width="6" height="11.5" rx="1.5" fill="#FBE8DE" stroke="#1B1D22" stroke-width="1.15" />
+
+            <path d="M242 142 L246.5 158 L249.5 173 H244 L239.5 158 L236.5 142 Z" fill="#1D2832" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M234.5 142 L231 158 L228.5 173 H234.2 L237.5 158 L241 142 Z" fill="#2B3B48" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M222.5 176.8 C222.5 174 226 172.8 229.5 172.8 H234.8 V177.5 H222.5 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+            <path d="M240.5 176.8 C240.5 174.2 243.8 173 247 173 H251.2 V177.5 H240.5 Z" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+
+            <path d="M239 95.5 C234 95.5 230.5 98.8 230 102.8 L228.2 105.2 C227.8 105.9 228.4 106.5 229.4 106.7 C229.6 109.5 231.5 111.3 234.5 111.5 L235.5 115.8 H241.5 L241.2 110.2 C243.8 108.5 244.6 104.8 243.8 101 C243 97.6 241.2 95.5 239 95.5 Z" fill="#F2CBB2" stroke="#1B1D22" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M230.2 101.2 C230 95.5 235 92.2 241.2 93.2 C245.5 94 247.5 97.8 246.2 102.8 C245.2 105.8 243.5 107.8 241.8 108.5 C242.2 104.5 240.8 101.5 237.8 100.5 C235 99.6 232.5 100.2 230.2 101.2 Z" fill="#20242A" stroke="#1B1D22" stroke-width="1.35" stroke-linejoin="round" />
+            <circle cx="232.5" cy="103.5" r="0.85" fill="#1B1D22" />
+            <path d="M232.2 108.2 Q230.8 108.8 230.2 108" fill="none" stroke="#1B1D22" stroke-width="1" stroke-linecap="round" />
+
+            <path d="M232.5 114.5 C235.8 112.5 243.5 112.5 246.5 116 C248.2 122.5 248.5 134 248 143.5 H231.5 C231 134.5 231.2 121.5 232.5 114.5 Z" fill="#1F7A4D" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+            <path d="M234.5 114.5 L236.8 121 L239.5 114.8" fill="#FAF6EE" stroke="#1B1D22" stroke-width="1.15" stroke-linejoin="round" />
+            <path d="M242.5 114.5 C244.8 123 244.8 131.5 242.8 139.5" fill="none" stroke="#1B1D22" stroke-width="1.7" stroke-linecap="round" />
+
+            <g class="sp-handoff">
+              <path d="M237.5 120.5 L226.5 129.5 L216.5 129.5" fill="none" stroke="#1B1D22" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M237.5 120.5 L226.5 129.5 L216.5 129.5" fill="none" stroke="#1F7A4D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M216.8 128.2 C214.2 128 212.5 129 212.6 130.5 C212.8 131.8 214.8 132.2 217 131.2 Z" fill="#F2CBB2" stroke="#1B1D22" stroke-width="1.2" />
+
+              <g transform="translate(205.5, 130)">
+                <path d="M3.2 6.5 L1.5 -2.8 C1.2 -4.8 5.2 -5.2 5.6 -3 L6.8 6.5" fill="#E3A44E" stroke="#1B1D22" stroke-width="1.2" />
+                <path d="M9.8 6.5 C8.8 0.5 12.8 -2.8 14.8 1 C16.8 -1.8 19.6 2 16.8 6.5" fill="#1F7A4D" stroke="#1B1D22" stroke-width="1.2" stroke-linejoin="round" />
+                <rect x="5.6" y="1" width="6.8" height="6" rx="1" fill="#FFFFFF" stroke="#1B1D22" stroke-width="1.15" />
+                <path d="M9 2.4 V5.6 M7.4 4 H10.6" stroke="#D9622B" stroke-width="1.15" stroke-linecap="round" />
+                <path d="M5.2 6.5 C5.2 1.2 12.8 1.2 12.8 6.5" fill="none" stroke="#1B1D22" stroke-width="1.4" />
+                <path d="M1.2 6.5 H17.2 L15.6 23.5 H2.8 Z" fill="#F9F2E6" stroke="#1B1D22" stroke-width="1.45" stroke-linejoin="round" />
+                <line x1="3.2" y1="11.5" x2="15.2" y2="11.5" stroke="#1F7A4D" stroke-width="1.6" />
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- Uzayan yer çizgisi -->
+        <rect class="sp-ground" x="10" y="139.2" width="240" height="2.6" rx="1.3" fill="#1B1D22" />
+      </svg></div>
+    <p class="cap c" id="s7cap" style="top:700px; font-size:120px">Mahallenin genci, <em>kapınızda.</em></p>
+    <p class="abs" id="s7sub" style="left:0;right:0;top:880px;text-align:center;font-size:40px;color:#595750">Yalnız yaşayan büyüklerimizle doğrulanmış üniversitelileri buluşturuyoruz.</p>
+  </section>
+</div>
+
+<script>
+const DUR = 30;
+const $ = (id) => document.getElementById(id);
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const ease = (v) => 1 - Math.pow(1 - clamp(v), 3);
+const back = (v) => { v = clamp(v); const c = 1.6; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
+const p = (t, start, dur) => clamp((t - start) / dur);
+function show(el, k, dy = 30) { if (!el) return; el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * dy}px)`; }
+
+/* Emre'nin yüzü (uygulamadaki portre) */
+$("s5face").src = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'><rect width='260' height='260' fill='#cfe5d8'/><path d='M40 260c6-46 42-70 90-70s84 24 90 70z' fill='#2b6f52'/><rect x='112' y='160' width='36' height='38' rx='14' fill='#e8b48e'/><ellipse cx='130' cy='118' rx='52' ry='60' fill='#e8b48e'/><ellipse cx='78' cy='124' rx='8' ry='12' fill='#e8b48e'/><ellipse cx='182' cy='124' rx='8' ry='12' fill='#e8b48e'/><path d='M74 96c0-34 22-50 56-50s56 16 56 50c-10-14-30-22-56-22s-46 8-56 22z' fill='#2b1d14'/><path d='M100 108q10-6 20 0M140 108q10-6 20 0' stroke='#2b1d14' stroke-width='5' fill='none' stroke-linecap='round'/><circle cx='110' cy='124' r='5' fill='#1b1d22'/><circle cx='150' cy='124' r='5' fill='#1b1d22'/><path d='M112 154q18 14 36 0' stroke='#8a3b2a' stroke-width='5' fill='none' stroke-linecap='round'/></svg>`);
+
+/* ses dalgası */
+const wave = $("s3wave");
+for (let i = 0; i < 9; i++) { const b = document.createElement("div"); b.className = "bar"; b.style.left = 106 + i * 23 + "px"; wave.appendChild(b); }
+
+/* illüstrasyon sahnesi: evler, güneş, yaşlı, genç */
+function art(root, t, mode) {
+  const q = (s) => root.querySelectorAll(s);
+  q(".sp-h").forEach((h, i) => { const k = back(p(t, 0.05 + i * 0.18, 0.7)); h.setAttribute("transform", `translate(0 ${(1 - k) * 90})`); });
+  q(".sp-sun").forEach((s) => s.setAttribute("transform", `translate(0 ${(1 - ease(p(t, 0.2, 1.8))) * 70})`));
+  q(".sp-win").forEach((w, i) => (w.style.opacity = mode === "sad" ? 0.15 : p(t, 1.2 + (i % 4) * 0.15, 0.4)));
+  q(".sp-elder-enter").forEach((e) => (e.style.opacity = ease(p(t, 0.6, 0.6))));
+  const youth = root.querySelector(".sp-youth-enter"), shadow = root.querySelector(".sp-youth-shadow");
+  if (mode === "sad") { youth.style.opacity = 0; shadow.style.opacity = 0; return; }
+  const walk = ease(p(t, 0.3, 1.9));
+  const x = (1 - walk) * -130, hop = walk < 1 ? -Math.abs(Math.sin(walk * Math.PI * 6)) * 3 : 0;
+  youth.setAttribute("transform", `translate(${x} ${hop})`);
+  shadow.setAttribute("transform", `translate(${x} 0)`);
+}
+
+function typed(text, k) { return text.slice(0, Math.round(text.length * clamp(k))); }
+
+function along(path, k) { return path.getPointAtLength(path.getTotalLength() * clamp(k)); }
+
+function render(t) {
+  document.querySelectorAll(".scene").forEach((s) => {
+    const a = +s.dataset.from, b = +s.dataset.to;
+    const o = t < a || t >= b ? 0 : Math.min(a === 0 ? 1 : p(t, a, 0.35), b > DUR ? 1 : 1 - p(t, b - 0.3, 0.3));
+    s.style.opacity = o;
+    s.style.visibility = o > 0 ? "visible" : "hidden";
+  });
+
+  // 1
+  art($("s1art"), t, "sad");
+  show($("s1cap"), ease(p(t, 1.0, 0.7)));
+  $("s1art").style.transform = `scale(${1 + 0.05 * p(t, 0, 4)})`;
+
+  // 2
+  let u = t - 4;
+  const path = $("s2path");
+  const pt = along(path, ease(p(u, 0.4, 2.2)));
+  $("s2dot").setAttribute("cx", pt.x); $("s2dot").setAttribute("cy", pt.y);
+  path.style.strokeDashoffset = -u * 40;
+  show($("s2sub"), ease(p(u, 1.2, 0.6)));
+
+  // 3
+  u = t - 7;
+  const listening = u > 0.5 && u < 3.2;
+  [$("s3ring1"), $("s3ring2")].forEach((r, i) => { const k = (u * 0.9 + i * 0.5) % 1; r.style.transform = `scale(${1 + k * 0.55})`; r.style.opacity = listening ? (1 - k) * 0.6 : 0; });
+  [...wave.children].forEach((b, i) => { const h = listening ? 18 + Math.abs(Math.sin(u * 9 + i * 1.3)) * 55 : 8; b.style.height = h + "px"; b.style.top = 465 - h / 2 + "px"; b.style.opacity = listening ? 1 : 0.25; });
+  $("s3text").textContent = "“" + typed("Evladım, eczaneden tansiyon ilacımı alır mısın?", p(u, 0.9, 2.2)) + (u < 3.1 ? "" : "”");
+  show($("s3bubble"), ease(p(u, 0.7, 0.4)));
+  show($("s3ok"), back(p(u, 3.5, 0.5)), 60);
+
+  // 4
+  u = t - 12;
+  show($("s4task"), back(p(u, 0.3, 0.6)), 120);
+  $("s4btn").style.transform = `scale(${1 - 0.07 * Math.sin(Math.PI * p(u, 1.6, 0.35))})`;
+  $("s4btn").textContent = u > 1.95 ? "✓ Tur senin" : "Turu kabul et";
+  const route = $("s4route"), len = route.getTotalLength();
+  const go = p(u, 2.0, 3.6);
+  route.style.strokeDasharray = len; route.style.strokeDashoffset = len * (1 - ease(p(u, 1.9, 1.4)));
+  const dp = along(route, go);
+  ["s4dot", "s4halo"].forEach((id) => { $(id).setAttribute("cx", dp.x); $(id).setAttribute("cy", dp.y); });
+  $("s4halo").setAttribute("r", 26 + ((u * 1.4) % 1) * 30);
+
+  // 5
+  u = t - 18;
+  const tap = p(u, 1.7, 0.5);
+  $("s5tap").style.opacity = u > 1.2 && u < 2.3 ? 1 : 0;
+  $("s5tap").style.transform = `scale(${1 - 0.35 * Math.sin(Math.PI * tap)})`;
+  $("s5yes").style.transform = `scale(${1 - 0.08 * Math.sin(Math.PI * tap)})`;
+  show($("s5ok"), back(p(u, 2.2, 0.5)), 60);
+  show($("s5sub"), ease(p(u, 0.6, 0.6)));
+
+  // 6
+  u = t - 22;
+  $("s6receipt").style.transform = `translateY(${-(1 - ease(p(u, 0.4, 1.6))) * 460}px)`;
+  show($("s6kvkk"), back(p(u, 2.2, 0.5)), 60);
+  show($("s6sub"), ease(p(u, 0.6, 0.6)));
+
+  // 7
+  u = t - 26;
+  art($("s7art"), u, "happy");
+  show($("s7cap"), ease(p(u, 1.4, 0.7)), 40);
+  show($("s7sub"), ease(p(u, 2.0, 0.7)));
+}
+
+/* Ölçekle ve oynat. ?t=12 belirli anı dondurur; Boşluk baştan oynatır. */
+function fit() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const st = $("stage");
+  st.style.transform = `scale(${k})`;
+  st.style.left = (innerWidth - 1920 * k) / 2 + "px";
+  st.style.top = (innerHeight - 1080 * k) / 2 + "px";
+}
+addEventListener("resize", fit);
+fit();
+window.render = render;
+const frozen = new URLSearchParams(location.search).get("t");
+let start = null, raf = 0;
+function loop(now) {
+  if (start === null) start = now;
+  const t = (now - start) / 1000;
+  render(Math.min(t, DUR - 0.001));
+  if (t < DUR) raf = requestAnimationFrame(loop);
+}
+function play() { cancelAnimationFrame(raf); start = null; raf = requestAnimationFrame(loop); }
+addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); play(); } });
+if (frozen !== null) render(+frozen);
+else { render(0); document.fonts.ready.then(() => setTimeout(play, 600)); }
+</script>
+</body>
+</html>
