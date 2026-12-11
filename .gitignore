@@ -26,3 +26,6 @@ dist-ssr
 # Yerel ayarlar
 .claude/settings.local.json
 .env*
+
+.claude/
+prompts/
